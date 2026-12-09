@@ -164,6 +164,9 @@ public sealed record InstalledApplicationInfo
         _ => "Dependencies are unknown. Review before making changes."
     };
     public string? InstallLocation { get; init; }
+    /// <summary>File that holds the app's icon: an .exe/.dll/.ico (with <see cref="IconIndex"/>) or a Store logo image.</summary>
+    public string? IconPath { get; init; }
+    public int IconIndex { get; init; }
     public DateOnly? InstallerReportedDate { get; init; }
     public long? InstallerEstimatedBytes { get; init; }
     public string? PackageFamilyName { get; init; }

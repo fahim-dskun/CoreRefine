@@ -1,7 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-                    xmlns:theming="clr-namespace:CoreRefine.App.Theming">
+                    xmlns:theming="clr-namespace:CoreRefine.App.Theming"
+                    xmlns:icons="clr-namespace:CoreRefine.App.Icons">
 
     <!--
         CoreRefine Material 3 components.
@@ -11,6 +12,24 @@
 
     <theming:StringsEqualMultiConverter x:Key="M3.StringsEqual" />
     <theming:StringMatchConverter x:Key="M3.StringMatch" />
+    <theming:InitialConverter x:Key="M3.Initial" />
+
+    <!-- App icon tile: the app's real icon, or its initial on a tonal plate while loading or when it has none.
+         Content must be an InstalledApplicationInfo. Use through a ContentPresenter so it never takes focus. -->
+    <DataTemplate x:Key="M3.AppIcon">
+        <Grid Width="40" Height="40">
+            <Border x:Name="Plate" CornerRadius="10" Visibility="Collapsed" Background="{DynamicResource M3.SecondaryContainer}">
+                <TextBlock Text="{Binding Name, Converter={StaticResource M3.Initial}}" FontSize="17" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource M3.OnSecondaryContainer}" />
+            </Border>
+            <Image x:Name="Icon" Width="32" Height="32" icons:AppIcon.App="{Binding}" RenderOptions.BitmapScalingMode="HighQuality" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="Icon" Property="Source" Value="{x:Null}">
+                <Setter TargetName="Plate" Property="Visibility" Value="Visible" />
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
 
     <!-- Default values so the designer and early startup render before the manager runs. -->
     <SolidColorBrush x:Key="M3.Primary" Color="#A8C8FF" />

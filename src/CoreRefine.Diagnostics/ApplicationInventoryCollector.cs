@@ -92,6 +92,7 @@ public sealed class ApplicationInventoryCollector
                 var installLocation = appKey.GetValue("InstallLocation")?.ToString()?.Trim();
                 var uninstallString = appKey.GetValue("UninstallString")?.ToString()?.Trim();
                 var modifyPath = appKey.GetValue("ModifyPath")?.ToString()?.Trim();
+                var icon = ParseDisplayIcon(appKey.GetValue("DisplayIcon")?.ToString());
                 var installedDate = appKey.GetValue("InstallDate") as string;
                 var date = DateOnly.TryParseExact(installedDate, "yyyyMMdd", CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out var parsed) ? parsed : (DateOnly?)null;
@@ -111,6 +112,8 @@ public sealed class ApplicationInventoryCollector
                     Kind = kind,
                     InstallScope = ClassifyWin32Scope(hive),
                     InstallLocation = string.IsNullOrWhiteSpace(installLocation) ? null : installLocation,
+                    IconPath = icon?.Path,
+                    IconIndex = icon?.Index ?? 0,
                     InstallerReportedDate = date,
                     InstallerEstimatedBytes = size is int kib and > 0 ? kib * 1024L : null,
                     UninstallString = string.IsNullOrWhiteSpace(uninstallString) ? null : uninstallString,
@@ -129,7 +132,8 @@ public sealed class ApplicationInventoryCollector
     public sealed record AppxManifestMetadata(
         bool IsFramework,
         bool IsResource,
-        IReadOnlyList<string> DeclaredDependencies);
+        IReadOnlyList<string> DeclaredDependencies,
+        string? LogoRelativePath = null);
 
     private static void CollectStoreApps(
         Dictionary<string, InstalledApplicationInfo> apps,
@@ -193,6 +197,7 @@ public sealed class ApplicationInventoryCollector
                     HasManifestMetadata = manifest is not null,
                     DeclaredDependencies = declaredDeps,
                     InstallLocation = packageRoot,
+                    IconPath = ResolveAppxLogoPath(packageRoot, manifest?.LogoRelativePath),
                     AssociatedCachePaths = ResolveKnownCachePaths(shortName),
                     IsRunning = IsAnyProcessMatching(shortName, runningProcesses)
                 };
@@ -275,7 +280,111 @@ public sealed class ApplicationInventoryCollector
             .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        return new AppxManifestMetadata(isFramework, isResource, deps);
+        // Prefer the app-list tile logo (Square44x44Logo), then the package logo.
+        var logo = root.Descendants()
+            .Where(e => e.Name.LocalName == "VisualElements")
+            .Select(e => e.Attribute("Square44x44Logo")?.Value)
+            .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))
+            ?? properties?.Elements().FirstOrDefault(e => e.Name.LocalName == "Logo")?.Value;
+
+        return new AppxManifestMetadata(isFramework, isResource, deps, string.IsNullOrWhiteSpace(logo) ? null : logo.Trim());
+    }
+
+    /// <summary>
+    /// Parses an uninstall-key DisplayIcon value such as <c>"C:\App\app.exe",0</c> or <c>%SystemRoot%\x.dll,-101</c>.
+    /// Returns null when the value is empty. The path is not checked for existence.
+    /// </summary>
+    public static (string Path, int Index)? ParseDisplayIcon(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        var text = value.Trim();
+        string path;
+        var index = 0;
+        if (text.StartsWith('"'))
+        {
+            var close = text.IndexOf('"', 1);
+            path = close > 0 ? text[1..close] : text.Trim('"');
+            var rest = close > 0 ? text[(close + 1)..].Trim() : string.Empty;
+            if (rest.StartsWith(',') && int.TryParse(rest[1..].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var i))
+                index = i;
+        }
+        else
+        {
+            path = text;
+            var comma = text.LastIndexOf(',');
+            if (comma > 0 && int.TryParse(text[(comma + 1)..].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var i))
+            {
+                path = text[..comma].Trim();
+                index = i;
+            }
+        }
+
+        path = Environment.ExpandEnvironmentVariables(path.Trim().Trim('"'));
+        return string.IsNullOrWhiteSpace(path) ? null : (path, index);
+    }
+
+    /// <summary>
+    /// Finds the image file for a Store logo reference. Manifests name a logical file (Assets\Logo.png) that is
+    /// stored on disk with qualifiers (Logo.targetsize-48_altform-unplated.png, Logo.scale-200.png).
+    /// </summary>
+    public static string? ResolveAppxLogoPath(string? packageRoot, string? logoRelativePath)
+    {
+        if (string.IsNullOrWhiteSpace(packageRoot) || string.IsNullOrWhiteSpace(logoRelativePath))
+            return null;
+
+        try
+        {
+            var logical = Path.Combine(packageRoot, logoRelativePath.Replace('/', Path.DirectorySeparatorChar));
+            var dir = Path.GetDirectoryName(logical);
+            if (dir is null || !Directory.Exists(dir))
+                return null;
+
+            var stem = Path.GetFileNameWithoutExtension(logical);
+            var ext = Path.GetExtension(logical);
+            var best = Directory.EnumerateFiles(dir, stem + ".*" + ext)
+                .Where(f => Path.GetFileName(f).Length > stem.Length + 1 + ext.Length)
+                .Select(f => (File: f, Score: ScoreLogoVariant(Path.GetFileName(f)[(stem.Length + 1)..^ext.Length])))
+                .Where(c => c.Score > int.MinValue)
+                .OrderByDescending(c => c.Score)
+                .Select(c => c.File)
+                .FirstOrDefault();
+            return best ?? (File.Exists(logical) ? logical : null);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Ranks a logo file's resource qualifiers; int.MinValue rejects the file.</summary>
+    public static int ScoreLogoVariant(string qualifiers)
+    {
+        var q = qualifiers.ToLowerInvariant();
+        if (q.Contains("contrast-"))
+            return int.MinValue; // high-contrast variants look wrong in normal themes
+        var score = 0;
+        var target = ReadQualifierNumber(q, "targetsize-");
+        var scale = ReadQualifierNumber(q, "scale-");
+        if (target is int t)
+            score += 1000 - Math.Abs(t - 48) * 4 - (t < 32 ? 200 : 0);
+        else if (scale is int sc)
+            score += 500 - Math.Abs(sc - 200);
+        if (q.Contains("altform-unplated"))
+            score += 50; // transparent background reads better on our surfaces
+        if (q.Contains("altform-lightunplated"))
+            score -= 20;
+        return score;
+    }
+
+    private static int? ReadQualifierNumber(string qualifiers, string name)
+    {
+        var at = qualifiers.IndexOf(name, StringComparison.Ordinal);
+        if (at < 0)
+            return null;
+        var digits = new string(qualifiers[(at + name.Length)..].TakeWhile(char.IsDigit).ToArray());
+        return int.TryParse(digits, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : null;
     }
 
     public static Dictionary<string, IReadOnlyList<string>> BuildReverseDependencyMap(

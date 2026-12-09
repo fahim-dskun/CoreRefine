@@ -413,7 +413,7 @@
                             </TextBlock.Style>
                         </TextBlock>
 
-                        <ListView x:Name="InstalledAppList" ItemsSource="{Binding Applications}" SelectedItem="{Binding SelectedApplication}" MaxHeight="260" Margin="0,0,0,12"
+                        <ListView x:Name="InstalledAppList" ItemsSource="{Binding Applications}" SelectedItem="{Binding SelectedApplication}" MaxHeight="340" Margin="0,0,0,12"
                                   AutomationProperties.Name="Detected applications"
                                   Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}"
                                   VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
@@ -434,35 +434,9 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="4,6">
-                                        <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="12,4" CornerRadius="8" BorderThickness="1">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="Transparent" />
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource M3.Outline}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsEnabled}" Value="True">
-                                                            <Setter Property="Background" Value="{DynamicResource M3.SecondaryContainer}" />
-                                                            <Setter Property="BorderBrush" Value="Transparent" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            <TextBlock FontSize="13" FontWeight="SemiBold">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Text" Value="Off" />
-                                                        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsEnabled}" Value="True">
-                                                                <Setter Property="Text" Value="Starts at sign-in" />
-                                                                <Setter Property="Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Border>
-                                        <StackPanel>
+                                        <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource M3.AppIcon}"
+                                                          VerticalAlignment="Center" Margin="0,0,12,0" />
+                                        <StackPanel VerticalAlignment="Center">
                                             <TextBlock FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding Version, Mode=OneWay}" /><Run Text=")" /></TextBlock>
                                             <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13">
                                                 <Run Text="{Binding Publisher, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding ScopeLabel, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding DependencyBadge, Mode=OneWay}" />
@@ -477,7 +451,11 @@
 
                         <Border Style="{StaticResource M3.Card}" Margin="0,0,0,12" Visibility="{Binding SelectedApplication, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
-                                <TextBlock Text="{Binding SelectedApplication.Name}" Style="{StaticResource M3.Text.Title}" />
+                                <DockPanel>
+                                    <ContentPresenter Content="{Binding SelectedApplication}" ContentTemplate="{StaticResource M3.AppIcon}"
+                                                      VerticalAlignment="Center" Margin="0,0,12,0" />
+                                    <TextBlock Text="{Binding SelectedApplication.Name}" Style="{StaticResource M3.Text.Title}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
                                 <TextBlock Text="{Binding SelectedApplication.ReviewStatus}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" FontSize="13">
                                     <Run Text="Package scope: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.ScopeLabel, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding SelectedApplication.ScopeDetail, Mode=OneWay}" />

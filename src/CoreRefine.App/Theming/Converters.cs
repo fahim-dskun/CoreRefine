@@ -3,6 +3,18 @@ using System.Windows.Data;
 
 namespace CoreRefine.App.Theming;
 
+/// <summary>First letter or digit of a name, upper-cased: the placeholder shown when an app has no icon.</summary>
+public sealed class InitialConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+        value is string s && s.FirstOrDefault(char.IsLetterOrDigit) is var c && c != default
+            ? char.ToUpper(c, culture).ToString()
+            : "?";
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
 /// <summary>True when all bound values are equal strings. Used to mark the current navigation item.</summary>
 public sealed class StringsEqualMultiConverter : IMultiValueConverter
 {
