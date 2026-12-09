@@ -1,0 +1,202 @@
+using System.IO;
+using System.Diagnostics;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using CoreRefine.App.ViewModels;
+using CoreRefine.Core.Engine;
+using CoreRefine.Core.Interfaces;
+using CoreRefine.Core.Safety;
+using CoreRefine.Diagnostics;
+using CoreRefine.Rules;
+using CoreRefine.Storage;
+using Microsoft.Extensions.DependencyInjection;
+using Wpf.Ui.Appearance;
+
+namespace CoreRefine.App;
+
+public partial class App : Application
+{
+    private ServiceProvider? _serviceProvider;
+
+    protected override async void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        ApplicationThemeManager.ApplySystemTheme();
+
+        var services = new ServiceCollection();
+        var renderOutput = e.Args.Length == 2 && string.Equals(e.Args[0], "--verify-render", StringComparison.OrdinalIgnoreCase)
+            ? Path.GetFullPath(e.Args[1]) : null;
+        ConfigureServices(services, renderOutput);
+        _serviceProvider = services.BuildServiceProvider();
+
+        var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+        mainWindow.Show();
+
+        if (renderOutput is not null)
+        {
+            var outputDir = renderOutput;
+            DispatcherUnhandledException += (_, args) =>
+            {
+                Directory.CreateDirectory(outputDir);
+                File.WriteAllText(Path.Combine(outputDir, "render-error.txt"), args.Exception.ToString());
+                args.Handled = true;
+                Shutdown(1);
+            };
+            try
+            {
+                await RunVisualVerificationAsync(mainWindow, outputDir);
+                Shutdown(0);
+            }
+            catch (Exception ex)
+            {
+                Directory.CreateDirectory(outputDir);
+                File.WriteAllText(Path.Combine(outputDir, "render-error.txt"), ex.ToString());
+                Shutdown(1);
+            }
+        }
+    }
+
+    private static async Task RunVisualVerificationAsync(MainWindow window, string outputDir)
+    {
+        Directory.CreateDirectory(outputDir);
+        var vm = (MainViewModel)window.DataContext;
+
+        // Wait for OnLoaded InitializeAsync to finish
+        for (int i = 0; i < 60 && (vm.IsBusy || vm.AllRecommendations.Count == 0); i++)
+            await Task.Delay(150);
+
+        await Task.Delay(300);
+
+        // Run a real Quick Scan on the guest so Applications / Smart Scan have live data
+        var scan = Stopwatch.StartNew();
+        await vm.RunAdvancedScanCommand.ExecuteAsync(null);
+        scan.Stop();
+        var quickScan = vm.ScanSummaryStats;
+        var dpi = VisualTreeHelper.GetDpi(window);
+        await Task.Delay(250);
+
+        string[] sections =
+        [
+            "Home", "SmartScan", "StorageAnalysis", "Applications",
+            "Cleaner", "Debloat", "Optimize", "Review",
+            "SystemRepair", "Recovery", "Settings",
+            "Overview", "Gaming", "WindowsUpdate", "Registry"
+        ];
+        foreach (var sec in sections)
+        {
+            if (sec is "Overview" or "Gaming" or "WindowsUpdate" or "Registry")
+                vm.IsAdvancedView = true;
+
+            vm.SelectSectionCommand.Execute(sec);
+            await Task.Delay(180);
+            window.UpdateLayout();
+            RenderElementToPng(window, Path.Combine(outputDir, $"view_{sec.ToLowerInvariant()}.png"));
+        }
+
+        // Test Dark theme + minimum window resize (960x640) on Declutter Windows
+        vm.IsAdvancedView = true;
+        vm.SelectedTheme = "Dark";
+        vm.SelectSectionCommand.Execute("Debloat");
+        window.Width = 960;
+        window.Height = 640;
+        await Task.Delay(250);
+        window.UpdateLayout();
+        RenderElementToPng(window, Path.Combine(outputDir, "view_debloat_dark_960x640.png"));
+
+        // Test Light theme on Review & Apply
+        vm.SelectedTheme = "Light";
+        vm.OpenMaintenanceReviewCommand.Execute("Recommended");
+        var tempOption = vm.ReviewOptions.Single(option => option.Rule.Id == "CLN-TEMP-USER-001");
+        tempOption.IsSelected = true;
+        vm.OpenMaintenanceReviewCommand.Execute("Minimal Windows");
+        vm.SelectSectionCommand.Execute("Applications");
+        vm.SendDebloatSelectionToReviewCommand.Execute(null);
+        if (vm.SelectedOptions.Count != 1 || vm.SelectedOptions[0] != tempOption ||
+            vm.ReviewOptions.Contains(tempOption))
+            throw new InvalidOperationException("Selection did not survive page and profile changes.");
+        await vm.PreviewSelectionCommand.ExecuteAsync(null);
+        if (vm.PreviewResults.Count != 1 || vm.PreviewResults[0].RuleId != tempOption.Rule.Id ||
+            vm.PreviewResults[0].Status != Core.OperationStatus.Planned)
+            throw new InvalidOperationException("Preview did not produce a result for just the selected option.");
+        window.Width = 1280;
+        window.Height = 820;
+        await Task.Delay(250);
+        window.UpdateLayout();
+        RenderElementToPng(window, Path.Combine(outputDir, "view_review_light.png"));
+        await File.WriteAllTextAsync(Path.Combine(outputDir, "render-checks.json"), JsonSerializer.Serialize(new
+        {
+            windowDpi = dpi.PixelsPerInchX,
+            quickScanWallMilliseconds = scan.ElapsedMilliseconds,
+            quickScan,
+            liveEligible = vm.AllRecommendations.Count(item => item.IsLiveExecutionEnabled),
+            preservedCrossPageSelection = true,
+            individualPreviewPassed = true
+        }, new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    private static void RenderElementToPng(FrameworkElement element, string filePath)
+    {
+        int width = Math.Max(1, (int)Math.Ceiling(element.ActualWidth));
+        int height = Math.Max(1, (int)Math.Ceiling(element.ActualHeight));
+
+        // FluentWindow Mica backdrop is drawn by DWM behind the visual tree, so composite theme backdrop for legible PNGs.
+        bool isDark = ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Dark;
+        var backdropBrush = new SolidColorBrush(isDark ? Color.FromRgb(28, 30, 34) : Color.FromRgb(245, 246, 248));
+
+        var dv = new DrawingVisual();
+        using (var dc = dv.RenderOpen())
+        {
+            dc.DrawRectangle(backdropBrush, null, new Rect(0, 0, width, height));
+            dc.DrawRectangle(new VisualBrush(element), null, new Rect(0, 0, width, height));
+        }
+
+        var rtb = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(dv);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(rtb));
+        using var fs = File.Create(filePath);
+        encoder.Save(fs);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _serviceProvider?.Dispose();
+        base.OnExit(e);
+    }
+
+    private static void ConfigureServices(IServiceCollection services, string? renderOutput)
+    {
+        services.AddSingleton<IRuleCatalogProvider, JsonRuleCatalogProvider>();
+        services.AddSingleton<SafeFileScanner>();
+        services.AddSingleton<ApplicationInventoryCollector>();
+        services.AddSingleton<StartupManagerProbe>();
+        services.AddSingleton<IAdvancedScanner, AdvancedSystemScanner>();
+        services.AddSingleton<GamingDiagnosticsService>();
+        services.AddSingleton<WindowsUpdateDiagnosticsService>();
+        services.AddSingleton<DebloaterRecoveryService>();
+        services.AddSingleton<RegistryDiagnosticsService>();
+        services.AddSingleton<AllowlistedCommandRunner>();
+
+        services.AddSingleton<IRegistryWriter, WindowsRegistryWriter>();
+        services.AddSingleton<RepairWizardService>();
+        services.AddSingleton<ISystemEvidenceCollector, SystemEvidenceCollector>();
+        services.AddSingleton<IIssueDetector, DefaultIssueDetector>();
+        services.AddSingleton<ISafetyValidator, SafetyValidator>();
+        services.AddSingleton<IBackupCoordinator, DryRunBackupCoordinator>();
+        services.AddSingleton<IRuleExecutor, SafeRuleExecutor>();
+        services.AddSingleton<IOperationHistoryStore>(_ => new SqliteOperationHistoryStore(
+            renderOutput is null ? null : Path.Combine(renderOutput, "render-history.db")));
+        services.AddSingleton<IQuarantineService>(provider => new QuarantineService(
+            provider.GetRequiredService<IOperationHistoryStore>(),
+            renderOutput is null ? null : Path.Combine(renderOutput, "Quarantine")));
+        services.AddSingleton<OperationRecoveryService>();
+        services.AddSingleton<SystemSnapshotService>();
+        services.AddSingleton<IRemediationPipeline, RemediationPipeline>();
+
+        services.AddSingleton<MainViewModel>();
+        services.AddSingleton<MainWindow>();
+    }
+}

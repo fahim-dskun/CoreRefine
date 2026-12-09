@@ -1,0 +1,16 @@
+# CoreRefine Roadmap (DSKUN.DEV)
+
+| Milestone | Scope | Status |
+| :--- | :--- | :--- |
+| **v0.1.0-alpha (Phase 1)** | Repository, .NET 10 + WPF-UI shell, 8-stage pipeline, SafetyValidator, SQLite audit store, initial research & 15 rules | **Completed** |
+| **v0.2.0-alpha (Phase 2)** | Quick/Deep/Custom scanner, bounded concurrency, app & launcher inventory, FileClassifier (cloud placeholder + hardlink + process lock guards), 3-stage duplicate analyzer, recoverable Quarantine | **Completed (Live Delete Gated)** |
+| **v0.3.0-alpha (Phase 3)** | Debloat rule catalog, Gaming diagnostics (`powrprof.dll` active power scheme, GPU adapters, `ms-gamingoverlay` mismatch), Startup manager probe | **Completed (Live Toggles Gated)** |
+| **v0.4.0-alpha (Phase 4)** | Windows Update diagnostics (pending reboot markers, pause state, `WindowsUpdateClient` event logs), Debloater recovery analyzer, allowlisted `System32` command runner with servicing lock | **Completed (Live Repairs Gated)** |
+| **v0.5.0-alpha (Phase 5)** | Targeted Registry audit (incl. orphaned uninstall audit), Storage Analysis view, SQLite v2 configuration snapshots, rule schema v1.1 with SHA-256 verification | **Completed** |
+| **v0.6.0-alpha (Phase 6)** | Fluent UI refinement across all 12 sections, virtualized lists, release staging workflow (`win-x64`/`win-arm64`), performance benchmark harness | **Completed** |
+| **v0.8.0-alpha (Audit & Expansion)** | Fixed Quick Scan optional-cache inflation, symmetric duplicate candidate handling, ECDSA P-256 rule authentication, zero-COM `.lnk` broken shortcut detector, `Win32_OptionalFeature` & AppData leftover review, operation journaling + partial-failure rollback, `RepairWizardService`, `.ico` asset, UI Automation verification across all 12 sections | **Completed (initial alpha audit)** |
+| **Sandbox validation (v0.8.0-alpha)** | Windows 11 24H2 guest, synthetic quarantine and restore, interruption journaling, registry round trips and partial rollback | **Completed** |
+| **v0.9.0-beta (Current Release)** | 22 Sandbox-validated user-scope rules promoted (`ProductionReady`), complete end-to-end Review & Apply + confirmation + Undo workflow, categorized Declutter Windows, AppX resource resolution, theme-consistent virtualized UI verified across 17 screenshots, `win-x64` portable package + SHA-256 | **Completed (22 User-Scope Rules Active; 22 Elevated/Servicing/UCPD Rules Gated)** |
+| **v0.9.0-beta follow-up** | Build 26100 live gate, conflict-aware undo, complete operation-scoped file history, application dependency labels, supported Settings links, measured duplicate scan and portable build index | **Beta. Real app compatibility, UI behavior of registry tweaks, expanded DPI coverage and servicing remain open.** |
+| **v0.9.0-beta hybrid follow-up** | 48-rule catalog, selection tray, installer metadata, Settings shortcuts, host scans and forced-termination recovery test | **Host previews and isolated live suite passed. [Specific remaining checks](HYBRID_VALIDATION.md#remaining-checks).** |
+| **v1.0.0 (Next Milestone)** | Windows Update and Store recovery across restarts, DISM and SFC repair outcomes, Windows 10 22H2 compatibility, multi-DPI UI validation, Authenticode code signing, MSIX/installer packaging | **Planned** |

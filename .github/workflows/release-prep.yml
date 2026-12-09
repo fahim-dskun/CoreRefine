@@ -1,0 +1,54 @@
+name: CoreRefine Release Staging (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runtime_mode:
+        description: 'framework-dependent or self-contained'
+        required: true
+        default: 'framework-dependent'
+
+jobs:
+  package:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        rid: [win-x64, win-arm64]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 LTS SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore & Test
+        run: |
+          dotnet restore CoreRefine.sln
+          dotnet test CoreRefine.sln --configuration Release --verbosity normal
+
+      - name: Publish Portable Build (${{ matrix.rid }})
+        shell: pwsh
+        run: |
+          $selfContained = if ("${{ inputs.runtime_mode }}" -eq "self-contained") { "true" } else { "false" }
+          $outDir = "publish/CoreRefine-${{ matrix.rid }}-${{ inputs.runtime_mode }}"
+          dotnet publish src/CoreRefine.App/CoreRefine.App.csproj `
+            -c Release `
+            -r ${{ matrix.rid }} `
+            --self-contained $selfContained `
+            -p:PublishSingleFile=false `
+            -o $outDir
+          $zipPath = "publish/CoreRefine-${{ matrix.rid }}-${{ inputs.runtime_mode }}.zip"
+          Compress-Archive -Path "$outDir/*" -DestinationPath $zipPath -Force
+          $hash = (Get-FileHash $zipPath -Algorithm SHA256).Hash
+          "$hash  $(Split-Path $zipPath -Leaf)" | Out-File -FilePath "$zipPath.sha256" -Encoding ascii
+
+      - name: Upload Staged Portable Artifacts (Not Published)
+        uses: actions/upload-artifact@v4
+        with:
+          name: corerefine-${{ matrix.rid }}-${{ inputs.runtime_mode }}
+          path: |
+            publish/*.zip
+            publish/*.sha256

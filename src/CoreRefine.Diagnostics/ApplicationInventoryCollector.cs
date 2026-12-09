@@ -1,0 +1,331 @@
+using System.Diagnostics;
+using System.Globalization;
+using CoreRefine.Core;
+using CoreRefine.Core.Models;
+using Microsoft.Win32;
+
+namespace CoreRefine.Diagnostics;
+
+public sealed class ApplicationInventoryCollector
+{
+    private static readonly HashSet<string> OptionalStoreApps = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Microsoft.BingNews", "Microsoft.BingWeather", "Microsoft.MicrosoftSolitaireCollection",
+        "Microsoft.WindowsFeedbackHub"
+    };
+
+    private static readonly HashSet<string> ProtectedStoreApps = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Microsoft.WindowsStore", "Microsoft.StorePurchaseApp", "Microsoft.DesktopAppInstaller",
+        "Microsoft.GamingServices", "Microsoft.Windows.ShellExperienceHost",
+        "Microsoft.Windows.StartMenuExperienceHost", "Microsoft.Windows.Search", "Microsoft.SecHealthUI",
+        "Microsoft.Windows.SecHealthUI", "Microsoft.Windows.NarratorQuickStart"
+    };
+
+    public IReadOnlyList<InstalledApplicationInfo> CollectInventory(out HashSet<string> runningProcessNames)
+    {
+        runningProcessNames = GetRunningProcessNames();
+        var apps = new Dictionary<string, InstalledApplicationInfo>(StringComparer.OrdinalIgnoreCase);
+
+        CollectWin32UninstallApps(RegistryHive.LocalMachine, RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", apps, runningProcessNames);
+        CollectWin32UninstallApps(RegistryHive.LocalMachine, RegistryView.Registry32, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", apps, runningProcessNames);
+        CollectWin32UninstallApps(RegistryHive.CurrentUser, RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall", apps, runningProcessNames);
+        CollectStoreApps(apps, runningProcessNames);
+        DetectWellKnownLaunchersAndDevTools(apps, runningProcessNames);
+
+        return apps.Values
+            .OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public static HashSet<string> GetRunningProcessNames()
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var proc in Process.GetProcesses())
+        {
+            try
+            {
+                names.Add(proc.ProcessName);
+            }
+            catch
+            {
+                // Ignore exited processes.
+            }
+            finally
+            {
+                proc.Dispose();
+            }
+        }
+        return names;
+    }
+
+    private static void CollectWin32UninstallApps(
+        RegistryHive hive,
+        RegistryView view,
+        string subKeyPath,
+        Dictionary<string, InstalledApplicationInfo> apps,
+        HashSet<string> runningProcesses)
+    {
+        try
+        {
+            using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+            using var uninstallKey = baseKey.OpenSubKey(subKeyPath, writable: false);
+            if (uninstallKey is null)
+                return;
+
+            foreach (var subName in uninstallKey.GetSubKeyNames())
+            {
+                using var appKey = uninstallKey.OpenSubKey(subName, writable: false);
+                if (appKey is null)
+                    continue;
+
+                var displayName = appKey.GetValue("DisplayName")?.ToString()?.Trim();
+                if (string.IsNullOrWhiteSpace(displayName))
+                    continue;
+
+                if (appKey.GetValue("SystemComponent") is int sysComp && sysComp == 1)
+                    continue;
+
+                var publisher = appKey.GetValue("Publisher")?.ToString()?.Trim() ?? "Unknown";
+                var version = appKey.GetValue("DisplayVersion")?.ToString()?.Trim() ?? "Unknown";
+                var installLocation = appKey.GetValue("InstallLocation")?.ToString()?.Trim();
+                var uninstallString = appKey.GetValue("UninstallString")?.ToString()?.Trim();
+                var installedDate = appKey.GetValue("InstallDate") as string;
+                var date = DateOnly.TryParseExact(installedDate, "yyyyMMdd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var parsed) ? parsed : (DateOnly?)null;
+                var size = appKey.GetValue("EstimatedSize");
+
+                var kind = ClassifyAppKind(displayName, publisher);
+                var key = $"win32:{displayName}:{version}";
+                if (apps.ContainsKey(key))
+                    continue;
+
+                apps[key] = new InstalledApplicationInfo
+                {
+                    Id = subName,
+                    Name = displayName,
+                    Publisher = publisher,
+                    Version = version,
+                    Kind = kind,
+                    InstallLocation = string.IsNullOrWhiteSpace(installLocation) ? null : installLocation,
+                    InstallerReportedDate = date,
+                    InstallerEstimatedBytes = size is int kib and > 0 ? kib * 1024L : null,
+                    UninstallString = string.IsNullOrWhiteSpace(uninstallString) ? null : uninstallString,
+                    AssociatedCachePaths = ResolveKnownCachePaths(displayName),
+                    IsRunning = IsAnyProcessMatching(displayName, runningProcesses)
+                };
+            }
+        }
+        catch
+        {
+            // Skip inaccessible registry branches.
+        }
+    }
+
+    private static void CollectStoreApps(
+        Dictionary<string, InstalledApplicationInfo> apps,
+        HashSet<string> runningProcesses)
+    {
+        try
+        {
+            using var hkcu = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
+            using var packagesKey = hkcu.OpenSubKey(
+                @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages",
+                writable: false);
+
+            if (packagesKey is null)
+                return;
+
+            foreach (var fullName in packagesKey.GetSubKeyNames())
+            {
+                using var pkg = packagesKey.OpenSubKey(fullName, writable: false);
+                if (pkg is null)
+                    continue;
+
+                var displayName = pkg.GetValue("DisplayName")?.ToString();
+                var packageRoot = pkg.GetValue("PackageRootFolder")?.ToString();
+                var shortName = fullName.Split('_')[0];
+                var publisherId = fullName[(fullName.LastIndexOf('_') + 1)..];
+                var cleanName = ResolveStoreDisplayName(displayName, shortName);
+
+                var id = $"appx:{shortName}";
+                if (apps.ContainsKey(id))
+                    continue;
+
+                apps[id] = new InstalledApplicationInfo
+                {
+                    Id = fullName,
+                    Name = cleanName,
+                    Publisher = "Microsoft Store / AppX",
+                    Version = ExtractAppXVersion(fullName),
+                    Kind = AppKind.MicrosoftStore,
+                    PackageFamilyName = fullName.Count(c => c == '_') == 4 && publisherId.Length == 13
+                        ? $"{shortName}_{publisherId}" : null,
+                    ReviewCategory = ClassifyStorePackage(shortName),
+                    InstallLocation = packageRoot,
+                    AssociatedCachePaths = ResolveKnownCachePaths(shortName),
+                    IsRunning = IsAnyProcessMatching(shortName, runningProcesses)
+                };
+            }
+        }
+        catch
+        {
+            // Ignore restricted AppModel registry branches.
+        }
+    }
+
+    private static AppReviewCategory ClassifyStorePackage(string packageName)
+    {
+        if (ProtectedStoreApps.Contains(packageName) ||
+            packageName.StartsWith("Microsoft.VCLibs.", StringComparison.OrdinalIgnoreCase) ||
+            packageName.StartsWith("Microsoft.NET.Native.", StringComparison.OrdinalIgnoreCase) ||
+            packageName.StartsWith("Microsoft.UI.Xaml.", StringComparison.OrdinalIgnoreCase) ||
+            packageName.StartsWith("Microsoft.WindowsAppRuntime.", StringComparison.OrdinalIgnoreCase))
+            return AppReviewCategory.ProtectedComponent;
+
+        return OptionalStoreApps.Contains(packageName)
+            ? AppReviewCategory.OptionalApp : AppReviewCategory.DependenciesUnknown;
+    }
+
+    private static void DetectWellKnownLaunchersAndDevTools(
+        Dictionary<string, InstalledApplicationInfo> apps,
+        HashSet<string> runningProcesses)
+    {
+        var probes = new (string Id, string Name, string Publisher, AppKind Kind, string ProbePath, string[] Caches)[]
+        {
+            ("tool:steam", "Steam", "Valve Corporation", AppKind.GamingLauncher, @"C:\Program Files (x86)\Steam", [@"C:\Program Files (x86)\Steam\appcache", @"C:\Program Files (x86)\Steam\htmlcache"]),
+            ("tool:epic", "Epic Games Launcher", "Epic Games", AppKind.GamingLauncher, @"%LOCALAPPDATA%\EpicGamesLauncher", [@"%LOCALAPPDATA%\EpicGamesLauncher\Saved\webcache"]),
+            ("tool:ubisoft", "Ubisoft Connect", "Ubisoft", AppKind.GamingLauncher, @"%LOCALAPPDATA%\Ubisoft Game Launcher", [@"%LOCALAPPDATA%\Ubisoft Game Launcher\cache"]),
+            ("tool:battlenet", "Battle.net", "Blizzard Entertainment", AppKind.GamingLauncher, @"%ProgramData%\Blizzard Entertainment\Battle.net", [@"%ProgramData%\Blizzard Entertainment\Battle.net\Cache"]),
+            ("tool:npm", "npm Cache", "OpenJS Foundation", AppKind.DeveloperTool, @"%LOCALAPPDATA%\npm-cache", [@"%LOCALAPPDATA%\npm-cache"]),
+            ("tool:pip", "pip Cache", "Python Packaging Authority", AppKind.DeveloperTool, @"%LOCALAPPDATA%\pip\Cache", [@"%LOCALAPPDATA%\pip\Cache"]),
+            ("tool:nuget", "NuGet HTTP Cache", ".NET Foundation", AppKind.DeveloperTool, @"%LOCALAPPDATA%\NuGet\v3-cache", [@"%LOCALAPPDATA%\NuGet\v3-cache"])
+        };
+
+        foreach (var p in probes)
+        {
+            var expanded = Environment.ExpandEnvironmentVariables(p.ProbePath);
+            if (!Directory.Exists(expanded))
+                continue;
+
+            if (apps.Values.Any(a => a.Name.Contains(p.Name, StringComparison.OrdinalIgnoreCase)))
+                continue;
+
+            apps[p.Id] = new InstalledApplicationInfo
+            {
+                Id = p.Id,
+                Name = p.Name,
+                Publisher = p.Publisher,
+                Version = "Detected",
+                Kind = p.Kind,
+                InstallLocation = expanded,
+                AssociatedCachePaths = p.Caches.Select(Environment.ExpandEnvironmentVariables).Where(Directory.Exists).ToList(),
+                IsRunning = IsAnyProcessMatching(p.Name, runningProcesses)
+            };
+        }
+    }
+
+    private static AppKind ClassifyAppKind(string name, string publisher)
+    {
+        if (name.Contains("Steam", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Epic Games", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Ubisoft", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Battle.net", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("EA app", StringComparison.OrdinalIgnoreCase))
+            return AppKind.GamingLauncher;
+
+        if (name.Contains("Visual Studio", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("JetBrains", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Python", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Node.js", StringComparison.OrdinalIgnoreCase) ||
+            publisher.Contains("JetBrains", StringComparison.OrdinalIgnoreCase))
+            return AppKind.DeveloperTool;
+
+        return AppKind.Win32;
+    }
+
+    private static IReadOnlyList<string> ResolveKnownCachePaths(string appName)
+    {
+        var list = new List<string>();
+        void AddIfExists(string raw)
+        {
+            var p = Environment.ExpandEnvironmentVariables(raw);
+            if (Directory.Exists(p))
+                list.Add(p);
+        }
+
+        if (appName.Contains("Chrome", StringComparison.OrdinalIgnoreCase))
+            AddIfExists(@"%LOCALAPPDATA%\Google\Chrome\User Data\Default\Cache");
+        else if (appName.Contains("Edge", StringComparison.OrdinalIgnoreCase))
+            AddIfExists(@"%LOCALAPPDATA%\Microsoft\Edge\User Data\Default\Cache");
+        else if (appName.Contains("Brave", StringComparison.OrdinalIgnoreCase))
+            AddIfExists(@"%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\Default\Cache");
+        else if (appName.Contains("Discord", StringComparison.OrdinalIgnoreCase))
+            AddIfExists(@"%APPDATA%\discord\Cache");
+        else if (appName.Contains("Visual Studio Code", StringComparison.OrdinalIgnoreCase))
+            AddIfExists(@"%APPDATA%\Code\Cache");
+        else if (appName.Contains("Spotify", StringComparison.OrdinalIgnoreCase))
+            AddIfExists(@"%LOCALAPPDATA%\Spotify\Storage");
+
+        return list;
+    }
+
+    private static bool IsAnyProcessMatching(string appName, HashSet<string> runningProcesses)
+    {
+        var token = appName.Split(' ', '.', '-')[0];
+        return token.Length >= 3 && runningProcesses.Any(p => p.Contains(token, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [System.Runtime.InteropServices.DllImport("shlwapi.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern int SHLoadIndirectString(string pszSource, System.Text.StringBuilder pszOutBuf, int cchOutBuf, IntPtr ppvReserved);
+
+    private static string ResolveStoreDisplayName(string? displayName, string shortName)
+    {
+        if (!string.IsNullOrWhiteSpace(displayName) && displayName.StartsWith("@{", StringComparison.Ordinal))
+        {
+            var sb = new System.Text.StringBuilder(512);
+            if (SHLoadIndirectString(displayName, sb, sb.Capacity, IntPtr.Zero) == 0 && sb.Length > 0)
+            {
+                var resolved = sb.ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(resolved) && !resolved.StartsWith("@{", StringComparison.Ordinal))
+                    return resolved;
+            }
+
+            // Fallback: extract friendly component name from ms-resource://ComponentName/...
+            int msIdx = displayName.IndexOf("ms-resource://", StringComparison.OrdinalIgnoreCase);
+            if (msIdx >= 0)
+            {
+                var tail = displayName[(msIdx + "ms-resource://".Length)..];
+                var seg = tail.Split(['/', '?'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(seg))
+                    return FormatPackageSlug(seg);
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(displayName) &&
+            !displayName.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase) &&
+            !displayName.StartsWith("@{", StringComparison.Ordinal))
+        {
+            return displayName.Trim();
+        }
+
+        return FormatPackageSlug(shortName);
+    }
+
+    private static string FormatPackageSlug(string raw)
+    {
+        if (Guid.TryParse(raw, out _))
+            return "Windows Component";
+
+        return raw.Replace("Microsoft.", "Microsoft ", StringComparison.OrdinalIgnoreCase)
+                  .Replace("Windows.", "Windows ", StringComparison.OrdinalIgnoreCase)
+                  .Replace('.', ' ')
+                  .Trim();
+    }
+
+    private static string ExtractAppXVersion(string fullName)
+    {
+        var parts = fullName.Split('_');
+        return parts.Length >= 2 ? parts[1] : "AppX";
+    }
+}

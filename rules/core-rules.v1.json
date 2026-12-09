@@ -1,0 +1,1432 @@
+{
+  "schemaVersion": "1.1",
+  "catalogVersion": "2026.12.2",
+  "generatedBy": "DSKUN.DEV CoreRefine Research",
+  "rules": [
+    {
+      "id": "CLN-TEMP-USER-001",
+      "version": "1.1.0",
+      "title": "User Temporary Files",
+      "category": "Cleaner",
+      "description": "Scans the current user's temporary folder (%TEMP%) for aged temporary artifacts while skipping active files modified within 48 hours and any reparse points.",
+      "detectionCriteria": "Enumerate %LOCALAPPDATA%\\Temp excluding reparse points and files modified within the last 48 hours.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Aged temporary files are moved to recoverable quarantine prior to purge.",
+      "recoveryProcedure": "Restore from CoreRefine Quarantine manifest.",
+      "verificationMethod": "Re-scan %TEMP% and verify aged file count decreases.",
+      "targetSpec": {
+        "pathTemplate": "%LOCALAPPDATA%\\Temp",
+        "minAgeHours": 48,
+        "skipReparsePoints": true,
+        "defaultClassification": "VerifiedDisposable",
+        "associatedApp": "Windows User Temp"
+      }
+    },
+    {
+      "id": "CLN-TEMP-WIN-002",
+      "version": "1.1.0",
+      "title": "System Temporary Directory",
+      "category": "Cleaner",
+      "description": "Inspects %SystemRoot%\\Temp for aged system temporary files left behind by completed setups and services.",
+      "detectionCriteria": "Enumerate %SystemRoot%\\Temp excluding reparse points and files newer than 48 hours.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": true,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Requires elevation; locked files owned by active SYSTEM services are skipped.",
+      "recoveryProcedure": "Restore from CoreRefine Quarantine manifest.",
+      "verificationMethod": "Re-enumerate %SystemRoot%\\Temp.",
+      "targetSpec": {
+        "pathTemplate": "%SystemRoot%\\Temp",
+        "minAgeHours": 48,
+        "skipReparsePoints": true,
+        "defaultClassification": "VerifiedDisposable",
+        "associatedApp": "Windows System Temp"
+      }
+    },
+    {
+      "id": "CLN-DUMP-CRASH-003",
+      "version": "1.1.0",
+      "title": "Windows Error Reporting & User Crash Dumps",
+      "category": "Cleaner",
+      "description": "Scans %LOCALAPPDATA%\\CrashDumps and WER ReportArchive for accumulated crash dump artifacts.",
+      "detectionCriteria": "Inspect CrashDumps and WER ReportArchive excluding recent items (<168h).",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Removes post-mortem crash dump debugging evidence.",
+      "recoveryProcedure": "Restore .dmp files from Quarantine.",
+      "verificationMethod": "Verify CrashDumps byte count reduction.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\CrashDumps",
+          "%LOCALAPPDATA%\\Microsoft\\Windows\\WER\\ReportArchive"
+        ],
+        "minAgeHours": 168,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Windows Error Reporting"
+      }
+    },
+    {
+      "id": "CLN-BRW-CHROME-004",
+      "version": "1.0.0",
+      "title": "Google Chrome Cache (Preserves Credentials & Profiles)",
+      "category": "Cleaner",
+      "description": "Inspects Google Chrome Cache and Code Cache directories while strictly preserving bookmarks, cookies, history, and saved passwords.",
+      "detectionCriteria": "Enumerate Chrome Default\\Cache and Code Cache when chrome.exe is not running.",
+      "sourceReferences": [
+        "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Cached web assets will re-download on next visit; credentials/cookies/bookmarks remain untouched.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify Chrome Cache size decreases and chrome.exe was closed.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache",
+          "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache"
+        ],
+        "minAgeHours": 24,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Google Chrome",
+        "processLockNames": [ "chrome" ]
+      }
+    },
+    {
+      "id": "CLN-BRW-EDGE-005",
+      "version": "1.0.0",
+      "title": "Microsoft Edge Cache (Preserves Credentials & Profiles)",
+      "category": "Cleaner",
+      "description": "Inspects Microsoft Edge Cache and Code Cache directories while preserving Edge profiles, passwords, and sessions.",
+      "detectionCriteria": "Enumerate Edge Default\\Cache and Code Cache when msedge.exe is closed.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Cached assets regenerate on revisit.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify Edge Cache size decreases.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache",
+          "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache"
+        ],
+        "minAgeHours": 24,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Microsoft Edge",
+        "processLockNames": [ "msedge" ]
+      }
+    },
+    {
+      "id": "CLN-BRW-BRAVE-006",
+      "version": "1.0.0",
+      "title": "Brave Browser Cache",
+      "category": "Cleaner",
+      "description": "Inspects Brave Browser Cache and Code Cache while leaving wallet/profile/credential stores untouched.",
+      "detectionCriteria": "Enumerate BraveSoftware\\Brave-Browser\\User Data\\Default\\Cache and Code Cache.",
+      "sourceReferences": [
+        "https://support.brave.com/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Web cache rebuilds on revisit.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify Brave Cache size decreases.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Cache",
+          "%LOCALAPPDATA%\\BraveSoftware\\Brave-Browser\\User Data\\*\\Code Cache"
+        ],
+        "minAgeHours": 24,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Brave Browser",
+        "processLockNames": [ "brave" ]
+      }
+    },
+    {
+      "id": "CLN-BRW-OPERA-007",
+      "version": "1.0.0",
+      "title": "Opera / Opera GX Cache",
+      "category": "Cleaner",
+      "description": "Inspects Opera Stable and Opera GX Stable cache directories while preserving user profiles.",
+      "detectionCriteria": "Enumerate Opera Software cache folders.",
+      "sourceReferences": [
+        "https://help.opera.com/en/latest/security-and-privacy/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Cached web content re-downloads on revisit.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify Opera cache size decreases.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\Opera Software\\Opera Stable\\Cache",
+          "%LOCALAPPDATA%\\Opera Software\\Opera GX Stable\\Cache"
+        ],
+        "minAgeHours": 24,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Opera",
+        "processLockNames": [ "opera" ]
+      }
+    },
+    {
+      "id": "CLN-BRW-FIREFOX-008",
+      "version": "1.0.0",
+      "title": "Mozilla Firefox cache2 (Preserves places.sqlite & logins.json)",
+      "category": "Cleaner",
+      "description": "Inspects Firefox profile cache2 subdirectories in %LOCALAPPDATA% while keeping %APPDATA% profile databases completely untouched.",
+      "detectionCriteria": "Enumerate %LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2.",
+      "sourceReferences": [
+        "https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Only regenerable cache2 files are inspected; bookmarks, logins, and cookies remain untouched.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify Firefox cache2 byte reduction.",
+      "targetSpec": {
+        "pathTemplate": "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2",
+        "minAgeHours": 24,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Mozilla Firefox",
+        "processLockNames": [ "firefox" ]
+      }
+    },
+    {
+      "id": "CLN-GAM-LAUNCHERS-009",
+      "version": "1.0.0",
+      "title": "Game Launcher Web & App Caches (Steam, Epic, EA, Ubisoft, Battle.net)",
+      "category": "Cleaner",
+      "description": "Inspects launcher web/HTTP caches while strictly excluding game installations, steamapps, userdata, and saves.",
+      "detectionCriteria": "Enumerate Steam htmlcache/appcache, Epic webcache, EA LaunchHelper, Ubisoft cache, Battle.net Cache.",
+      "sourceReferences": [
+        "https://help.ea.com/en/help/faq/clear-cache-to-fix-problems-with-your-games/",
+        "https://www.ubisoft.com/en-us/help/connectivity-and-performance/article/emptying-the-cache-of-ubisoft-connect-pc/000061966"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Storefront UI images re-cache on next launcher open; game installs and saves are untouched.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify launcher cache size reduction.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\Steam\\htmlcache",
+          "%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache",
+          "%LOCALAPPDATA%\\EpicGamesLauncher\\Saved\\webcache_4430",
+          "%LOCALAPPDATA%\\Ubisoft Game Launcher\\cache"
+        ],
+        "minAgeHours": 48,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Gaming Launchers",
+        "processLockNames": [ "steam", "EpicGamesLauncher", "EADesktop", "upc", "Battle.net" ]
+      }
+    },
+    {
+      "id": "CLN-COM-APPS-010",
+      "version": "1.0.0",
+      "title": "Communication App Caches (Discord, Teams, Slack, Telegram)",
+      "category": "Cleaner",
+      "description": "Inspects Electron/Chromium caches for Discord, New Teams, Slack, and Telegram media cache without removing login tokens or chat databases.",
+      "detectionCriteria": "Enumerate Discord Cache/Code Cache/GPUCache, New Teams LocalCache, Slack Cache, Telegram user_data cache.",
+      "sourceReferences": [
+        "https://support.discord.com/",
+        "https://learn.microsoft.com/en-us/microsoftteams/troubleshoot/teams-administration/clear-teams-cache"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Media thumbnails re-download on scroll; chat accounts remain signed in.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify app cache size reduction.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%APPDATA%\\discord\\Cache",
+          "%APPDATA%\\discord\\Code Cache",
+          "%APPDATA%\\discord\\GPUCache",
+          "%LOCALAPPDATA%\\Packages\\MSTeams_8wekyb3d8bbwe\\LocalCache\\Microsoft\\MSTeams\\EBWebView\\Default\\Cache",
+          "%APPDATA%\\Slack\\Cache",
+          "%APPDATA%\\Slack\\Code Cache"
+        ],
+        "minAgeHours": 24,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Communication Apps",
+        "processLockNames": [ "Discord", "ms-teams", "slack", "Telegram" ]
+      }
+    },
+    {
+      "id": "CLN-DEV-TOOLS-011",
+      "version": "1.0.0",
+      "title": "Developer Tool & Package Caches (VS Code, Visual Studio, JetBrains, npm, pip, NuGet)",
+      "category": "Cleaner",
+      "description": "Inspects developer IDE and package manager caches while preserving source code, extensions, and user settings.",
+      "detectionCriteria": "Enumerate VS Code Cache/CachedData, JetBrains caches, npm-cache, pip Cache, and NuGet v3-cache.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders",
+        "https://docs.npmjs.com/cli/v10/commands/npm-cache"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": false,
+      "validationStatus": "CommunitySupportedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Clearing package HTTP caches may require network re-fetch on offline builds; classified OptionalCleanup.",
+      "recoveryProcedure": "Restore from Quarantine or run package restore.",
+      "verificationMethod": "Verify cache directory byte count.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%APPDATA%\\Code\\Cache",
+          "%APPDATA%\\Code\\CachedData",
+          "%LOCALAPPDATA%\\JetBrains\\*\\caches",
+          "%LOCALAPPDATA%\\npm-cache",
+          "%LOCALAPPDATA%\\pip\\Cache",
+          "%LOCALAPPDATA%\\NuGet\\v3-cache"
+        ],
+        "minAgeHours": 72,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Developer Tooling",
+        "processLockNames": [ "Code", "devenv", "idea64", "rider64" ]
+      }
+    },
+    {
+      "id": "CLN-MEDIA-OFFICE-012",
+      "version": "1.0.0",
+      "title": "Media & Productivity App Caches (Spotify, OBS Browser, Adobe Media Cache, Office)",
+      "category": "Cleaner",
+      "description": "Inspects media cache folders for Spotify, OBS Browser plugin cache, Adobe Common Media Cache, and Office web cache.",
+      "detectionCriteria": "Enumerate Spotify Storage, OBS obs-browser cache, Adobe Media Cache Files, and Office WEF cache.",
+      "sourceReferences": [
+        "https://helpx.adobe.com/premiere-pro/kb/clear-cache.html",
+        "https://obsproject.com/wiki/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": false,
+      "validationStatus": "CommunitySupportedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Offline Spotify streams and Adobe peak files rebuild on next launch.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify cache byte reduction.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\Spotify\\Storage",
+          "%APPDATA%\\obs-studio\\plugin_config\\obs-browser\\Cache",
+          "%APPDATA%\\Adobe\\Common\\Media Cache Files",
+          "%LOCALAPPDATA%\\Microsoft\\Office\\16.0\\Wef"
+        ],
+        "minAgeHours": 72,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Media & Productivity",
+        "processLockNames": [ "Spotify", "obs64", "Adobe Premiere Pro", "WINWORD", "EXCEL" ]
+      }
+    },
+    {
+      "id": "CLN-DX-SHADER-004",
+      "version": "1.1.0",
+      "title": "Graphics Shader Caches (DirectX, NVIDIA, AMD — Troubleshooting Only)",
+      "category": "Cleaner",
+      "description": "Inspects D3DSCache, NVIDIA DXCache/GLCache, and AMD DxCache. Only recommended when resolving shader corruption.",
+      "detectionCriteria": "Calculate size of shader cache directories without auto-selecting for routine cleanup.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/win32/direct3d12/shader-cache-apis"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Moderate",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Deleting shader caches causes temporary stuttering in 3D games while shaders recompile.",
+      "recoveryProcedure": "Shaders regenerate automatically on launch.",
+      "verificationMethod": "Confirm shader cache directory byte size.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\D3DSCache",
+          "%LOCALAPPDATA%\\NVIDIA\\DXCache",
+          "%LOCALAPPDATA%\\NVIDIA\\GLCache",
+          "%LOCALAPPDATA%\\AMD\\DxCache"
+        ],
+        "minAgeHours": 0,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "GPU Shader Caches"
+      }
+    },
+    {
+      "id": "CLN-DO-CACHE-005",
+      "version": "1.1.0",
+      "title": "Delivery Optimization Cache Inspection",
+      "category": "Cleaner",
+      "description": "Inspects Windows Delivery Optimization peer-to-peer update cache size.",
+      "detectionCriteria": "Read-only inspection of DeliveryOptimization\\Cache when accessible.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/deployment/update/waas-delivery-optimization"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": true,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Clearing Delivery Optimization cache pulls future updates from Microsoft CDN rather than LAN peers.",
+      "recoveryProcedure": "Automatically rebuilt by Windows Update.",
+      "verificationMethod": "Verify Delivery Optimization cache size.",
+      "targetSpec": {
+        "pathTemplate": "%SystemRoot%\\ServiceProfiles\\NetworkService\\AppData\\Local\\Microsoft\\Windows\\DeliveryOptimization\\Cache",
+        "minAgeHours": 24,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Windows Delivery Optimization"
+      }
+    },
+    {
+      "id": "GAM-MODE-001",
+      "version": "1.0.0",
+      "title": "Windows Game Mode State",
+      "category": "Gaming",
+      "description": "Inspects per-user Windows Game Mode configuration (AutoGameModeEnabled) without altering Xbox core packages.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\GameBar\\AutoGameModeEnabled (DWORD).",
+      "sourceReferences": [
+        "https://www.elevenforum.com/t/turn-on-or-off-game-mode-in-windows-11.2016/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Game Mode prioritizes GPU/CPU scheduling during detected games.",
+      "recoveryProcedure": "Restore original AutoGameModeEnabled snapshot from SQLite.",
+      "verificationMethod": "Read HKCU\\Software\\Microsoft\\GameBar\\AutoGameModeEnabled.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\GameBar",
+        "registryValueName": "AutoGameModeEnabled",
+        "desiredDword": 1
+      }
+    },
+    {
+      "id": "GAM-DVR-002",
+      "version": "1.1.0",
+      "title": "Game DVR Background Recording Configuration",
+      "category": "Gaming",
+      "description": "Manages Game DVR background capture independently from Xbox Game Bar removal to prevent ms-gamingoverlay protocol errors.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR\\AppCaptureEnabled and HKCU\\System\\GameConfigStore\\GameDVR_Enabled.",
+      "sourceReferences": [
+        "https://www.elevenforum.com/t/enable-or-disable-xbox-game-bar-in-windows-11.15862/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Stops background capture without uninstalling Xbox Game Bar or Gaming Services.",
+      "recoveryProcedure": "Restore original DWORD values from SQLite snapshot.",
+      "verificationMethod": "Verify both HKCU GameDVR DWORD values.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "registryValueName": "AppCaptureEnabled",
+        "desiredDword": 0,
+        "registryTargets": [
+          { "hive": "HKEY_CURRENT_USER", "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "valueName": "AppCaptureEnabled", "desiredDword": 0 },
+          { "hive": "HKEY_CURRENT_USER", "subKey": "System\\GameConfigStore", "valueName": "GameDVR_Enabled", "desiredDword": 0 }
+        ]
+      }
+    },
+    {
+      "id": "DEB-SEARCH-BING-001",
+      "version": "1.0.0",
+      "title": "Disable Start Menu Web / Bing Search Suggestions",
+      "category": "Debloat",
+      "description": "Configures per-user Explorer policy DisableSearchBoxSuggestions=1 so Start Menu search stays strictly local.",
+      "detectionCriteria": "Read HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer\\DisableSearchBoxSuggestions.",
+      "sourceReferences": [
+        "https://github.com/Raphire/Win11Debloat",
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Removes Bing web results from Start Menu search; blocked on MDM/GPO-managed devices.",
+      "recoveryProcedure": "Restore original value or delete DisableSearchBoxSuggestions if absent originally.",
+      "verificationMethod": "Query DisableSearchBoxSuggestions DWORD.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+        "registryValueName": "DisableSearchBoxSuggestions",
+        "desiredDword": 1
+      }
+    },
+    {
+      "id": "DEB-CONTENT-SILENT-002",
+      "version": "1.0.0",
+      "title": "Disable Silent Promotional App Installs & Start Suggestions",
+      "category": "Debloat",
+      "description": "Inspects ContentDeliveryManager SilentInstalledAppsEnabled and SoftLandingEnabled to prevent unsolicited consumer app promotions.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager keys.",
+      "sourceReferences": [
+        "https://github.com/Raphire/Win11Debloat",
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Suppresses promotional tips and auto-installed suggested apps; does not affect existing Store updates.",
+      "recoveryProcedure": "Restore ContentDeliveryManager DWORD snapshots.",
+      "verificationMethod": "Verify SilentInstalledAppsEnabled and SoftLandingEnabled equal 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "registryValueName": "SilentInstalledAppsEnabled",
+        "desiredDword": 0,
+        "registryTargets": [
+          { "hive": "HKEY_CURRENT_USER", "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SilentInstalledAppsEnabled", "desiredDword": 0 },
+          { "hive": "HKEY_CURRENT_USER", "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SoftLandingEnabled", "desiredDword": 0 },
+          { "hive": "HKEY_CURRENT_USER", "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "valueName": "SystemPaneSuggestionsEnabled", "desiredDword": 0 }
+        ]
+      }
+    },
+    {
+      "id": "DEB-WIDGETS-COPILOT-003",
+      "version": "1.0.0",
+      "title": "Taskbar Widgets & Copilot Entry Point Visibility",
+      "category": "Debloat",
+      "description": "Inspects TaskbarDa and WindowsCopilot policy state without stripping WebView2 runtime dependencies.",
+      "detectionCriteria": "Read HKCU Explorer\\Advanced\\TaskbarDa and WindowsCopilot\\TurnOffWindowsCopilot.",
+      "sourceReferences": [
+        "https://www.elevenforum.com/",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 22000, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "CommunitySupportedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Hides Taskbar Widgets button or Copilot UI without removing WebView2.",
+      "recoveryProcedure": "Restore original TaskbarDa and TurnOffWindowsCopilot values.",
+      "verificationMethod": "Inspect HKCU Explorer\\Advanced\\TaskbarDa and WindowsCopilot policy keys.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "TaskbarDa",
+        "desiredDword": 0,
+        "registryTargets": [
+          { "hive": "HKEY_CURRENT_USER", "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "valueName": "TaskbarDa", "desiredDword": 0 },
+          { "hive": "HKEY_CURRENT_USER", "subKey": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "valueName": "TurnOffWindowsCopilot", "desiredDword": 1 }
+        ]
+      }
+    },
+    {
+      "id": "DEB-CTX-CLASSIC-004",
+      "version": "1.0.0",
+      "title": "Classic File Explorer Context Menu (Windows 11)",
+      "category": "Debloat",
+      "description": "Detects whether the Windows 11 classic full context menu CLSID override is active for the current user.",
+      "detectionCriteria": "Check presence of HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32.",
+      "sourceReferences": [
+        "https://github.com/Raphire/Win11Debloat",
+        "https://www.elevenforum.com/t/disable-show-more-options-context-menu-in-windows-11.1589/"
+      ],
+      "windowsCompatibility": { "minBuild": 22000, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "CommunitySupportedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Requires restarting explorer.exe to take effect; Windows 11 only.",
+      "recoveryProcedure": "Delete the CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2} key if created by CoreRefine.",
+      "verificationMethod": "Check existence of InprocServer32 key.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+        "registryValueName": ""
+      }
+    },
+    {
+      "id": "OPT-STORAGE-SENSE-001",
+      "version": "1.0.0",
+      "title": "Windows Storage Sense Policy Inspection",
+      "category": "Optimize",
+      "description": "Inspects built-in Windows Storage Sense automated cleanup configuration (HKCU StoragePolicy\\01).",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy\\01.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Uses built-in safe age buffers when enabled.",
+      "recoveryProcedure": "Reversible via Windows Settings > Storage > Storage Sense.",
+      "verificationMethod": "Verify StoragePolicy\\01 DWORD state.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+        "registryValueName": "01",
+        "desiredDword": 1
+      }
+    },
+    {
+      "id": "WUP-SVC-HEALTH-001",
+      "version": "1.0.0",
+      "title": "Windows Update Core Services Health Audit",
+      "category": "WindowsUpdate",
+      "description": "Inspects startup mode and runtime state of wuauserv, bits, UsoSvc, WaaSMedicSvc, and cryptsvc without weakening security updates.",
+      "detectionCriteria": "Query ServiceController status and Start values.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Read-only diagnostic; no system modification.",
+      "recoveryProcedure": "No mutation performed.",
+      "verificationMethod": "Verify critical update services are not Disabled.",
+      "targetSpec": {
+        "services": [ "wuauserv", "bits", "UsoSvc", "WaaSMedicSvc", "cryptsvc" ]
+      }
+    },
+    {
+      "id": "WUP-RESET-CACHE-002",
+      "version": "1.0.0",
+      "title": "Reset Windows Update Download & Catroot2 Cache",
+      "category": "WindowsUpdate",
+      "description": "Documented Microsoft repair sequence for corrupted update metadata (0x8007000D, 0x80242006, 0x80070002).",
+      "detectionCriteria": "Triggered when WindowsUpdateClient event log shows 0x8007000D / 0x80242006 / 0x80070002.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Moderate",
+      "requiresAdmin": true,
+      "executionMethod": "ResetWindowsUpdateCache",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Clears pending Windows Update download cache and resets Update History UI; installed updates remain intact.",
+      "recoveryProcedure": "Directories are renamed to .bak rather than deleted.",
+      "verificationMethod": "Verify wuauserv, bits, and cryptsvc return to ready state.",
+      "targetSpec": {
+        "services": [ "bits", "wuauserv", "cryptsvc" ]
+      }
+    },
+    {
+      "id": "REP-DISM-ANALYZE-001",
+      "version": "1.0.0",
+      "title": "DISM Component Store Analysis (/AnalyzeComponentStore)",
+      "category": "SystemRepair",
+      "description": "Analyzes WinSxS component store reclaimable size and servicing health without modifying files.",
+      "detectionCriteria": "Recommended before running WinSxS cleanup.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": true,
+      "executionMethod": "RunDismAnalyzeComponentStore",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Read-only servicing analysis; requires elevation.",
+      "recoveryProcedure": "No mutation performed.",
+      "verificationMethod": "Exit code 0 from DISM /AnalyzeComponentStore.",
+      "targetSpec": {
+        "executable": "dism.exe",
+        "arguments": [ "/Online", "/Cleanup-Image", "/AnalyzeComponentStore" ]
+      }
+    },
+    {
+      "id": "REP-DISM-RESTORE-002",
+      "version": "1.0.0",
+      "title": "DISM Component Store Repair (/RestoreHealth)",
+      "category": "SystemRepair",
+      "description": "Runs DISM.exe /Online /Cleanup-Image /RestoreHealth to repair WinSxS component store corruption prior to SFC.",
+      "detectionCriteria": "Recommended when 0x800f0831 or servicing corruption is detected.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Moderate",
+      "requiresAdmin": true,
+      "executionMethod": "RunDismRestoreHealth",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Requires Windows Update connectivity or local /Source image to avoid 0x800f081f.",
+      "recoveryProcedure": "CBS logs recorded in %SystemRoot%\\Logs\\CBS\\CBS.log.",
+      "verificationMethod": "Exit code 0 followed by DISM /ScanHealth.",
+      "targetSpec": {
+        "executable": "dism.exe",
+        "arguments": [ "/Online", "/Cleanup-Image", "/RestoreHealth" ]
+      }
+    },
+    {
+      "id": "REP-SFC-SCAN-003",
+      "version": "1.0.0",
+      "title": "System File Checker (sfc /scannow)",
+      "category": "SystemRepair",
+      "description": "Verifies integrity of protected Windows system files against the WinSxS component store.",
+      "detectionCriteria": "Recommended after DISM /RestoreHealth when system file corruption is suspected.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/installing-updates-features-roles/use-the-system-file-checker-tool"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Moderate",
+      "requiresAdmin": true,
+      "executionMethod": "RunSfcScanNow",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "CPU/Disk intensive; replaces corrupted protected binaries.",
+      "recoveryProcedure": "CBS maintains logs in %SystemRoot%\\Logs\\CBS\\CBS.log.",
+      "verificationMethod": "Check SFC exit code and CBS.log summary.",
+      "prerequisites": [ "REP-DISM-RESTORE-002" ],
+      "targetSpec": {
+        "executable": "sfc.exe",
+        "arguments": [ "/scannow" ]
+      }
+    },
+    {
+      "id": "REP-NET-DNS-004",
+      "version": "1.0.0",
+      "title": "Flush DNS Resolver Cache",
+      "category": "SystemRepair",
+      "description": "Clears stale entries from the local Windows DNS client resolver cache using ipconfig /flushdns.",
+      "detectionCriteria": "Available when DNS resolution anomalies occur.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "FlushDnsCache",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Subsequent hostnames perform fresh DNS lookups.",
+      "recoveryProcedure": "Cache repopulates automatically.",
+      "verificationMethod": "Exit code 0 from ipconfig /flushdns.",
+      "targetSpec": {
+        "executable": "ipconfig.exe",
+        "arguments": [ "/flushdns" ]
+      }
+    },
+    {
+      "id": "REP-STORE-WSRESET-005",
+      "version": "1.0.0",
+      "title": "Reset Microsoft Store Cache (wsreset.exe)",
+      "category": "SystemRepair",
+      "description": "Clears Microsoft Store local cache without removing installed Store applications.",
+      "detectionCriteria": "Recommended when Store fails to load or stalls on downloads.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/troubleshoot-microsoft-store"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "ResetMicrosoftStoreCache",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Opens Microsoft Store window after cache reset.",
+      "recoveryProcedure": "Non-destructive cache reset.",
+      "verificationMethod": "Verify Store package launches cleanly.",
+      "targetSpec": {
+        "executable": "wsreset.exe",
+        "arguments": []
+      }
+    },
+    {
+      "id": "REG-TARGETED-AUDIT-001",
+      "version": "1.0.0",
+      "title": "Targeted Windows Update Policy Override Audit",
+      "category": "Registry",
+      "description": "Audits HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\\UseWUServer to detect orphaned WSUS or debloat-script update blocks.",
+      "detectionCriteria": "Read HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU\\UseWUServer.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Moderate",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "On domain/MDM-managed machines UseWUServer=1 is intentional corporate WSUS policy and must not be altered.",
+      "recoveryProcedure": "Snapshot ExistedBefore, ValueKind, and Value before any targeted remediation.",
+      "verificationMethod": "Verify UseWUServer matches managed/unmanaged expectation.",
+      "targetSpec": {
+        "registryHive": "HKEY_LOCAL_MACHINE",
+        "registrySubKey": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+        "registryValueName": "UseWUServer"
+      }
+    },
+    {
+      "id": "CLN-GAM-RIOT-013",
+      "version": "1.0.0",
+      "title": "Riot Client Cache & Logs",
+      "category": "Cleaner",
+      "description": "Inspects Riot Client Data\\Cache and Logs without modifying game installs or Vanguard configuration.",
+      "detectionCriteria": "Enumerate %LOCALAPPDATA%\\Riot Games\\Riot Client\\Data\\Cache and Logs.",
+      "sourceReferences": [
+        "https://support-leagueoflegends.riotgames.com/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Clears launcher UI cache and diagnostic logs; preserves game binaries and login.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify Riot Client cache size reduction.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%LOCALAPPDATA%\\Riot Games\\Riot Client\\Data\\Cache",
+          "%LOCALAPPDATA%\\Riot Games\\Riot Client\\Logs"
+        ],
+        "minAgeHours": 48,
+        "skipReparsePoints": true,
+        "defaultClassification": "RegenerableCache",
+        "associatedApp": "Riot Client",
+        "processLockNames": [ "RiotClientServices", "RiotClientUx" ]
+      }
+    },
+    {
+      "id": "CLN-DX-INTEL-014",
+      "version": "1.0.0",
+      "title": "Intel Graphics Shader Cache (Troubleshooting Only)",
+      "category": "Cleaner",
+      "description": "Inspects %USERPROFILE%\\AppData\\LocalLow\\Intel\\ShaderCache size for troubleshooting rendering glitches.",
+      "detectionCriteria": "Enumerate LocalLow\\Intel\\ShaderCache without auto-selecting for routine cleanup.",
+      "sourceReferences": [
+        "https://www.intel.com/content/www/us/en/support/articles/000090188/graphics.html"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Moderate",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "CommunitySupportedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Clearing shaders causes temporary stuttering while shaders recompile.",
+      "recoveryProcedure": "Rebuilt automatically by Intel graphics driver.",
+      "verificationMethod": "Confirm Intel ShaderCache byte size.",
+      "targetSpec": {
+        "pathTemplate": "%USERPROFILE%\\AppData\\LocalLow\\Intel\\ShaderCache",
+        "minAgeHours": 0,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Intel Graphics Shader Cache"
+      }
+    },
+    {
+      "id": "CLN-COM-ZOOM-015",
+      "version": "1.0.0",
+      "title": "Zoom Logs & Temporary Cache",
+      "category": "Cleaner",
+      "description": "Inspects Zoom logs and temporary cache files in %APPDATA%\\Zoom\\logs while preserving Zoom settings and recordings.",
+      "detectionCriteria": "Enumerate %APPDATA%\\Zoom\\logs.",
+      "sourceReferences": [
+        "https://support.zoom.com/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": false,
+      "validationStatus": "CommunitySupportedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Removes older Zoom client diagnostic logs; meeting recordings in Documents\\Zoom are untouched.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify Zoom logs size reduction.",
+      "targetSpec": {
+        "pathTemplate": "%APPDATA%\\Zoom\\logs",
+        "minAgeHours": 72,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Zoom",
+        "processLockNames": [ "Zoom" ]
+      }
+    },
+    {
+      "id": "CLN-DEV-POLYGLOT-016",
+      "version": "1.0.0",
+      "title": "Rust Cargo, Go Build & Gradle Package Caches",
+      "category": "Cleaner",
+      "description": "Inspects Cargo registry cache, Go build cache, and Gradle caches. Classified OptionalCleanup to avoid slowing offline builds.",
+      "detectionCriteria": "Enumerate .cargo\\registry\\cache, go-build, and .gradle\\caches.",
+      "sourceReferences": [
+        "https://doc.rust-lang.org/cargo/guide/cargo-home.html",
+        "https://pkg.go.dev/cmd/go",
+        "https://docs.gradle.org/current/userguide/build_cache.html"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": false,
+      "validationStatus": "CommunitySupportedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Subsequent builds re-download or recompile cached artifacts.",
+      "recoveryProcedure": "Restore from Quarantine or re-fetch crates/modules.",
+      "verificationMethod": "Verify developer cache sizes.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%USERPROFILE%\\.cargo\\registry\\cache",
+          "%LOCALAPPDATA%\\go-build",
+          "%USERPROFILE%\\.gradle\\caches"
+        ],
+        "minAgeHours": 168,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Rust / Go / Gradle Toolchains"
+      }
+    },
+    {
+      "id": "CLN-CREATIVE-VFX-017",
+      "version": "1.0.0",
+      "title": "Blender & DaVinci Resolve Diagnostic Logs",
+      "category": "Cleaner",
+      "description": "Inspects Blender cache and DaVinci Resolve Support\\logs while keeping project files and user preferences untouched.",
+      "detectionCriteria": "Enumerate Blender temp/cache and DaVinci Resolve Support\\logs.",
+      "sourceReferences": [
+        "https://docs.blender.org/manual/en/latest/files/blend/open_save.html",
+        "https://www.blackmagicdesign.com/support/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": false,
+      "validationStatus": "CommunitySupportedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Removes aged diagnostic logs; project databases and .blend files are untouched.",
+      "recoveryProcedure": "Restore from Quarantine.",
+      "verificationMethod": "Verify log/cache byte reduction.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%APPDATA%\\Blackmagic Design\\DaVinci Resolve\\Support\\logs",
+          "%LOCALAPPDATA%\\Blender Foundation\\Blender"
+        ],
+        "minAgeHours": 168,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Blender / DaVinci Resolve",
+        "processLockNames": [ "blender", "Resolve" ]
+      }
+    },
+    {
+      "id": "CLN-WIN-THUMB-018",
+      "version": "1.0.0",
+      "title": "Windows Explorer Thumbnail Cache (Optional)",
+      "category": "Cleaner",
+      "description": "Inspects Windows Explorer thumbcache_*.db files; useful only when folder thumbnails fail to refresh.",
+      "detectionCriteria": "Inspect %LOCALAPPDATA%\\Microsoft\\Windows\\Explorer.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/win32/shell/thumbnail-providers"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Active thumbcache files are locked by explorer.exe; rebuilding thumbnails temporarily uses disk/CPU.",
+      "recoveryProcedure": "Windows Explorer automatically regenerates thumbnail caches.",
+      "verificationMethod": "Inspect Explorer cache folder size.",
+      "targetSpec": {
+        "pathTemplate": "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer",
+        "minAgeHours": 168,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Windows Explorer Thumbnails"
+      }
+    },
+    {
+      "id": "REP-NET-WINSOCK-006",
+      "version": "1.0.0",
+      "title": "Reset Winsock Catalog (netsh winsock reset)",
+      "category": "SystemRepair",
+      "description": "Resets the Windows Sockets catalog to default configuration to clear broken LSP entries without removing VPN/network profiles.",
+      "detectionCriteria": "Recommended when Winsock/LSP network errors persist after DNS flush.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows-server/networking/technologies/netsh/netsh-contexts"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Moderate",
+      "requiresAdmin": true,
+      "executionMethod": "ResetWinsockCatalog",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Requires a system restart to complete; third-party Winsock LSP hooks may need re-registration.",
+      "recoveryProcedure": "Reinstall affected VPN/proxy filter driver if custom LSP was required.",
+      "verificationMethod": "Exit code 0 from netsh winsock reset and post-reboot connectivity check.",
+      "targetSpec": {
+        "executable": "netsh.exe",
+        "arguments": [ "winsock", "reset" ]
+      }
+    },
+    {
+      "id": "REP-DISK-CHKDSK-SCAN-007",
+      "version": "1.0.0",
+      "title": "Online NTFS Integrity Scan (chkdsk C: /scan)",
+      "category": "SystemRepair",
+      "description": "Performs a non-disruptive online NTFS filesystem scan while Windows remains running.",
+      "detectionCriteria": "Recommended when NTFS filesystem or disk event errors are observed.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": true,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Minimal disk I/O during online NTFS check; does not force offline reboot unless defects are queued.",
+      "recoveryProcedure": "Read-only online scan.",
+      "verificationMethod": "Inspect chkdsk /scan exit code and Application event log Wininit/Chkdsk summary.",
+      "targetSpec": {
+        "executable": "chkdsk.exe",
+        "arguments": [ "C:", "/scan" ]
+      }
+    },
+    {
+      "id": "REG-BG-APPS-AUDIT-002",
+      "version": "1.0.0",
+      "title": "Global Background UWP App Override Audit (GlobalUserDisabled)",
+      "category": "Registry",
+      "description": "Audits HKCU BackgroundAccessApplications\\GlobalUserDisabled to detect overly broad script overrides that break Xbox Game Bar or Store sync.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications\\GlobalUserDisabled.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/uwp/launch-resume/optimize-background-activity"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Setting GlobalUserDisabled=0 restores per-app background permission controls in Windows Settings.",
+      "recoveryProcedure": "Restore original GlobalUserDisabled snapshot.",
+      "verificationMethod": "Verify GlobalUserDisabled DWORD state.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+        "registryValueName": "GlobalUserDisabled",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "DEB-START-RECS-005",
+      "version": "1.0.0",
+      "title": "Hide Start Menu App & Tip Recommendations",
+      "category": "Debloat",
+      "description": "Turns off Start_IrisRecommendations so Windows 11 Start menu does not show promotional app or tip recommendations.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\Start_IrisRecommendations.",
+      "sourceReferences": [
+        "https://github.com/Raphire/Win11Debloat",
+        "https://www.elevenforum.com/"
+      ],
+      "windowsCompatibility": { "minBuild": 22000, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Hides recommended tips and promoted shortcuts in Start; pinned and installed apps are unaffected.",
+      "recoveryProcedure": "Restore Start_IrisRecommendations snapshot from SQLite.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\Start_IrisRecommendations equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "Start_IrisRecommendations",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "DEB-TASKBAR-SEARCH-006",
+      "version": "1.0.0",
+      "title": "Use Compact Search Icon on Taskbar",
+      "category": "Debloat",
+      "description": "Sets SearchboxTaskbarMode=1 so the Windows taskbar displays a clean search icon instead of the wide search box.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search\\SearchboxTaskbarMode.",
+      "sourceReferences": [
+        "https://www.elevenforum.com/",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Reduces taskbar search box footprint to an icon; Windows search functionality remains unchanged.",
+      "recoveryProcedure": "Restore SearchboxTaskbarMode snapshot from SQLite.",
+      "verificationMethod": "Verify HKCU Search\\SearchboxTaskbarMode equals 1.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "registryValueName": "SearchboxTaskbarMode",
+        "desiredDword": 1
+      }
+    },
+    {
+      "id": "DEB-EXPLORER-EXT-007",
+      "version": "1.0.0",
+      "title": "Show File Name Extensions in File Explorer",
+      "category": "Debloat",
+      "description": "Sets HideFileExt=0 so File Explorer always displays real file extensions, helping users avoid disguised executables.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\HideFileExt.",
+      "sourceReferences": [
+        "https://www.elevenforum.com/",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Displays file extensions (such as .txt or .exe) alongside filenames in File Explorer.",
+      "recoveryProcedure": "Restore HideFileExt snapshot from SQLite.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\HideFileExt equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "HideFileExt",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "PRI-ADVERTISING-ID-001",
+      "version": "1.0.0",
+      "title": "Disable Windows Advertising ID",
+      "category": "Debloat",
+      "description": "Disables per-user Advertising ID (AdvertisingInfo\\Enabled=0) so apps cannot use a persistent advertising identifier.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo\\Enabled.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+        "https://www.elevenforum.com/"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Prevents Store/UWP apps from reading a personalized advertising ID; does not block app functionality.",
+      "recoveryProcedure": "Restore AdvertisingInfo\\Enabled snapshot from SQLite.",
+      "verificationMethod": "Verify HKCU AdvertisingInfo\\Enabled equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+        "registryValueName": "Enabled",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "PRI-TAILORED-EXP-002",
+      "version": "1.0.0",
+      "title": "Disable Tailored Diagnostic Experiences",
+      "category": "Debloat",
+      "description": "Sets TailoredExperiencesWithDiagnosticDataEnabled=0 to stop personalized Windows tips and offers based on diagnostic data.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy\\TailoredExperiencesWithDiagnosticDataEnabled.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Turns off personalized tips and ads derived from diagnostic data; security telemetry is unaffected.",
+      "recoveryProcedure": "Restore TailoredExperiencesWithDiagnosticDataEnabled snapshot from SQLite.",
+      "verificationMethod": "Verify TailoredExperiencesWithDiagnosticDataEnabled equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+        "registryValueName": "TailoredExperiencesWithDiagnosticDataEnabled",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "PRI-APP-TRACKING-003",
+      "version": "1.0.0",
+      "title": "Disable Start Menu App Launch Tracking",
+      "category": "Debloat",
+      "description": "Sets Start_TrackProgs=0 so Windows stops tracking app launches to customize Start and search results.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\Start_TrackProgs.",
+      "sourceReferences": [
+        "https://www.elevenforum.com/",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "Most-used app list in Start will stop updating based on launch frequency.",
+      "recoveryProcedure": "Restore Start_TrackProgs snapshot from SQLite.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\Start_TrackProgs equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "Start_TrackProgs",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "CLN-DEV-NUGET-PLUGIN-019",
+      "version": "1.0.0",
+      "title": "NuGet plugin cache",
+      "category": "Cleaner",
+      "description": "Inspect the default Windows folder for nuget plugin cache. This is an optional size estimate.",
+      "detectionCriteria": "Read file metadata in %LOCALAPPDATA%\\NuGet\\plugins-cache. Skip recent files and redirected folders.",
+      "sourceReferences": [
+        "https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders"
+      ],
+      "windowsCompatibility": {
+        "minBuild": 19045
+      },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Plugin operations can rebuild cached information. Preserve the global packages directory and project dependencies.",
+      "recoveryProcedure": "Inspection leaves files in place.",
+      "verificationMethod": "Compare the estimate against file counts in the documented folder.",
+      "targetSpec": {
+        "pathTemplate": "%LOCALAPPDATA%\\NuGet\\plugins-cache",
+        "minAgeHours": 168,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "NuGet"
+      }
+    },
+    {
+      "id": "CLN-DEV-JETBRAINS-LOG-020",
+      "version": "1.0.0",
+      "title": "JetBrains diagnostic logs",
+      "category": "Cleaner",
+      "description": "Inspect the default Windows folder for jetbrains diagnostic logs. This is an optional size estimate.",
+      "detectionCriteria": "Read file metadata in %LOCALAPPDATA%\\JetBrains\\*\\log. Skip recent files and redirected folders.",
+      "sourceReferences": [
+        "https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html"
+      ],
+      "windowsCompatibility": {
+        "minBuild": 19045
+      },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Logs may be needed for support. Preserve the IDE system directory, local history, settings, and plugins.",
+      "recoveryProcedure": "Inspection leaves files in place.",
+      "verificationMethod": "Compare the estimate against file counts in the documented folder.",
+      "targetSpec": {
+        "pathTemplate": "%LOCALAPPDATA%\\JetBrains\\*\\log",
+        "minAgeHours": 168,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "JetBrains"
+      }
+    },
+    {
+      "id": "CLN-DEV-ANDROID-LOG-021",
+      "version": "1.0.0",
+      "title": "Android Studio diagnostic logs",
+      "category": "Cleaner",
+      "description": "Inspect the default Windows folder for android studio diagnostic logs. This is an optional size estimate.",
+      "detectionCriteria": "Read file metadata in %LOCALAPPDATA%\\Google\\AndroidStudio*\\log. Skip recent files and redirected folders.",
+      "sourceReferences": [
+        "https://developer.android.com/studio/intro/studio-config#log-directory"
+      ],
+      "windowsCompatibility": {
+        "minBuild": 19045
+      },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Logs may be needed for support. Preserve SDKs, emulators, project files, and IDE settings.",
+      "recoveryProcedure": "Inspection leaves files in place.",
+      "verificationMethod": "Compare the estimate against file counts in the documented folder.",
+      "targetSpec": {
+        "pathTemplate": "%LOCALAPPDATA%\\Google\\AndroidStudio*\\log",
+        "minAgeHours": 168,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Android Studio"
+      }
+    },
+    {
+      "id": "CLN-DEV-DOCKER-LOG-022",
+      "version": "1.0.0",
+      "title": "Docker Desktop host diagnostic logs",
+      "category": "Cleaner",
+      "description": "Inspect the default Windows folder for docker desktop host diagnostic logs. This is an optional size estimate.",
+      "detectionCriteria": "Read file metadata in %LOCALAPPDATA%\\Docker\\log\\host. Skip recent files and redirected folders.",
+      "sourceReferences": [
+        "https://docs.docker.com/desktop/troubleshoot-and-support/faqs/general/"
+      ],
+      "windowsCompatibility": {
+        "minBuild": 19045
+      },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "ReadOnlyInspection",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": false,
+      "potentialSideEffects": "Keep logs if troubleshooting startup or networking. Docker containers, images, volumes, and configuration are outside this inspection.",
+      "recoveryProcedure": "Inspection leaves files in place.",
+      "verificationMethod": "Compare the estimate against file counts in the documented folder.",
+      "targetSpec": {
+        "pathTemplate": "%LOCALAPPDATA%\\Docker\\log\\host",
+        "minAgeHours": 168,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Docker Desktop"
+      }
+    }
+  ]
+}
