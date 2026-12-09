@@ -17,13 +17,39 @@
         <Style TargetType="ItemsControl">
             <Setter Property="IsTabStop" Value="False" />
             <Setter Property="Focusable" Value="False" />
+            <Style.Triggers>
+                <Trigger Property="HasItems" Value="False">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Border Background="{DynamicResource M3.SurfaceContainerLow}" CornerRadius="12" Padding="16,12">
+                                    <TextBlock Text="Nothing to show yet. Run Smart Scan to fill this in." Style="{StaticResource M3.Text.BodySecondary}" />
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style TargetType="ListView">
-            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="4" />
+            <Setter Property="Background" Value="{DynamicResource M3.SurfaceContainer}" />
+            <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Style.Triggers>
+                <Trigger Property="HasItems" Value="False">
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate>
+                                <Border Background="{DynamicResource M3.SurfaceContainerLow}" CornerRadius="12" Padding="16,12">
+                                    <TextBlock Text="Nothing to show yet. Run Smart Scan to fill this in." Style="{StaticResource M3.Text.BodySecondary}" />
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
 
@@ -199,80 +225,80 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                <TextBlock Text="System Details" FontSize="22" FontWeight="SemiBold" />
-                                <TextBlock Text="Real-time read-only hardware, OS, storage, and security service telemetry." Opacity="0.7" TextWrapping="Wrap" />
+                                <TextBlock Text="System Details" Style="{StaticResource M3.Text.Display}" />
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Real-time read-only hardware, OS, storage, and security service telemetry." TextWrapping="Wrap" />
                             </StackPanel>
-                            <ui:Button Grid.Column="1" Content="Refresh Diagnostics" Appearance="Primary" VerticalAlignment="Top" Command="{Binding RunReadOnlyScanCommand}" IsEnabled="{Binding IsNotBusy}" />
+                            <ui:Button Style="{StaticResource M3.Button.Filled}" Grid.Column="1" Content="Refresh Diagnostics" VerticalAlignment="Top" Command="{Binding RunReadOnlyScanCommand}" IsEnabled="{Binding IsNotBusy}" />
                         </Grid>
 
                         <UniformGrid Columns="2" Margin="0,0,0,10">
-                            <ui:Card Margin="0,0,6,6">
+                            <Border Style="{StaticResource M3.Card}" Margin="0,0,6,6">
                                 <StackPanel>
                                     <TextBlock Text="Windows Environment" FontWeight="SemiBold" Margin="0,0,0,6" />
                                     <TextBlock Text="{Binding OsDisplay}" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding PrivilegeDisplay}" Margin="0,4,0,0" Opacity="0.85" />
-                                    <TextBlock Text="{Binding ManagedStatusDisplay}" Margin="0,4,0,0" Opacity="0.85" />
+                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding PrivilegeDisplay}" Margin="0,4,0,0" />
+                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding ManagedStatusDisplay}" Margin="0,4,0,0" />
                                 </StackPanel>
-                            </ui:Card>
-                            <ui:Card Margin="6,0,0,6">
+                            </Border>
+                            <Border Style="{StaticResource M3.Card}" Margin="6,0,0,6">
                                 <StackPanel>
                                     <TextBlock Text="Hardware &amp; Memory" FontWeight="SemiBold" Margin="0,0,0,6" />
                                     <TextBlock Text="{Binding HardwareDisplay}" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding MemoryDisplay}" Margin="0,4,0,0" Opacity="0.85" />
-                                    <TextBlock Margin="0,4,0,0" Opacity="0.75">
+                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding MemoryDisplay}" Margin="0,4,0,0" />
+                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Margin="0,4,0,0">
                                         <Run Text="Uptime: " /><Run Text="{Binding UptimeDisplay, Mode=OneWay}" /><Run Text=" | Last scan: " /><Run Text="{Binding LastScanTimestamp, Mode=OneWay}" />
                                     </TextBlock>
                                 </StackPanel>
-                            </ui:Card>
+                            </Border>
                         </UniformGrid>
 
-                        <ui:Card Margin="0,0,0,10">
+                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,10">
                             <DockPanel>
                                 <TextBlock Text="Operation Journal:" FontWeight="SemiBold" Margin="0,0,8,0" />
-                                <TextBlock Text="{Binding InterruptedAlertDisplay}" Opacity="0.85" />
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding InterruptedAlertDisplay}" />
                             </DockPanel>
-                        </ui:Card>
+                        </Border>
 
-                        <TextBlock Text="Fixed Volumes" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,8" />
+                        <TextBlock Text="Fixed Volumes" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,8" />
                         <ItemsControl ItemsSource="{Binding Drives}" AutomationProperties.Name="Fixed Volumes">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <StackPanel>
                                             <DockPanel Margin="0,0,0,6">
                                                 <StackPanel DockPanel.Dock="Left">
                                                     <TextBlock FontWeight="SemiBold"><Run Text="{Binding RootPath, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding VolumeLabel, Mode=OneWay}" /><Run Text=")" /></TextBlock>
-                                                    <TextBlock Text="{Binding FileSystem}" FontSize="12" Opacity="0.7" />
+                                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding FileSystem}" FontSize="13" />
                                                 </StackPanel>
                                                 <StackPanel HorizontalAlignment="Right">
                                                     <TextBlock HorizontalAlignment="Right"><Run Text="{Binding FreeFormatted, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" free of " /><Run Text="{Binding TotalFormatted, Mode=OneWay}" /></TextBlock>
-                                                    <TextBlock Text="{Binding UsedPercentText}" FontSize="12" Opacity="0.7" HorizontalAlignment="Right" />
+                                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding UsedPercentText}" FontSize="13" HorizontalAlignment="Right" />
                                                 </StackPanel>
                                             </DockPanel>
-                                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsedPercentValue}" Height="5"
+                                            <ProgressBar Style="{StaticResource M3.LinearProgress}" Minimum="0" Maximum="100" Value="{Binding UsedPercentValue}" Height="5"
                                                          AutomationProperties.Name="{Binding RootPath, StringFormat=Used space on {0}}" />
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="Core Servicing &amp; Security Services" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,8" />
+                        <TextBlock Text="Core Servicing &amp; Security Services" Style="{StaticResource M3.Text.Title}" Margin="0,12,0,8" />
                         <ItemsControl ItemsSource="{Binding Services}" AutomationProperties.Name="Core Servicing &amp; Security Services">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <DockPanel>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding ServiceName}" FontSize="12" Opacity="0.65" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding ServiceName}" FontSize="13" />
                                             </StackPanel>
                                             <StackPanel HorizontalAlignment="Right">
                                                 <TextBlock Text="{Binding Status}" FontWeight="SemiBold" HorizontalAlignment="Right" />
-                                                <TextBlock FontSize="12" Opacity="0.75" HorizontalAlignment="Right"><Run Text="Start Mode: " /><Run Text="{Binding StartMode, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" HorizontalAlignment="Right"><Run Text="Start Mode: " /><Run Text="{Binding StartMode, Mode=OneWay}" /></TextBlock>
                                             </StackPanel>
                                         </DockPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -283,20 +309,20 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsSmartScanSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <StackPanel Margin="0,0,0,12">
-                            <TextBlock Text="Smart Scan" FontSize="24" FontWeight="SemiBold" />
-                            <TextBlock Text="Inspect temporary files, optional caches, and installed applications without modifying anything." Opacity="0.75" TextWrapping="Wrap" Margin="0,4,0,10" />
+                            <TextBlock Text="Smart Scan" Style="{StaticResource M3.Text.Display}" />
+                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Inspect temporary files, optional caches, and installed applications without modifying anything." TextWrapping="Wrap" Margin="0,4,0,10" />
                             <WrapPanel>
-                                <ui:Button Content="Run Scan" Appearance="Primary" Margin="0,0,8,6" Command="{Binding RunAdvancedScanCommand}" IsEnabled="{Binding IsNotBusy}" />
-                                <ui:Button Content="Cancel" Margin="0,0,8,6" Command="{Binding CancelScanCommand}" />
-                                <ui:Button Content="Review &amp; Apply Options" Margin="0,0,8,6"
+                                <ui:Button Style="{StaticResource M3.Button.Filled}" Content="Run Scan" Margin="0,0,8,6" Command="{Binding RunAdvancedScanCommand}" IsEnabled="{Binding IsNotBusy}" />
+                                <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Cancel" Margin="0,0,8,6" Command="{Binding CancelScanCommand}" />
+                                <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Review &amp; Apply Options" Margin="0,0,8,6"
                                            Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended"
                                            IsEnabled="{Binding IsNotBusy}" />
-                                <ui:Button Content="Dry-Run All Rules" Margin="0,0,0,6" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
+                                <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Dry-Run All Rules" Margin="0,0,0,6" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
                                            Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}" />
                             </WrapPanel>
                         </StackPanel>
 
-                        <ui:Card Margin="0,0,0,12">
+                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,12">
                             <StackPanel>
                                 <StackPanel Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}">
                                     <WrapPanel Margin="0,0,0,8">
@@ -320,34 +346,34 @@
                                                     AutomationProperties.Name="Exclusions (semicolon-separated paths)" />
                                     </Grid>
                                 </StackPanel>
-                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding ScanProgressPercent}" Height="6" Margin="0,0,0,6"
+                                <ProgressBar Style="{StaticResource M3.LinearProgress}" Minimum="0" Maximum="100" Value="{Binding ScanProgressPercent}" Height="6" Margin="0,0,0,6"
                                              AutomationProperties.Name="Scan progress" />
                                 <DockPanel>
-                                    <TextBlock Text="{Binding ScanCurrentLocation}" FontSize="12" Opacity="0.75" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{Binding ScanElapsedDisplay}" FontSize="12" Opacity="0.75" HorizontalAlignment="Right" />
+                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding ScanCurrentLocation}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding ScanElapsedDisplay}" FontSize="13" HorizontalAlignment="Right" />
                                 </DockPanel>
                                 <TextBlock Text="{Binding ScanSummaryStats}" Margin="0,4,0,0" FontWeight="SemiBold" TextWrapping="Wrap" />
                             </StackPanel>
-                        </ui:Card>
+                        </Border>
 
-                        <TextBlock Text="Detected Cache &amp; Temporary Locations" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <TextBlock Text="Detected Cache &amp; Temporary Locations" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,8" />
                         <ItemsControl ItemsSource="{Binding FileScans}" Margin="0,0,0,12"
                                       AutomationProperties.Name="Detected Cache &amp; Temporary Locations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <DockPanel>
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding ResolvedPath}" FontSize="12" Opacity="0.7" />
-                                                <TextBlock Text="{Binding StatusNote}" FontSize="12" Opacity="0.75" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding ResolvedPath}" FontSize="13" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding StatusNote}" FontSize="13" />
                                             </StackPanel>
                                             <StackPanel HorizontalAlignment="Right">
                                                 <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold"><Run Text="{Binding EligibleFilesCount, Mode=OneWay}" /><Run Text=" files | Routine: " /><Run Text="{Binding RoutineSizeFormatted, Mode=OneWay}" /></TextBlock>
-                                                <TextBlock FontSize="12" Opacity="0.75" HorizontalAlignment="Right"><Run Text="Optional: " /><Run Text="{Binding OptionalSizeFormatted, Mode=OneWay}" /><Run Text=" | Recent skipped: " /><Run Text="{Binding RecentSkipped, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" HorizontalAlignment="Right"><Run Text="Optional: " /><Run Text="{Binding OptionalSizeFormatted, Mode=OneWay}" /><Run Text=" | Recent skipped: " /><Run Text="{Binding RecentSkipped, Mode=OneWay}" /></TextBlock>
                                             </StackPanel>
                                         </DockPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -357,8 +383,8 @@
                 <!-- 2b. Applications -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsApplicationsSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,8,0">
-                        <TextBlock Text="Applications" FontSize="24" FontWeight="SemiBold" />
-                        <TextBlock Text="Filter detected Win32 apps, Microsoft Store packages, launchers, and developer tools." TextWrapping="Wrap" Margin="0,4,0,12" Opacity="0.75" />
+                        <TextBlock Text="Applications" Style="{StaticResource M3.Text.Display}" />
+                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Filter detected Win32 apps, Microsoft Store packages, launchers, and developer tools." TextWrapping="Wrap" Margin="0,4,0,12" />
                         <WrapPanel Margin="0,0,0,10">
                             <ui:TextBox Width="230" Margin="0,0,8,6" PlaceholderText="Search by name or publisher" Text="{Binding AppSearchFilter, UpdateSourceTrigger=PropertyChanged}"
                                         AutomationProperties.Name="Search by name or publisher" />
@@ -370,8 +396,8 @@
                                       AutomationProperties.Name="Filter applications by type" />
                             <ComboBox Width="130" Margin="0,0,8,6" ItemsSource="{Binding AppSortOptions}" SelectedItem="{Binding SelectedAppSort}"
                                       AutomationProperties.Name="Sort applications by" />
-                            <ui:Button Content="Open Installed apps in Settings" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Apps" />
-                            <ui:Button Content="Open install folder" Margin="0,0,0,6" Command="{Binding OpenSelectedInstallFolderCommand}" />
+                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open Installed apps in Settings" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Apps" />
+                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open install folder" Margin="0,0,0,6" Command="{Binding OpenSelectedInstallFolderCommand}" />
                         </WrapPanel>
 
                         <TextBlock Text="No apps match this view. Try a different filter or run Smart Scan." Margin="0,4,0,12" TextWrapping="Wrap">
@@ -393,6 +419,7 @@
                                   VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0} ({1}), {2}">
@@ -406,23 +433,51 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <DockPanel Margin="2">
+                                    <DockPanel Margin="4,6">
+                                        <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="12,4" CornerRadius="8" BorderThickness="1">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource M3.Outline}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource M3.SecondaryContainer}" />
+                                                            <Setter Property="BorderBrush" Value="Transparent" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock FontSize="13" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="Off" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                                <Setter Property="Text" Value="Starts at sign-in" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding Version, Mode=OneWay}" /><Run Text=")" /></TextBlock>
-                                            <TextBlock FontSize="12" Opacity="0.75">
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13">
                                                 <Run Text="{Binding Publisher, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding ScopeLabel, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding DependencyBadge, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
-                                        <TextBlock Text="{Binding InstallLocation}" HorizontalAlignment="Right" FontSize="11" Opacity="0.65"
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding InstallLocation}" HorizontalAlignment="Right" FontSize="13"
                                                    Visibility="{Binding DataContext.IsAdvancedView, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
                                     </DockPanel>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <ui:Card Margin="0,0,0,12" Visibility="{Binding SelectedApplication, Converter={StaticResource BoolToVis}}">
+                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,12" Visibility="{Binding SelectedApplication, Converter={StaticResource BoolToVis}}">
                             <StackPanel>
-                                <TextBlock Text="{Binding SelectedApplication.Name}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding SelectedApplication.Name}" Style="{StaticResource M3.Text.Title}" />
                                 <TextBlock Text="{Binding SelectedApplication.ReviewStatus}" TextWrapping="Wrap" Margin="0,4,0,0" />
                                 <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" FontSize="13">
                                     <Run Text="Package scope: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.ScopeLabel, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding SelectedApplication.ScopeDetail, Mode=OneWay}" />
@@ -436,27 +491,28 @@
                                 <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13">
                                     <Run Text="Repair / reinstall path: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.ReinstallPathSummary, Mode=OneWay}" />
                                 </TextBlock>
-                                <TextBlock Text="{Binding SelectedApplication.RemovalPolicySummary}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="12" Opacity="0.8" />
-                                <TextBlock Text="{Binding SelectedAppStorageSummary}" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.75" />
-                                <TextBlock Text="{Binding SelectedAppInstallerSummary}" TextWrapping="Wrap" Margin="0,4,0,0" Opacity="0.75" />
-                                <ui:Button Content="Open this app's Windows settings" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding SelectedApplication.RemovalPolicySummary}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13" />
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding SelectedAppStorageSummary}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding SelectedAppInstallerSummary}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open this app's Windows settings" HorizontalAlignment="Left" Margin="0,8,0,0"
                                            Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Package"
                                            Visibility="{Binding CanOpenPackageSettings, Converter={StaticResource BoolToVis}}" />
-                                <TextBlock FontSize="12" Opacity="0.8" Margin="0,4,0,0">
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" Margin="0,4,0,0">
                                     <Run Text="Publisher: " /><Run Text="{Binding SelectedApplication.Publisher, Mode=OneWay}" /><Run Text=" | Version: " /><Run Text="{Binding SelectedApplication.Version, Mode=OneWay}" /><Run Text=" | Kind: " /><Run Text="{Binding SelectedApplication.Kind, Mode=OneWay}" /><Run Text=" | Scope: " /><Run Text="{Binding SelectedApplication.ScopeLabel, Mode=OneWay}" />
                                 </TextBlock>
-                                <TextBlock Text="{Binding SelectedApplication.InstallLocation, StringFormat=Install Path: {0}}" FontSize="12" Opacity="0.75" Margin="0,3,0,0" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding SelectedApplication.UninstallString, StringFormat=Uninstall Command: {0}}" FontSize="11" Opacity="0.65" Margin="0,3,0,0" TextWrapping="Wrap"
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding SelectedApplication.InstallLocation, StringFormat=Install Path: {0}}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding SelectedApplication.UninstallString, StringFormat=Uninstall Command: {0}}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap"
                                            Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
-                        </ui:Card>
+                        </Border>
 
-                        <TextBlock Text="Potential Application Leftovers (Manual Review Only)" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,6" />
-                        <TextBlock Text="Unmatched AppData folders may still hold user settings or game saves. Nothing here is auto-removed." TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
+                        <TextBlock Text="Potential Application Leftovers (Manual Review Only)" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
+                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Unmatched AppData folders may still hold user settings or game saves. Nothing here is auto-removed." TextWrapping="Wrap" Margin="0,0,0,8" />
                         <ListView ItemsSource="{Binding PotentialLeftovers}" MaxHeight="170" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Potential Application Leftovers (Manual Review Only)">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0} ({1})">
@@ -471,18 +527,19 @@
                                 <DataTemplate>
                                     <StackPanel Margin="2">
                                         <TextBlock FontWeight="SemiBold"><Run Text="{Binding FolderName, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding RootCategory, Mode=OneWay}" /><Run Text=")" /></TextBlock>
-                                        <TextBlock Text="{Binding FolderPath}" FontSize="11" Opacity="0.7" />
-                                        <TextBlock Text="{Binding ReviewNote}" FontSize="11" Opacity="0.75" />
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding FolderPath}" FontSize="13" />
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding ReviewNote}" FontSize="13" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <TextBlock Text="Broken Shortcuts (.lnk)" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,6" />
+                        <TextBlock Text="Broken Shortcuts (.lnk)" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
                         <ListView ItemsSource="{Binding BrokenShortcuts}" MaxHeight="150" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Broken Shortcuts (.lnk)">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0}, missing target {1}">
@@ -496,8 +553,8 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="2">
-                                        <TextBlock Text="{Binding ShortcutPath}" FontWeight="SemiBold" FontSize="12" />
-                                        <TextBlock FontSize="11" Opacity="0.75"><Run Text="Missing target: " /><Run Text="{Binding TargetPath, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Text="{Binding ShortcutPath}" FontWeight="SemiBold" FontSize="13" />
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13"><Run Text="Missing target: " /><Run Text="{Binding TargetPath, Mode=OneWay}" /></TextBlock>
                                     </StackPanel>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
@@ -508,14 +565,15 @@
                 <!-- 3. Storage Analysis -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsStorageAnalysisSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Storage Analysis" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBlock Text="Run a Deep or Custom scan in Smart Scan to inspect directory shares, file types, app storage, and symmetric duplicate candidates." Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,12" />
+                        <TextBlock Text="Storage Analysis" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,4" />
+                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Run a Deep or Custom scan in Smart Scan to inspect directory shares, file types, app storage, and symmetric duplicate candidates." TextWrapping="Wrap" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Top Scanned Directories (Proportional Share)" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="Top Scanned Directories (Proportional Share)" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
                         <ListView ItemsSource="{Binding TopDirectories}" MaxHeight="220" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Top Scanned Directories (Proportional Share)">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0}, {1} files, {2}%">
@@ -534,18 +592,19 @@
                                             <TextBlock Text="{Binding FullPath}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold"><Run Text="{Binding FileCount, Mode=OneWay}" /><Run Text=" files | " /><Run Text="{Binding TotalBytes, Mode=OneWay}" /><Run Text=" B (" /><Run Text="{Binding PercentOfTotal, Mode=OneWay}" /><Run Text="%)" /></TextBlock>
                                         </DockPanel>
-                                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding PercentOfTotal}" Height="4" Margin="0,3,0,0"
+                                        <ProgressBar Style="{StaticResource M3.LinearProgress}" Minimum="0" Maximum="100" Value="{Binding PercentOfTotal}" Height="4" Margin="0,3,0,0"
                                                      AutomationProperties.Name="{Binding FullPath, StringFormat=Storage share for {0}}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <TextBlock Text="File Type Distribution" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="File Type Distribution" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
                         <ListView ItemsSource="{Binding FileTypeDistribution}" MaxHeight="180" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="File Type Distribution">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0}, {1} files, {2} bytes">
@@ -567,24 +626,24 @@
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <TextBlock Text="Duplicate Candidates (Symmetric: User Chooses Copy to Retain)" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="Duplicate Candidates (Symmetric: User Chooses Copy to Retain)" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
                         <ItemsControl ItemsSource="{Binding DuplicateGroups}"
                                       AutomationProperties.Name="Duplicate Candidates">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="SHA-256: " /><Run Text="{Binding Sha256Hash, Mode=OneWay}" /><Run Text=" | Potential Savings: " /><Run Text="{Binding PotentialSavingsBytes, Mode=OneWay}" /><Run Text=" B" /></TextBlock>
                                             <ItemsControl ItemsSource="{Binding Files}" Margin="0,4,0,0"
                                                           AutomationProperties.Name="Duplicate file copies">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
-                                                        <TextBlock FontSize="12" Opacity="0.85"><Run Text="Candidate #" /><Run Text="{Binding CandidateIndex, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding FullPath, Mode=OneWay}" /><Run Text=" | Modified: " /><Run Text="{Binding LastModifiedUtc, Mode=OneWay}" /></TextBlock>
+                                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13"><Run Text="Candidate #" /><Run Text="{Binding CandidateIndex, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding FullPath, Mode=OneWay}" /><Run Text=" | Modified: " /><Run Text="{Binding LastModifiedUtc, Mode=OneWay}" /></TextBlock>
                                                     </DataTemplate>
                                                 </ItemsControl.ItemTemplate>
                                             </ItemsControl>
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -594,28 +653,28 @@
                 <!-- 4. Gaming -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsGamingSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Gaming Configuration &amp; Troubleshooting" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ui:Card Margin="0,0,0,10">
+                        <TextBlock Text="Gaming Configuration &amp; Troubleshooting" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,8" />
+                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,10">
                             <StackPanel>
                                 <TextBlock Text="{Binding GamingSummaryDisplay}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <TextBlock Text="{Binding GamingPowerPlanDisplay}" Margin="0,6,0,0" TextWrapping="Wrap" />
-                                <TextBlock Text="{Binding GamingOverlayWarning}" Margin="0,6,0,0" Opacity="0.8" TextWrapping="Wrap" />
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding GamingOverlayWarning}" Margin="0,6,0,0" TextWrapping="Wrap" />
                             </StackPanel>
-                        </ui:Card>
+                        </Border>
                         <ItemsControl ItemsSource="{Binding FilteredRecommendations}"
                                       AutomationProperties.Name="Gaming recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,8">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <DockPanel>
                                                 <TextBlock FontWeight="SemiBold"><Run Text="[" /><Run Text="{Binding Id, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
-                                                <TextBlock Text="{Binding ValidationStatus}" HorizontalAlignment="Right" FontSize="12" Opacity="0.75" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding ValidationStatus}" HorizontalAlignment="Right" FontSize="13" />
                                             </DockPanel>
                                             <TextBlock Text="{Binding EvidenceSummary}" Margin="0,4,0,0" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding SideEffects}" Margin="0,4,0,0" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding SideEffects}" Margin="0,4,0,0" FontSize="13" TextWrapping="Wrap" />
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -625,15 +684,16 @@
                 <!-- 5. Startup & Optimize -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsOptimizeSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Startup apps" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBlock Text="See what starts when you sign in. Windows Settings lets you choose which apps start automatically."
-                                   TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,10" />
-                        <ui:Button Content="Open Startup settings" HorizontalAlignment="Left" Margin="0,0,0,10"
+                        <TextBlock Text="Startup apps" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,4" />
+                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="See what starts when you sign in. Windows Settings lets you choose which apps start automatically."
+                                   TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open Startup settings" HorizontalAlignment="Left" Margin="0,0,0,10"
                                    Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Startup" />
                         <ListView ItemsSource="{Binding StartupEntries}" MaxHeight="300" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Startup apps">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0} ({1}), enabled: {2}">
@@ -647,24 +707,52 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <DockPanel Margin="2">
+                                    <DockPanel Margin="4,6">
+                                        <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="12,4" CornerRadius="8" BorderThickness="1">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource M3.Outline}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                            <Setter Property="Background" Value="{DynamicResource M3.SecondaryContainer}" />
+                                                            <Setter Property="BorderBrush" Value="Transparent" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock FontSize="13" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="Off" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                                                                <Setter Property="Text" Value="Starts at sign-in" />
+                                                                <Setter Property="Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding Scope, Mode=OneWay}" /><Run Text=")" /></TextBlock>
-                                            <TextBlock Text="{Binding Command}" FontSize="11" Opacity="0.7" TextTrimming="CharacterEllipsis"
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding Command}" FontSize="13" TextTrimming="CharacterEllipsis"
                                                        Visibility="{Binding DataContext.IsAdvancedView, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
-                                            <TextBlock Text="{Binding ImpactNote}" FontSize="11" Opacity="0.8" />
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding ImpactNote}" FontSize="13" />
                                         </StackPanel>
-                                        <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold"><Run Text="Enabled: " /><Run Text="{Binding IsEnabled, Mode=OneWay}" /></TextBlock>
                                     </DockPanel>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <TextBlock Text="Optional Windows Features (Deep Scan)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="Optional Windows Features (Deep Scan)" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
                         <ListView ItemsSource="{Binding OptionalFeatures}" MaxHeight="180" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Optional Windows Features (Deep Scan)">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0}, {1}">
@@ -689,12 +777,12 @@
                                       AutomationProperties.Name="Startup apps recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,8">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="[" /><Run Text="{Binding Id, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
                                             <TextBlock Text="{Binding EvidenceSummary}" Margin="0,4,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -704,19 +792,20 @@
                 <!-- 6. Windows Update -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsWindowsUpdateSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Windows Update Diagnostics" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ui:Card Margin="0,0,0,10">
+                        <TextBlock Text="Windows Update Diagnostics" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,8" />
+                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,10">
                             <StackPanel>
                                 <TextBlock Text="{Binding WuPendingRebootDisplay}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <TextBlock Text="{Binding WuPauseStateDisplay}" Margin="0,4,0,0" TextWrapping="Wrap" />
                             </StackPanel>
-                        </ui:Card>
+                        </Border>
 
-                        <TextBlock Text="Recent WindowsUpdateClient Operational Events" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="Recent WindowsUpdateClient Operational Events" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
                         <ListView ItemsSource="{Binding WindowsUpdateEvents}" MaxHeight="220" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Recent WindowsUpdateClient Operational Events">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="Event {0} ({1}), {2}">
@@ -732,7 +821,7 @@
                                 <DataTemplate>
                                     <StackPanel Margin="2">
                                         <TextBlock FontWeight="SemiBold"><Run Text="Event " /><Run Text="{Binding EventId, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding Level, Mode=OneWay}" /><Run Text=") | " /><Run Text="{Binding TimestampUtc, Mode=OneWay}" /></TextBlock>
-                                        <TextBlock Text="{Binding Message}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding Message}" FontSize="13" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
@@ -741,12 +830,12 @@
                                       AutomationProperties.Name="Windows Update recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,8">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="[" /><Run Text="{Binding Id, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
                                             <TextBlock Text="{Binding EvidenceSummary}" Margin="0,4,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -756,12 +845,13 @@
                 <!-- 7. Registry -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsRegistrySection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Targeted Registry Diagnostics" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBlock Text="Conservative audit of documented configuration values and orphaned uninstall references." Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,10" />
-                        <ListView ItemsSource="{Binding RegistryFindings}" VirtualizingStackPanel.IsVirtualizing="True"
+                        <TextBlock Text="Targeted Registry Diagnostics" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,4" />
+                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Conservative audit of documented configuration values and orphaned uninstall references." TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <ListView ItemsSource="{Binding RegistryFindings}" Background="Transparent" Padding="0" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Targeted Registry Diagnostics findings">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0}: {1}\{2} ({3})">
@@ -776,13 +866,13 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="[" /><Run Text="{Binding Category, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding Hive, Mode=OneWay}" /><Run Text="\" /><Run Text="{Binding SubKey, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding ValueName, Mode=OneWay}" /><Run Text=")" /></TextBlock>
-                                            <TextBlock FontSize="12" Opacity="0.8" Margin="0,4,0,0"><Run Text="Exists: " /><Run Text="{Binding Exists, Mode=OneWay}" /><Run Text=" | Kind: " /><Run Text="{Binding ValueKind, Mode=OneWay}" /><Run Text=" | Current: " /><Run Text="{Binding CurrentValue, Mode=OneWay}" /></TextBlock>
-                                            <TextBlock Text="{Binding Purpose}" FontSize="12" Opacity="0.75" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" Margin="0,4,0,0"><Run Text="Exists: " /><Run Text="{Binding Exists, Mode=OneWay}" /><Run Text=" | Kind: " /><Run Text="{Binding ValueKind, Mode=OneWay}" /><Run Text=" | Current: " /><Run Text="{Binding CurrentValue, Mode=OneWay}" /></TextBlock>
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding Purpose}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
@@ -793,24 +883,24 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsDebloatSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <StackPanel Margin="0,0,0,12">
-                            <TextBlock Text="Declutter Windows" FontSize="24" FontWeight="SemiBold" />
-                            <TextBlock Text="Review individual Windows privacy, recommendation, taskbar, and background settings. Select items to preview or apply in Review." Opacity="0.75" TextWrapping="Wrap" Margin="0,4,0,10" />
+                            <TextBlock Text="Declutter Windows" Style="{StaticResource M3.Text.Display}" />
+                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Review individual Windows privacy, recommendation, taskbar, and background settings. Select items to preview or apply in Review." TextWrapping="Wrap" Margin="0,4,0,10" />
                             <WrapPanel>
                                 <ComboBox Width="210" Margin="0,0,8,6" ItemsSource="{Binding DebloatCategories}" SelectedItem="{Binding SelectedDebloatCategory}"
                                           AutomationProperties.Name="Filter Windows settings by category" />
                                 <ui:TextBox Width="210" Margin="0,0,8,6" PlaceholderText="Search settings..." Text="{Binding RuleSearchFilter, UpdateSourceTrigger=PropertyChanged}"
                                             AutomationProperties.Name="Search settings" />
-                                <ui:Button Content="{Binding SelectionLabel}" Appearance="Primary" Margin="0,0,8,6" Command="{Binding SendDebloatSelectionToReviewCommand}" IsEnabled="{Binding IsNotBusy}" />
-                                <ui:Button Content="Minimal Windows profile" Margin="0,0,0,6" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Minimal Windows" IsEnabled="{Binding IsNotBusy}" />
+                                <ui:Button Style="{StaticResource M3.Button.Filled}" Content="{Binding SelectionLabel}" Margin="0,0,8,6" Command="{Binding SendDebloatSelectionToReviewCommand}" IsEnabled="{Binding IsNotBusy}" />
+                                <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Minimal Windows profile" Margin="0,0,0,6" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Minimal Windows" IsEnabled="{Binding IsNotBusy}" />
                             </WrapPanel>
                             <Expander Header="Manage more options in Windows Settings" Margin="0,6,0,0">
                                 <WrapPanel>
-                                    <ui:Button Content="Start recommendations" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Start" />
-                                    <ui:Button Content="Game recording" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Capture" />
-                                    <ui:Button Content="Privacy settings" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Privacy" />
-                                    <ui:Button Content="Taskbar and Widgets" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Taskbar" />
-                                    <ui:Button Content="Notifications" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Notifications" />
-                                    <ui:Button Content="Optional Windows features" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="OptionalFeatures" />
+                                    <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Start recommendations" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Start" />
+                                    <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Game recording" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Capture" />
+                                    <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Privacy settings" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Privacy" />
+                                    <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Taskbar and Widgets" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Taskbar" />
+                                    <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Notifications" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Notifications" />
+                                    <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Optional Windows features" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="OptionalFeatures" />
                                 </WrapPanel>
                             </Expander>
                         </StackPanel>
@@ -819,25 +909,25 @@
                                       AutomationProperties.Name="Declutter Windows options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,8">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <DockPanel>
                                                 <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="12" Opacity="0.75" VerticalAlignment="Center" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="13" VerticalAlignment="Center" />
                                             </DockPanel>
                                             <TextBlock Text="{Binding Explanation}" Margin="0,4,0,0" TextWrapping="Wrap" />
-                                            <TextBlock FontSize="12" Opacity="0.75" Margin="0,4,0,0" TextWrapping="Wrap">
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap">
                                                 <Run Text="Category: " FontWeight="SemiBold" /><Run Text="{Binding DebloatSubcategory, Mode=OneWay}" /><Run Text=" | Current state: " /><Run Text="{Binding Rule.EvidenceSummary, Mode=OneWay}" />
                                             </TextBlock>
                                             <Expander Header="Technical details &amp; recovery" Margin="0,6,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Rule.Description}" TextWrapping="Wrap" />
                                                     <TextBlock Text="{Binding Rule.RecoveryProcedure, StringFormat=Recovery: {0}}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                                    <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontSize="11" Opacity="0.75"><Run Text="{Binding Rule.Id, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding Rule.ExecutionMethod, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding Rule.SafetyExplanation, Mode=OneWay}" /></TextBlock>
+                                                    <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13"><Run Text="{Binding Rule.Id, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding Rule.ExecutionMethod, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding Rule.SafetyExplanation, Mode=OneWay}" /></TextBlock>
                                                 </StackPanel>
                                             </Expander>
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -848,38 +938,38 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsRuleDomainSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <StackPanel Margin="0,0,0,12">
-                            <TextBlock Text="{Binding RuleDomainTitle}" FontSize="24" FontWeight="SemiBold" />
-                            <TextBlock Text="Inspect detected evidence, side effects, and recovery notes before applying validated changes." Opacity="0.75" TextWrapping="Wrap" Margin="0,4,0,10" />
+                            <TextBlock Text="{Binding RuleDomainTitle}" Style="{StaticResource M3.Text.Display}" />
+                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Inspect detected evidence, side effects, and recovery notes before applying validated changes." TextWrapping="Wrap" Margin="0,4,0,10" />
                             <WrapPanel>
                                 <ui:TextBox Width="220" Margin="0,0,8,6" PlaceholderText="Search options" Text="{Binding RuleSearchFilter, UpdateSourceTrigger=PropertyChanged}"
                                             AutomationProperties.Name="Search options" />
-                                <ui:Button Content="{Binding SelectionLabel}" Appearance="Primary" Margin="0,0,8,6" Command="{Binding SendDebloatSelectionToReviewCommand}" IsEnabled="{Binding IsNotBusy}" />
-                                <ui:Button Content="Open Windows storage settings" Margin="0,0,8,6"
+                                <ui:Button Style="{StaticResource M3.Button.Filled}" Content="{Binding SelectionLabel}" Margin="0,0,8,6" Command="{Binding SendDebloatSelectionToReviewCommand}" IsEnabled="{Binding IsNotBusy}" />
+                                <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open Windows storage settings" Margin="0,0,8,6"
                                            Visibility="{Binding IsCleanerSection, Converter={StaticResource BoolToVis}}"
                                            Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Storage" />
-                                <ui:Button Content="Dry-Run All" Margin="0,0,0,6" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
+                                <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Dry-Run All" Margin="0,0,0,6" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
                                            Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}" />
                             </WrapPanel>
                         </StackPanel>
 
                         <StackPanel Visibility="{Binding IsSystemRepairSection, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
-                            <TextBlock Text="Recommended Troubleshooting Plans" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
-                            <ui:Button Content="Open Windows Update settings" HorizontalAlignment="Left" Margin="0,0,0,8"
+                            <TextBlock Text="Recommended Troubleshooting Plans" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
+                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open Windows Update settings" HorizontalAlignment="Left" Margin="0,0,0,8"
                                        Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Update" />
-                            <ui:Button Content="Open Windows troubleshooters" HorizontalAlignment="Left" Margin="0,0,0,8"
+                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open Windows troubleshooters" HorizontalAlignment="Left" Margin="0,0,0,8"
                                        Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Troubleshoot" />
                             <ItemsControl ItemsSource="{Binding WizardPlans}"
                                           AutomationProperties.Name="Recommended Troubleshooting Plans">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <ui:Card Margin="0,0,0,6">
+                                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                             <StackPanel>
                                                 <TextBlock Text="{Binding ProblemTitle}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding SupportingEvidence}" FontSize="12" Opacity="0.85" Margin="0,3,0,0" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding ExpectedOutcome}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding RecoveryLimitations}" FontSize="11" Opacity="0.7" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding SupportingEvidence}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding ExpectedOutcome}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding RecoveryLimitations}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap" />
                                             </StackPanel>
-                                        </ui:Card>
+                                        </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -889,11 +979,11 @@
                                       AutomationProperties.Name="{Binding RuleDomainTitle}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,8">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <DockPanel>
                                                 <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Title}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="12" Opacity="0.75" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="13" />
                                             </DockPanel>
                                             <TextBlock Text="{Binding Explanation}" Margin="0,6,0,0" TextWrapping="Wrap" />
                                             <Expander Header="Technical details" Margin="0,6,0,0">
@@ -907,7 +997,7 @@
                                                 </StackPanel>
                                             </Expander>
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -917,16 +1007,16 @@
                 <!-- 8c. Review & Apply (End-to-End Maintenance Workflow) -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsReviewSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,8,0">
-                        <TextBlock Text="Review &amp; Apply Maintenance" FontSize="24" FontWeight="SemiBold" />
-                        <TextBlock Text="Choose maintenance options from any profile or page. All selected items appear below. Preview checks the list before you decide whether to apply eligible changes." Margin="0,4,0,12" Opacity="0.75" TextWrapping="Wrap" />
-                        <TextBlock Text="{Binding SelectionLabel}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <TextBlock Text="Review &amp; Apply Maintenance" Style="{StaticResource M3.Text.Display}" />
+                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Choose maintenance options from any profile or page. All selected items appear below. Preview checks the list before you decide whether to apply eligible changes." Margin="0,4,0,12" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding SelectionLabel}" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
                         <ItemsControl ItemsSource="{Binding SelectedOptions}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,0,8"
                                       AutomationProperties.Name="Selected maintenance options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <WrapPanel Margin="0,0,0,4">
                                         <CheckBox Content="{Binding Title}" IsChecked="{Binding IsSelected}" Margin="0,0,10,0" />
-                                        <TextBlock Text="{Binding AvailabilityLabel}" Opacity="0.75" VerticalAlignment="Center" />
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" VerticalAlignment="Center" />
                                     </WrapPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -935,9 +1025,9 @@
                             <ComboBox Width="180" ItemsSource="{Binding MaintenanceProfiles}"
                                       SelectedItem="{Binding SelectedProfile}" IsEnabled="{Binding IsNotBusy}"
                                       AutomationProperties.Name="Maintenance profile" Margin="0,0,8,6" />
-                            <ui:Button Content="Preview selected" Margin="0,0,8,6"
+                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Preview selected" Margin="0,0,8,6"
                                        Command="{Binding PreviewSelectionCommand}" IsEnabled="{Binding CanPreviewSelection}" />
-                            <ui:Button Content="Apply validated changes" Appearance="Primary" Margin="0,0,0,6"
+                            <ui:Button Style="{StaticResource M3.Button.Filled}" Content="Apply validated changes" Margin="0,0,0,6"
                                        Command="{Binding ApplyValidatedSelectionCommand}" IsEnabled="{Binding CanApplySelection}" />
                         </WrapPanel>
                         <TextBlock Text="{Binding ReviewSummary}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,10" />
@@ -946,18 +1036,18 @@
                                       AutomationProperties.Name="Preview results">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="[" /><Run Text="{Binding Mode, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding Status, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding RuleId, Mode=OneWay}" /></TextBlock>
                                             <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,3,0,0" />
-                                            <TextBlock FontSize="12" Opacity="0.8" Margin="0,3,0,0" TextWrapping="Wrap"><Run Text="Verified: " /><Run Text="{Binding VerificationPassed, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding VerificationMessage, Mode=OneWay}" /></TextBlock>
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap"><Run Text="Verified: " /><Run Text="{Binding VerificationPassed, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding VerificationMessage, Mode=OneWay}" /></TextBlock>
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="Browse profile options" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,6" />
+                        <TextBlock Text="Browse profile options" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
                         <ItemsControl ItemsSource="{Binding ReviewOptions}" IsEnabled="{Binding IsNotBusy}"
                                       AutomationProperties.Name="Browse profile options">
                             <ItemsControl.ItemTemplate>
@@ -966,7 +1056,7 @@
                                         <StackPanel>
                                             <DockPanel>
                                                 <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Title}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="12" Opacity="0.75" VerticalAlignment="Center" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="13" VerticalAlignment="Center" />
                                             </DockPanel>
                                             <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,3,0,4" />
                                             <Expander Header="Current setting, side effects, and recovery" Margin="0,4,0,0">
@@ -994,33 +1084,34 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                <TextBlock Text="Recovery &amp; Undo" FontSize="24" FontWeight="SemiBold" />
-                                <TextBlock Text="Undo reversible changes, reconcile interrupted transfers, and restore quarantined files." Opacity="0.75" TextWrapping="Wrap" />
+                                <TextBlock Text="Recovery &amp; Undo" Style="{StaticResource M3.Text.Display}" />
+                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Undo reversible changes, reconcile interrupted transfers, and restore quarantined files." TextWrapping="Wrap" />
                             </StackPanel>
-                            <ui:Button Grid.Column="1" Content="Capture Configuration Snapshot" Appearance="Primary" VerticalAlignment="Top" Command="{Binding CaptureSnapshotCommand}" IsEnabled="{Binding IsNotBusy}" />
+                            <ui:Button Style="{StaticResource M3.Button.Filled}" Grid.Column="1" Content="Capture Configuration Snapshot" VerticalAlignment="Top" Command="{Binding CaptureSnapshotCommand}" IsEnabled="{Binding IsNotBusy}" />
                         </Grid>
 
-                        <TextBlock Text="Detected Debloater / Policy Breakage Findings" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
+                        <TextBlock Text="Detected Debloater / Policy Breakage Findings" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
                         <ItemsControl ItemsSource="{Binding DebloaterFindings}" Margin="0,0,0,10"
                                       AutomationProperties.Name="Detected Debloater / Policy Breakage Findings">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="[" /><Run Text="{Binding Category, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding Title, Mode=OneWay}" /></TextBlock>
-                                            <TextBlock Text="{Binding CurrentState}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap" />
-                                            <TextBlock Text="{Binding RecommendedRestoration}" FontSize="12" Opacity="0.8" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding CurrentState}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding RecommendedRestoration}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap" />
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="Quarantined &amp; Pending Files" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
+                        <TextBlock Text="Quarantined &amp; Pending Files" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
                         <ListView ItemsSource="{Binding QuarantineEntries}" MaxHeight="200" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Quarantined &amp; Pending Files">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0}: {1}">
@@ -1036,44 +1127,45 @@
                                     <StackPanel Margin="2">
                                         <TextBlock FontWeight="SemiBold" Text="{Binding RecoveryStatus}" />
                                         <TextBlock Text="{Binding OriginalPath}" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding QuarantinePath}" TextWrapping="Wrap" Opacity="0.7" />
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding QuarantinePath}" TextWrapping="Wrap" />
                                         <WrapPanel Margin="0,6,0,0">
-                                            <ui:Button Content="Restore file" Margin="0,0,8,6"
+                                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Restore file" Margin="0,0,8,6"
                                                        Command="{Binding DataContext.RestoreQuarantinedFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        CommandParameter="{Binding}" Visibility="{Binding CanRestore, Converter={StaticResource BoolToVis}}" />
-                                            <ui:Button Content="Reconcile pending state" Margin="0,0,0,6"
+                                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Reconcile pending state" Margin="0,0,0,6"
                                                        Command="{Binding DataContext.ReconcilePendingQuarantineCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        CommandParameter="{Binding}" />
                                         </WrapPanel>
-                                        <TextBlock FontSize="11" Opacity="0.7" Margin="0,4,0,0"><Run Text="Size: " /><Run Text="{Binding SizeBytes, Mode=OneWay}" /><Run Text=" B | Same Volume: " /><Run Text="{Binding SameVolumeAsOriginal, Mode=OneWay}" /></TextBlock>
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" Margin="0,4,0,0"><Run Text="Size: " /><Run Text="{Binding SizeBytes, Mode=OneWay}" /><Run Text=" B | Same Volume: " /><Run Text="{Binding SameVolumeAsOriginal, Mode=OneWay}" /></TextBlock>
                                     </StackPanel>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <TextBlock Text="Configuration Snapshots" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
+                        <TextBlock Text="Configuration Snapshots" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
                         <ItemsControl ItemsSource="{Binding Snapshots}" Margin="0,0,0,10"
                                       AutomationProperties.Name="Configuration Snapshots">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <StackPanel>
                                             <DockPanel>
                                                 <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding CreatedAtUtc}" HorizontalAlignment="Right" FontSize="12" Opacity="0.7" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding CreatedAtUtc}" HorizontalAlignment="Right" FontSize="13" />
                                             </DockPanel>
-                                            <TextBlock Text="{Binding LimitationsNote}" FontSize="12" Opacity="0.75" TextWrapping="Wrap" />
+                                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding LimitationsNote}" FontSize="13" TextWrapping="Wrap" />
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="Operation History" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
+                        <TextBlock Text="Operation History" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
                         <ListView ItemsSource="{Binding OperationHistory}" MaxHeight="240" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Operation History">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                                     <Setter Property="AutomationProperties.Name">
                                         <Setter.Value>
                                             <MultiBinding StringFormat="{}{0} {1}: {2} — {3}">
@@ -1088,18 +1180,18 @@
                             </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
-                                    <ui:Card Margin="0,0,0,6">
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
                                         <StackPanel>
                                             <DockPanel>
                                                 <TextBlock FontWeight="SemiBold"><Run Text="[" /><Run Text="{Binding Mode, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding Status, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding RuleId, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding RuleTitle, Mode=OneWay}" /></TextBlock>
-                                                <TextBlock Text="{Binding TimestampUtc}" HorizontalAlignment="Right" FontSize="12" Opacity="0.7" />
+                                                <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding TimestampUtc}" HorizontalAlignment="Right" FontSize="13" />
                                             </DockPanel>
                                             <TextBlock Text="{Binding Summary}" Margin="0,4,0,0" TextWrapping="Wrap" />
-                                            <ui:Button Content="Undo change" Margin="0,6,0,0" HorizontalAlignment="Left"
+                                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Undo change" Margin="0,6,0,0" HorizontalAlignment="Left"
                                                        Command="{Binding DataContext.UndoOperationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        CommandParameter="{Binding}" Visibility="{Binding CanUndo, Converter={StaticResource BoolToVis}}" />
                                         </StackPanel>
-                                    </ui:Card>
+                                    </Border>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
@@ -1172,7 +1264,7 @@
                                 <TextBlock Text="{Binding CatalogVersion, StringFormat=Rule catalog: {0}}" Style="{StaticResource M3.Text.BodySecondary}" />
                             </StackPanel>
                         </Border>
-                        <ui:Card>
+                        <Border Style="{StaticResource M3.Card}">
                             <StackPanel>
                                 <TextBlock Text="CoreRefine Security &amp; Distribution Policy" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <TextBlock Text="Least-privilege startup (asInvoker)" />
@@ -1181,7 +1273,7 @@
                                 <TextBlock Text="ECDSA P-256 signature verification designed for external rule catalog updates" />
                                 <TextBlock Text="Only individually validated rules may modify the system; unvalidated rules stay preview-only" />
                             </StackPanel>
-                        </ui:Card>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
