@@ -1,0 +1,402 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                    xmlns:theming="clr-namespace:CoreRefine.App.Theming">
+
+    <!--
+        CoreRefine Material 3 components.
+        Colors come from "M3.*" brushes that MaterialThemeManager swaps at runtime (Blue / Purple / Teal, Light / Dark),
+        so always reference them with DynamicResource. Shapes come from "M3.Shape.*" CornerRadius resources.
+    -->
+
+    <theming:StringsEqualMultiConverter x:Key="M3.StringsEqual" />
+    <theming:StringMatchConverter x:Key="M3.StringMatch" />
+
+    <!-- Default values so the designer and early startup render before the manager runs. -->
+    <SolidColorBrush x:Key="M3.Primary" Color="#A8C8FF" />
+    <SolidColorBrush x:Key="M3.OnPrimary" Color="#05305F" />
+    <SolidColorBrush x:Key="M3.PrimaryContainer" Color="#254777" />
+    <SolidColorBrush x:Key="M3.OnPrimaryContainer" Color="#D6E3FF" />
+    <SolidColorBrush x:Key="M3.SecondaryContainer" Color="#3E4759" />
+    <SolidColorBrush x:Key="M3.OnSecondaryContainer" Color="#DAE2F9" />
+    <SolidColorBrush x:Key="M3.Surface" Color="#111318" />
+    <SolidColorBrush x:Key="M3.SurfaceContainerLow" Color="#191C20" />
+    <SolidColorBrush x:Key="M3.SurfaceContainer" Color="#1D2024" />
+    <SolidColorBrush x:Key="M3.SurfaceContainerHigh" Color="#282A2F" />
+    <SolidColorBrush x:Key="M3.OnSurface" Color="#E2E2E9" />
+    <SolidColorBrush x:Key="M3.OnSurfaceVariant" Color="#C4C6D0" />
+    <SolidColorBrush x:Key="M3.Outline" Color="#8E9099" />
+    <SolidColorBrush x:Key="M3.OutlineVariant" Color="#44474E" />
+    <SolidColorBrush x:Key="M3.Success" Color="#9CD67D" />
+    <SolidColorBrush x:Key="M3.Warning" Color="#F2C26B" />
+    <SolidColorBrush x:Key="M3.Error" Color="#FFB4AB" />
+    <SolidColorBrush x:Key="M3.HoverOverlay" Color="#14E2E2E9" />
+    <SolidColorBrush x:Key="M3.PressedOverlay" Color="#1FE2E2E9" />
+    <SolidColorBrush x:Key="M3.FocusRing" Color="#E2E2E9" />
+    <CornerRadius x:Key="M3.Shape.Chip">8</CornerRadius>
+    <CornerRadius x:Key="M3.Shape.Medium">20</CornerRadius>
+    <CornerRadius x:Key="M3.Shape.Large">28</CornerRadius>
+    
+    <FontFamily x:Key="M3.FontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="M3.FontFamily.Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+
+    <!-- Focus: a 2px ring in the on-surface color, visible on every palette (WCAG 2.4.7). -->
+    <Style x:Key="M3.FocusVisual">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Border Margin="-3" CornerRadius="12" BorderThickness="2" BorderBrush="{DynamicResource M3.FocusRing}" SnapsToDevicePixels="True" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Typography ===== -->
+    <Style x:Key="M3.Text.Display" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily.Display}" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="M3.Text.Headline" TargetType="TextBlock" BasedOn="{StaticResource M3.Text.Display}">
+        <Setter Property="FontSize" Value="24" />
+    </Style>
+    <Style x:Key="M3.Text.Title" TargetType="TextBlock" BasedOn="{StaticResource M3.Text.Display}">
+        <Setter Property="FontSize" Value="20" />
+    </Style>
+    <Style x:Key="M3.Text.TitleSmall" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="M3.Text.Body" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="LineHeight" Value="22" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style x:Key="M3.Text.BodySecondary" TargetType="TextBlock" BasedOn="{StaticResource M3.Text.Body}">
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style x:Key="M3.Text.Label" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style x:Key="M3.Text.Caption" TargetType="TextBlock" BasedOn="{StaticResource M3.Text.BodySecondary}">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="LineHeight" Value="18" />
+    </Style>
+    <Style x:Key="M3.Text.Stat" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily.Display}" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+    </Style>
+
+    <!-- ===== Surfaces ===== -->
+    <Style x:Key="M3.Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource M3.SurfaceContainer}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource M3.Shape.Medium}" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
+    <Style x:Key="M3.Card.Outlined" TargetType="Border" BasedOn="{StaticResource M3.Card}">
+        <Setter Property="Background" Value="{DynamicResource M3.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource M3.OutlineVariant}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style x:Key="M3.Card.Hero" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource M3.PrimaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource M3.OnPrimaryContainer}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource M3.Shape.Large}" />
+        <Setter Property="Padding" Value="28" />
+    </Style>
+    <Style x:Key="M3.IconTile" TargetType="Border">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Background" Value="{DynamicResource M3.SecondaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
+    </Style>
+
+    <!-- ===== Buttons (work on Button and ui:Button) ===== -->
+    <Style x:Key="M3.Button.Base" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="24,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource M3.FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bg" CornerRadius="22" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" />
+                        <Border x:Name="State" CornerRadius="22" Background="Transparent" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.HoverOverlay}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.PressedOverlay}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="M3.Button.Filled" TargetType="Button" BasedOn="{StaticResource M3.Button.Base}">
+        <Setter Property="Background" Value="{DynamicResource M3.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnPrimary}" />
+    </Style>
+    <Style x:Key="M3.Button.Tonal" TargetType="Button" BasedOn="{StaticResource M3.Button.Base}">
+        <Setter Property="Background" Value="{DynamicResource M3.SecondaryContainer}" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
+    </Style>
+    <Style x:Key="M3.Button.Outlined" TargetType="Button" BasedOn="{StaticResource M3.Button.Base}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource M3.Outline}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <!-- Outlined button for use on a primary-container hero card. -->
+    <Style x:Key="M3.Button.OutlinedOnContainer" TargetType="Button" BasedOn="{StaticResource M3.Button.Outlined}">
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnPrimaryContainer}" />
+    </Style>
+    <Style x:Key="M3.Button.Text" TargetType="Button" BasedOn="{StaticResource M3.Button.Base}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.Primary}" />
+        <Setter Property="Padding" Value="12,0" />
+    </Style>
+    <!-- Assist chip: a small outlined action. -->
+    <Style x:Key="M3.Chip.Assist" TargetType="Button" BasedOn="{StaticResource M3.Button.Outlined}">
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border CornerRadius="{DynamicResource M3.Shape.Chip}" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" />
+                        <Border x:Name="State" CornerRadius="{DynamicResource M3.Shape.Chip}" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.HoverOverlay}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.PressedOverlay}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Navigation drawer item =====
+         Use on ui:Button with Command=SelectSectionCommand and CommandParameter=section id.
+         The current section gets the secondary-container pill and "Current page" for screen readers. -->
+    <Style x:Key="M3.NavItem" TargetType="ui:Button">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource M3.FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ui:Button">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border CornerRadius="22" Background="{TemplateBinding Background}" />
+                        <Border x:Name="State" CornerRadius="22" />
+                        <StackPanel Margin="{TemplateBinding Padding}" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ContentPresenter Content="{TemplateBinding Icon}" Width="22" Height="22" Margin="0,0,14,0"
+                                              TextElement.Foreground="{TemplateBinding Foreground}" Focusable="False" />
+                            <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.HoverOverlay}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.PressedOverlay}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Value="True">
+                <DataTrigger.Binding>
+                    <MultiBinding Converter="{StaticResource M3.StringsEqual}">
+                        <Binding Path="CommandParameter" RelativeSource="{RelativeSource Self}" />
+                        <Binding Path="DataContext.SelectedSection" RelativeSource="{RelativeSource AncestorType=Window}" />
+                    </MultiBinding>
+                </DataTrigger.Binding>
+                <Setter Property="Background" Value="{DynamicResource M3.SecondaryContainer}" />
+                <Setter Property="Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="AutomationProperties.ItemStatus" Value="Current page" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="M3.NavHeader" TargetType="TextBlock" BasedOn="{StaticResource M3.Text.Label}">
+        <Setter Property="Margin" Value="16,14,16,4" />
+    </Style>
+
+    <!-- ===== Filter chip (single choice) ===== -->
+    <Style x:Key="M3.Chip.Filter" TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource M3.Outline}" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource M3.FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bg" CornerRadius="{DynamicResource M3.Shape.Chip}" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" />
+                        <Border x:Name="State" CornerRadius="{DynamicResource M3.Shape.Chip}" />
+                        <StackPanel Orientation="Horizontal" Margin="12,0,16,0" VerticalAlignment="Center">
+                            <Path x:Name="Check" Data="M1,6 L5,10 L13,2" Stroke="{TemplateBinding Foreground}" StrokeThickness="2"
+                                  Width="14" Height="12" Margin="0,0,8,0" Visibility="Collapsed" VerticalAlignment="Center" />
+                            <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </StackPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.HoverOverlay}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource M3.SecondaryContainer}" />
+                            <Setter TargetName="Bg" Property="BorderThickness" Value="0" />
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                            <Setter Property="Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Choice card (single choice with richer content, e.g. color theme) ===== -->
+    <Style x:Key="M3.ChoiceCard" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,12,12" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource M3.FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bg" CornerRadius="{DynamicResource M3.Shape.Medium}" Background="{DynamicResource M3.SurfaceContainer}"
+                                BorderThickness="2" BorderBrush="{DynamicResource M3.OutlineVariant}" />
+                        <Border x:Name="State" CornerRadius="{DynamicResource M3.Shape.Medium}" />
+                        <ContentPresenter Margin="18" />
+                        <Border x:Name="Badge" Width="24" Height="24" CornerRadius="12" Background="{DynamicResource M3.Primary}"
+                                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,14,0" Visibility="Collapsed">
+                            <Path Data="M1,5 L4.5,8.5 L11,2" Stroke="{DynamicResource M3.OnPrimary}" StrokeThickness="2" Width="12" Height="10"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.HoverOverlay}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource M3.Primary}" />
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource M3.SurfaceContainerHigh}" />
+                            <Setter TargetName="Badge" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Switch (CheckBox) ===== -->
+    <Style x:Key="M3.Switch" TargetType="CheckBox">
+        <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="MinHeight" Value="44" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource M3.FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <DockPanel Background="Transparent" LastChildFill="True">
+                        <Grid DockPanel.Dock="Right" Width="52" Height="32" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <Border x:Name="Track" CornerRadius="16" BorderThickness="2" BorderBrush="{DynamicResource M3.Outline}"
+                                    Background="{DynamicResource M3.SurfaceContainerHigh}" />
+                            <Ellipse x:Name="Thumb" Width="16" Height="16" Fill="{DynamicResource M3.Outline}"
+                                     HorizontalAlignment="Left" Margin="8,0,0,0" />
+                        </Grid>
+                        <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </DockPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{DynamicResource M3.Primary}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource M3.Primary}" />
+                            <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource M3.OnPrimary}" />
+                            <Setter TargetName="Thumb" Property="Width" Value="24" />
+                            <Setter TargetName="Thumb" Property="Height" Value="24" />
+                            <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                            <Setter TargetName="Thumb" Property="Margin" Value="0,0,4,0" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ===== Linear progress ===== -->
+    <Style x:Key="M3.LinearProgress" TargetType="ProgressBar">
+        <Setter Property="Height" Value="6" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid>
+                        <Border x:Name="PART_Track" CornerRadius="3" Background="{DynamicResource M3.SecondaryContainer}" />
+                        <Border x:Name="PART_Indicator" CornerRadius="3" Background="{DynamicResource M3.Primary}" HorizontalAlignment="Left" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

@@ -7,7 +7,7 @@ using CoreRefine.Core;
 using CoreRefine.Core.Interfaces;
 using CoreRefine.Core.Models;
 using CoreRefine.Diagnostics;
-using Wpf.Ui.Appearance;
+using CoreRefine.App.Theming;
 
 namespace CoreRefine.App.ViewModels;
 
@@ -111,7 +111,17 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _memoryDisplay = "Collecting...";
     [ObservableProperty] private string _uptimeDisplay = "-";
     [ObservableProperty] private string _lastScanTimestamp = "Not scanned yet";
-    [ObservableProperty] private string _selectedTheme = "System";
+    [ObservableProperty] private string _selectedTheme = MaterialThemeManager.Mode;
+    [ObservableProperty] private string _selectedPalette = MaterialThemeManager.PaletteId;
+
+    // Home overview
+    [ObservableProperty] private string _homeStorageUsed = "-";
+    [ObservableProperty] private string _homeStorageDetail = "Measuring your system drive...";
+    [ObservableProperty] private double _homeStoragePercent;
+    [ObservableProperty] private string _homeCleanable = "Not scanned";
+    [ObservableProperty] private string _homeCleanableDetail = "Run Smart Scan to find files you can clean.";
+    [ObservableProperty] private string _homeStartupCount = "-";
+    [ObservableProperty] private string _homeStartupDetail = "Run Smart Scan to list apps that start with Windows.";
 
     // Smart Scan & App filter
     [ObservableProperty] private string _selectedScanMode = "Quick";
@@ -443,21 +453,9 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    partial void OnSelectedThemeChanged(string value)
-    {
-        switch (value)
-        {
-            case "Light":
-                ApplicationThemeManager.Apply(ApplicationTheme.Light);
-                break;
-            case "Dark":
-                ApplicationThemeManager.Apply(ApplicationTheme.Dark);
-                break;
-            default:
-                ApplicationThemeManager.ApplySystemTheme();
-                break;
-        }
-    }
+    partial void OnSelectedThemeChanged(string value) => MaterialThemeManager.SetMode(value);
+
+    partial void OnSelectedPaletteChanged(string value) => MaterialThemeManager.SetPalette(value);
 
     [RelayCommand]
     public async Task InitializeAsync() => await RunScanCoreAsync(simulateDryRunOnAll: false);
@@ -613,6 +611,13 @@ public sealed partial class MainViewModel : ObservableObject
                   $"Optional caches: {DefaultIssueDetector.FormatBytes(optionalBytes)}. " +
                   $"Found {result.Applications.Count} apps and {result.StartupEntries.Count} startup entries.";
             StatusBanner = ScanSummaryStats;
+            if (!result.WasCancelled)
+            {
+                HomeCleanable = DefaultIssueDetector.FormatBytes(routineBytes);
+                HomeCleanableDetail = "Old temporary files you can review and clean.";
+                HomeStartupCount = result.StartupEntries.Count.ToString();
+                HomeStartupDetail = result.StartupEntries.Count == 1 ? "app starts when you sign in" : "apps start when you sign in";
+            }
         }
         catch (OperationCanceledException)
         {
@@ -955,6 +960,12 @@ public sealed partial class MainViewModel : ObservableObject
         {
             long used = Math.Max(0, d.TotalBytes - d.FreeBytes);
             double pct = d.TotalBytes > 0 ? (double)used / d.TotalBytes * 100.0 : 0;
+            if (string.Equals(d.RootPath, Path.GetPathRoot(Environment.SystemDirectory), StringComparison.OrdinalIgnoreCase))
+            {
+                HomeStorageUsed = DefaultIssueDetector.FormatBytes(used);
+                HomeStorageDetail = $"used of {DefaultIssueDetector.FormatBytes(d.TotalBytes)} on {d.RootPath.TrimEnd('\\')}";
+                HomeStoragePercent = pct;
+            }
             Drives.Add(new DriveRowViewModel(
                 d.RootPath,
                 d.VolumeLabel,

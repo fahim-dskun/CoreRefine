@@ -8,7 +8,8 @@
                  MinWidth="760"
                  MinHeight="480"
                  ExtendsContentIntoTitleBar="True"
-                 WindowBackdropType="Mica"
+                 WindowBackdropType="None"
+                 Background="{DynamicResource M3.Surface}"
                  WindowCornerPreference="Round"
                  WindowStartupLocation="CenterScreen">
     <Window.Resources>
@@ -26,7 +27,7 @@
         </Style>
     </Window.Resources>
 
-    <Grid>
+    <Grid Background="{DynamicResource M3.Surface}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -39,18 +40,16 @@
 
         <Grid Grid.Row="1" Margin="12,4,12,12">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="228" />
+                <ColumnDefinition Width="264" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- Left Navigation Sidebar -->
             <Border Grid.Column="0"
                     Margin="0,0,12,0"
-                    Padding="8"
-                    CornerRadius="8"
-                    Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1">
+                    Padding="12"
+                    CornerRadius="{DynamicResource M3.Shape.Large}"
+                    Background="{DynamicResource M3.SurfaceContainerLow}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
@@ -59,35 +58,35 @@
 
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <TextBlock Text="CORE" FontSize="11" FontWeight="SemiBold" Opacity="0.6" Margin="8,4,8,6" />
-                            <ui:Button Content="Home" Icon="{ui:SymbolIcon Home24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Home" />
-                            <ui:Button Content="Smart Scan" Icon="{ui:SymbolIcon Search24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="SmartScan" />
-                            <ui:Button Content="Storage Analysis" Icon="{ui:SymbolIcon Folder24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="StorageAnalysis" />
-                            <ui:Button Content="Applications" Icon="{ui:SymbolIcon Apps24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Applications" />
+                            <TextBlock Text="Overview" Style="{StaticResource M3.NavHeader}" />
+                            <ui:Button Content="Home" Icon="{ui:SymbolIcon Home24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Home" />
+                            <ui:Button Content="Smart Scan" Icon="{ui:SymbolIcon Search24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="SmartScan" />
+                            <ui:Button Content="Storage Analysis" Icon="{ui:SymbolIcon Folder24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="StorageAnalysis" />
+                            <ui:Button Content="Applications" Icon="{ui:SymbolIcon Apps24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Applications" />
 
-                            <TextBlock Text="MAINTENANCE" FontSize="11" FontWeight="SemiBold" Opacity="0.6" Margin="8,12,8,6" />
-                            <ui:Button Content="Clean" Icon="{ui:SymbolIcon Broom24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Cleaner" />
-                            <ui:Button Content="Declutter Windows" Icon="{ui:SymbolIcon Apps24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Debloat" />
-                            <ui:Button Content="Startup Apps" Icon="{ui:SymbolIcon Flash24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Optimize" />
-                            <ui:Button Content="Review &amp; Apply" Icon="{ui:SymbolIcon Checkmark24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Review" />
+                            <TextBlock Text="Maintenance" Style="{StaticResource M3.NavHeader}" />
+                            <ui:Button Content="Clean" Icon="{ui:SymbolIcon Broom24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Cleaner" />
+                            <ui:Button Content="Declutter Windows" Icon="{ui:SymbolIcon Layer24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Debloat" />
+                            <ui:Button Content="Startup Apps" Icon="{ui:SymbolIcon Flash24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Optimize" />
+                            <ui:Button Content="Review &amp; Apply" Icon="{ui:SymbolIcon Checkmark24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Review" />
 
-                            <TextBlock Text="DIAGNOSTICS &amp; RECOVERY" FontSize="11" FontWeight="SemiBold" Opacity="0.6" Margin="8,12,8,6" />
-                            <ui:Button Content="System Repair" Icon="{ui:SymbolIcon Wrench24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="SystemRepair" />
-                            <ui:Button Content="Recovery" Icon="{ui:SymbolIcon History24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
-                            <ui:Button Content="Settings" Icon="{ui:SymbolIcon Settings24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Settings" />
+                            <TextBlock Text="Diagnostics &amp; recovery" Style="{StaticResource M3.NavHeader}" />
+                            <ui:Button Content="System Repair" Icon="{ui:SymbolIcon Wrench24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="SystemRepair" />
+                            <ui:Button Content="Recovery" Icon="{ui:SymbolIcon History24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
+                            <ui:Button Content="Settings" Icon="{ui:SymbolIcon Settings24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Settings" />
                             <StackPanel Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="ADVANCED TOOLS" FontSize="11" FontWeight="SemiBold" Opacity="0.6" Margin="8,12,8,6" />
-                                <ui:Button Content="System Details" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Overview" />
-                                <ui:Button Content="Gaming" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Gaming" />
-                                <ui:Button Content="Windows Update" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="WindowsUpdate" />
-                                <ui:Button Content="Registry" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Registry" />
+                                <TextBlock Text="Advanced tools" Style="{StaticResource M3.NavHeader}" />
+                                <ui:Button Content="System Details" Icon="{ui:SymbolIcon Info24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Overview" />
+                                <ui:Button Content="Gaming" Icon="{ui:SymbolIcon Games24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Gaming" />
+                                <ui:Button Content="Windows Update" Icon="{ui:SymbolIcon ArrowSync24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="WindowsUpdate" />
+                                <ui:Button Content="Registry" Icon="{ui:SymbolIcon Database24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Registry" />
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
 
-                    <StackPanel Grid.Row="1" Margin="6,8,6,4">
-                        <TextBlock Text="DSKUN.DEV | v0.9.0-beta" FontSize="11" Opacity="0.7" />
-                        <CheckBox Content="Advanced view" IsChecked="{Binding IsAdvancedView, Mode=TwoWay}"
+                    <StackPanel Grid.Row="1" Margin="12,8,4,0">
+                        <TextBlock Text="v0.9.0-beta" Style="{StaticResource M3.Text.Caption}" Margin="4,0,0,0" />
+                        <CheckBox Content="Advanced view" Style="{StaticResource M3.Switch}" IsChecked="{Binding IsAdvancedView, Mode=TwoWay}"
                                   ToolTip="Show technical details, registry paths, and deep scan options" Margin="0,6,0,0" />
                     </StackPanel>
                 </Grid>
@@ -105,45 +104,89 @@
                             IsOpen="True"
                             IsClosable="False"
                             Severity="Informational"
-                            Title="{Binding CatalogVersion}"
                             Message="{Binding StatusBanner}" />
 
-                <!-- 0. Home -->
+                <!-- 0. Home (Material 3) -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsHomeSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,0,8,0">
-                        <TextBlock Text="CoreRefine" FontSize="32" FontWeight="SemiBold" />
-                        <TextBlock Text="Less clutter. More control." FontSize="16" Opacity="0.75" Margin="0,4,0,20" />
-                        <ui:Card Padding="24" Margin="0,0,0,16">
-                            <StackPanel>
-                                <TextBlock Text="See what needs attention" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock Text="Find aged temporary files, optional caches, and startup apps. Scanning never deletes files or changes settings on its own." FontSize="14" TextWrapping="Wrap" Margin="0,8,0,16" />
-                                <WrapPanel>
-                                    <ui:Button Content="Start Quick Scan" Appearance="Primary" Margin="0,0,10,6"
-                                               Command="{Binding StartQuickScanCommand}" IsEnabled="{Binding IsNotBusy}" />
-                                    <ui:Button Content="Review &amp; Apply Profile" Margin="0,0,0,6"
-                                               Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended"
-                                               IsEnabled="{Binding IsNotBusy}" />
-                                </WrapPanel>
-                            </StackPanel>
-                        </ui:Card>
+                    <StackPanel Margin="0,0,8,16" MaxWidth="1040" HorizontalAlignment="Left">
+                        <TextBlock Text="Welcome back" Style="{StaticResource M3.Text.Display}" />
+                        <TextBlock Style="{StaticResource M3.Text.BodySecondary}" Margin="0,4,0,24">
+                            <Run Text="Keep Windows clean, fast and stable. Last scan: " /><Run Text="{Binding LastScanTimestamp, Mode=OneWay}" />
+                        </TextBlock>
 
-                        <TextBlock Text="Maintenance Profiles" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <WrapPanel Margin="0,0,0,14">
-                            <ui:Button Content="Recommended" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended" />
-                            <ui:Button Content="Gaming" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Gaming" />
-                            <ui:Button Content="Minimal Windows" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Minimal Windows" />
-                            <ui:Button Content="Custom" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Custom" />
+                        <Border Style="{StaticResource M3.Card.Hero}" Margin="0,0,0,20">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="64" Height="64" CornerRadius="16" Margin="0,0,24,0" VerticalAlignment="Top"
+                                        Background="{DynamicResource M3.OnPrimaryContainer}">
+                                    <ui:SymbolIcon Symbol="ShieldCheckmark24" FontSize="32" Foreground="{DynamicResource M3.PrimaryContainer}" />
+                                </Border>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Smart Scan" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                    <TextBlock Text="Finds temporary files, unused apps and slow startup items. It only reads: nothing changes until you approve it."
+                                               FontSize="15" TextWrapping="Wrap" Margin="0,4,0,16" Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                    <WrapPanel>
+                                        <ui:Button Content="Start Smart Scan" Style="{StaticResource M3.Button.Filled}" Margin="0,0,10,6"
+                                                   Command="{Binding StartQuickScanCommand}" IsEnabled="{Binding IsNotBusy}" />
+                                        <ui:Button Content="Review &amp; apply profile" Style="{StaticResource M3.Button.OutlinedOnContainer}" Margin="0,0,0,6"
+                                                   Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended" IsEnabled="{Binding IsNotBusy}" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <UniformGrid Columns="3" Margin="0,0,0,28">
+                            <Border Style="{StaticResource M3.Card}" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="Storage used" Style="{StaticResource M3.Text.Label}" />
+                                    <TextBlock Text="{Binding HomeStorageUsed}" Style="{StaticResource M3.Text.Stat}" Margin="0,6,0,0" />
+                                    <TextBlock Text="{Binding HomeStorageDetail}" Style="{StaticResource M3.Text.Caption}" Margin="0,0,0,10" />
+                                    <ProgressBar Style="{StaticResource M3.LinearProgress}" Minimum="0" Maximum="100" Value="{Binding HomeStoragePercent}"
+                                                 AutomationProperties.Name="System drive space used" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource M3.Card}" Margin="8,0">
+                                <StackPanel>
+                                    <TextBlock Text="Can be cleaned" Style="{StaticResource M3.Text.Label}" />
+                                    <TextBlock Text="{Binding HomeCleanable}" Style="{StaticResource M3.Text.Stat}" Margin="0,6,0,0" />
+                                    <TextBlock Text="{Binding HomeCleanableDetail}" Style="{StaticResource M3.Text.Caption}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource M3.Card}" Margin="8,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Startup apps" Style="{StaticResource M3.Text.Label}" />
+                                    <TextBlock Text="{Binding HomeStartupCount}" Style="{StaticResource M3.Text.Stat}" Margin="0,6,0,0" />
+                                    <TextBlock Text="{Binding HomeStartupDetail}" Style="{StaticResource M3.Text.Caption}" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <TextBlock Text="Maintenance profiles" Style="{StaticResource M3.Text.Title}" />
+                        <TextBlock Text="Pick a starting point. You still review every change before it is applied." Style="{StaticResource M3.Text.BodySecondary}" Margin="0,4,0,12" />
+                        <WrapPanel Margin="0,0,0,24">
+                            <ui:Button Content="Recommended" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended" />
+                            <ui:Button Content="Gaming" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Gaming" />
+                            <ui:Button Content="Minimal Windows" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Minimal Windows" />
+                            <ui:Button Content="Custom" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Custom" />
                         </WrapPanel>
 
-                        <TextBlock Text="Explore your PC" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <WrapPanel>
-                            <ui:Button Content="Clean temporary files" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Cleaner" />
-                            <ui:Button Content="Declutter Windows" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Debloat" />
-                            <ui:Button Content="Review startup apps" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Optimize" />
-                            <ui:Button Content="Installed apps" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Applications" />
-                            <ui:Button Content="Troubleshoot Windows" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="SystemRepair" />
-                            <ui:Button Content="Recovery &amp; undo" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
+                        <TextBlock Text="Explore your PC" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,12" />
+                        <WrapPanel Margin="0,0,0,20">
+                            <ui:Button Content="Clean temporary files" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Cleaner" />
+                            <ui:Button Content="Declutter Windows" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Debloat" />
+                            <ui:Button Content="Review startup apps" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Optimize" />
+                            <ui:Button Content="Installed apps" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Applications" />
+                            <ui:Button Content="Troubleshoot Windows" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="SystemRepair" />
+                            <ui:Button Content="Recovery &amp; undo" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
                         </WrapPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ShieldCheckmark20" Foreground="{DynamicResource M3.Success}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Safe and reversible. Scanning never deletes files or changes settings on its own." Style="{StaticResource M3.Text.BodySecondary}" />
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
 
@@ -1066,25 +1109,69 @@
                 <!-- 10. Settings -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsSettingsSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Settings &amp; Safety Policies" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12" />
-                        <ui:Card Margin="0,0,0,10">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                    <TextBlock Text="Appearance Theme" FontWeight="SemiBold" />
-                                    <TextBlock Text="Follow Windows System theme or select Light / Dark mode." FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <ComboBox Grid.Column="1" Width="160" VerticalAlignment="Center" SelectedValue="{Binding SelectedTheme}" SelectedValuePath="Content"
-                                          AutomationProperties.Name="Appearance theme">
-                                    <ComboBoxItem Content="System" />
-                                    <ComboBoxItem Content="Dark" />
-                                    <ComboBoxItem Content="Light" />
-                                </ComboBox>
-                            </Grid>
-                        </ui:Card>
+                        <TextBlock Text="Settings" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,16" />
+                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Color theme" Style="{StaticResource M3.Text.TitleSmall}" />
+                                <TextBlock Text="Choose the colors CoreRefine uses. Every theme meets WCAG 2.0 AA contrast." Style="{StaticResource M3.Text.BodySecondary}" Margin="0,2,0,14" />
+                                <WrapPanel AutomationProperties.Name="Color theme">
+                                    <RadioButton GroupName="Palette" Style="{StaticResource M3.ChoiceCard}" Width="220" AutomationProperties.Name="Ocean blue"
+                                                 IsChecked="{Binding SelectedPalette, Converter={StaticResource M3.StringMatch}, ConverterParameter=Blue}">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                                <Ellipse Width="28" Height="28" Fill="#415F91" Margin="0,0,6,0" />
+                                                <Ellipse Width="28" Height="28" Fill="#A8C8FF" Margin="0,0,6,0" />
+                                                <Ellipse Width="28" Height="28" Fill="#DAE2F9" />
+                                            </StackPanel>
+                                            <TextBlock Text="Ocean blue" Style="{StaticResource M3.Text.TitleSmall}" />
+                                            <TextBlock Text="Calm and balanced. The default." Style="{StaticResource M3.Text.Caption}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton GroupName="Palette" Style="{StaticResource M3.ChoiceCard}" Width="220" AutomationProperties.Name="Expressive purple"
+                                                 IsChecked="{Binding SelectedPalette, Converter={StaticResource M3.StringMatch}, ConverterParameter=Purple}">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                                <Ellipse Width="28" Height="28" Fill="#65558F" Margin="0,0,6,0" />
+                                                <Ellipse Width="28" Height="28" Fill="#D4BBFF" Margin="0,0,6,0" />
+                                                <Ellipse Width="28" Height="28" Fill="#E8DEF8" />
+                                            </StackPanel>
+                                            <TextBlock Text="Expressive purple" Style="{StaticResource M3.Text.TitleSmall}" />
+                                            <TextBlock Text="Bolder color and rounder shapes." Style="{StaticResource M3.Text.Caption}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton GroupName="Palette" Style="{StaticResource M3.ChoiceCard}" Width="220" AutomationProperties.Name="Teal"
+                                                 IsChecked="{Binding SelectedPalette, Converter={StaticResource M3.StringMatch}, ConverterParameter=Teal}">
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                                <Ellipse Width="28" Height="28" Fill="#006A60" Margin="0,0,6,0" />
+                                                <Ellipse Width="28" Height="28" Fill="#82D5C8" Margin="0,0,6,0" />
+                                                <Ellipse Width="28" Height="28" Fill="#CCE8E2" />
+                                            </StackPanel>
+                                            <TextBlock Text="Teal" Style="{StaticResource M3.Text.TitleSmall}" />
+                                            <TextBlock Text="Fresh and soft on the eyes." Style="{StaticResource M3.Text.Caption}" />
+                                        </StackPanel>
+                                    </RadioButton>
+                                </WrapPanel>
+
+                                <TextBlock Text="Mode" Style="{StaticResource M3.Text.TitleSmall}" Margin="0,8,0,2" />
+                                <TextBlock Text="Follow Windows, or always use light or dark." Style="{StaticResource M3.Text.BodySecondary}" Margin="0,0,0,10" />
+                                <WrapPanel AutomationProperties.Name="Appearance mode">
+                                    <RadioButton GroupName="Mode" Content="Use Windows setting" Style="{StaticResource M3.Chip.Filter}"
+                                                 IsChecked="{Binding SelectedTheme, Converter={StaticResource M3.StringMatch}, ConverterParameter=System}" />
+                                    <RadioButton GroupName="Mode" Content="Light" Style="{StaticResource M3.Chip.Filter}"
+                                                 IsChecked="{Binding SelectedTheme, Converter={StaticResource M3.StringMatch}, ConverterParameter=Light}" />
+                                    <RadioButton GroupName="Mode" Content="Dark" Style="{StaticResource M3.Chip.Filter}"
+                                                 IsChecked="{Binding SelectedTheme, Converter={StaticResource M3.StringMatch}, ConverterParameter=Dark}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="About" Style="{StaticResource M3.Text.TitleSmall}" />
+                                <TextBlock Text="CoreRefine v0.9.0-beta by DSKUN.DEV" Style="{StaticResource M3.Text.BodySecondary}" Margin="0,2,0,0" />
+                                <TextBlock Text="{Binding CatalogVersion, StringFormat=Rule catalog: {0}}" Style="{StaticResource M3.Text.BodySecondary}" />
+                            </StackPanel>
+                        </Border>
                         <ui:Card>
                             <StackPanel>
                                 <TextBlock Text="CoreRefine Security &amp; Distribution Policy" FontWeight="SemiBold" Margin="0,0,0,6" />
