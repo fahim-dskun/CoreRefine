@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Xml.Linq;
 using CoreRefine.Core;
 using CoreRefine.Core.Models;
 using Microsoft.Win32;
@@ -90,6 +91,7 @@ public sealed class ApplicationInventoryCollector
                 var version = appKey.GetValue("DisplayVersion")?.ToString()?.Trim() ?? "Unknown";
                 var installLocation = appKey.GetValue("InstallLocation")?.ToString()?.Trim();
                 var uninstallString = appKey.GetValue("UninstallString")?.ToString()?.Trim();
+                var modifyPath = appKey.GetValue("ModifyPath")?.ToString()?.Trim();
                 var installedDate = appKey.GetValue("InstallDate") as string;
                 var date = DateOnly.TryParseExact(installedDate, "yyyyMMdd", CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out var parsed) ? parsed : (DateOnly?)null;
@@ -112,6 +114,7 @@ public sealed class ApplicationInventoryCollector
                     InstallerReportedDate = date,
                     InstallerEstimatedBytes = size is int kib and > 0 ? kib * 1024L : null,
                     UninstallString = string.IsNullOrWhiteSpace(uninstallString) ? null : uninstallString,
+                    ModifyPath = string.IsNullOrWhiteSpace(modifyPath) ? null : modifyPath,
                     AssociatedCachePaths = ResolveKnownCachePaths(displayName),
                     IsRunning = IsAnyProcessMatching(displayName, runningProcesses)
                 };
@@ -123,13 +126,19 @@ public sealed class ApplicationInventoryCollector
         }
     }
 
+    public sealed record AppxManifestMetadata(
+        bool IsFramework,
+        bool IsResource,
+        IReadOnlyList<string> DeclaredDependencies);
+
     private static void CollectStoreApps(
         Dictionary<string, InstalledApplicationInfo> apps,
         HashSet<string> runningProcesses)
     {
         try
         {
-            var provisionedPackages = GetProvisionedStorePackageNames();
+            var provisionedPackages = GetAppxAllUserStorePackageNames("Applications");
+            var inboxPackages = GetAppxAllUserStorePackageNames("InboxApplications");
             using var hkcu = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
             using var packagesKey = hkcu.OpenSubKey(
                 @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages",
@@ -137,6 +146,8 @@ public sealed class ApplicationInventoryCollector
 
             if (packagesKey is null)
                 return;
+
+            var collectedStore = new List<(string DictKey, string ShortName, InstalledApplicationInfo App)>();
 
             foreach (var fullName in packagesKey.GetSubKeyNames())
             {
@@ -154,7 +165,17 @@ public sealed class ApplicationInventoryCollector
                 if (apps.ContainsKey(id))
                     continue;
 
-                apps[id] = new InstalledApplicationInfo
+                var manifest = TryReadAppxManifest(packageRoot);
+                bool isInbox = inboxPackages.Contains(shortName);
+                bool isSystemAppPath = IsSystemAppLocation(packageRoot);
+                bool isNonRemovable = isSystemAppPath || ProtectedStoreApps.Contains(shortName);
+                bool isFramework = manifest?.IsFramework == true;
+                bool isResource = manifest?.IsResource == true;
+                var declaredDeps = manifest?.DeclaredDependencies ?? [];
+
+                var reviewCategory = ClassifyStorePackage(shortName, isFramework, isResource, isNonRemovable, hasDependents: false);
+
+                var app = new InstalledApplicationInfo
                 {
                     Id = fullName,
                     Name = cleanName,
@@ -164,10 +185,42 @@ public sealed class ApplicationInventoryCollector
                     InstallScope = ClassifyStoreScope(shortName, provisionedPackages),
                     PackageFamilyName = fullName.Count(c => c == '_') == 4 && publisherId.Length == 13
                         ? $"{shortName}_{publisherId}" : null,
-                    ReviewCategory = ClassifyStorePackage(shortName),
+                    ReviewCategory = reviewCategory,
+                    IsFrameworkPackage = isFramework,
+                    IsResourcePackage = isResource,
+                    IsNonRemovable = isNonRemovable,
+                    IsInboxApp = isInbox,
+                    HasManifestMetadata = manifest is not null,
+                    DeclaredDependencies = declaredDeps,
                     InstallLocation = packageRoot,
                     AssociatedCachePaths = ResolveKnownCachePaths(shortName),
                     IsRunning = IsAnyProcessMatching(shortName, runningProcesses)
+                };
+
+                apps[id] = app;
+                collectedStore.Add((id, shortName, app));
+            }
+
+            // Build authoritative reverse-dependency map from parsed AppxManifest.xml declarations
+            var reverseDeps = BuildReverseDependencyMap(
+                collectedStore.Select(item => (item.ShortName, item.App.Name, item.App.DeclaredDependencies)));
+
+            foreach (var item in collectedStore)
+            {
+                if (!reverseDeps.TryGetValue(item.ShortName, out var dependents) || dependents.Count == 0)
+                    continue;
+
+                var updatedCategory = ClassifyStorePackage(
+                    item.ShortName,
+                    item.App.IsFrameworkPackage,
+                    item.App.IsResourcePackage,
+                    item.App.IsNonRemovable,
+                    hasDependents: true);
+
+                apps[item.DictKey] = item.App with
+                {
+                    DependentPackages = dependents,
+                    ReviewCategory = updatedCategory
                 };
             }
         }
@@ -175,6 +228,93 @@ public sealed class ApplicationInventoryCollector
         {
             // Ignore restricted AppModel registry branches.
         }
+    }
+
+    public static AppxManifestMetadata? TryReadAppxManifest(string? packageRootFolder)
+    {
+        if (string.IsNullOrWhiteSpace(packageRootFolder))
+            return null;
+
+        try
+        {
+            var manifestPath = Path.Combine(packageRootFolder, "AppxManifest.xml");
+            if (!File.Exists(manifestPath))
+                return null;
+
+            return ParseAppxManifest(File.ReadAllText(manifestPath));
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public static AppxManifestMetadata ParseAppxManifest(string xmlContent)
+    {
+        var doc = XDocument.Parse(xmlContent);
+        var root = doc.Root;
+        if (root is null)
+            return new AppxManifestMetadata(false, false, []);
+
+        var properties = root.Elements().FirstOrDefault(e => e.Name.LocalName == "Properties");
+        bool isFramework = string.Equals(
+            properties?.Elements().FirstOrDefault(e => e.Name.LocalName == "Framework")?.Value?.Trim(),
+            "true",
+            StringComparison.OrdinalIgnoreCase);
+        bool isResource = string.Equals(
+            properties?.Elements().FirstOrDefault(e => e.Name.LocalName == "ResourcePackage")?.Value?.Trim(),
+            "true",
+            StringComparison.OrdinalIgnoreCase);
+
+        var deps = root.Descendants()
+            .Where(e => e.Name.LocalName == "PackageDependency")
+            .Select(e => e.Attribute("Name")?.Value?.Trim())
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        return new AppxManifestMetadata(isFramework, isResource, deps);
+    }
+
+    public static Dictionary<string, IReadOnlyList<string>> BuildReverseDependencyMap(
+        IEnumerable<(string ShortName, string DisplayName, IReadOnlyList<string> DeclaredDependencies)> packages)
+    {
+        var map = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var pkg in packages)
+        {
+            foreach (var dep in pkg.DeclaredDependencies)
+            {
+                if (string.IsNullOrWhiteSpace(dep))
+                    continue;
+                if (!map.TryGetValue(dep, out var dependents))
+                {
+                    dependents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    map[dep] = dependents;
+                }
+                dependents.Add(string.IsNullOrWhiteSpace(pkg.DisplayName) ? pkg.ShortName : pkg.DisplayName);
+            }
+        }
+
+        return map.ToDictionary(
+            kvp => kvp.Key,
+            kvp => (IReadOnlyList<string>)kvp.Value.OrderBy(v => v, StringComparer.OrdinalIgnoreCase).ToList(),
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static bool IsSystemAppLocation(string? packageRootFolder)
+    {
+        if (string.IsNullOrWhiteSpace(packageRootFolder))
+            return false;
+
+        var windowsDir = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        if (string.IsNullOrWhiteSpace(windowsDir))
+            windowsDir = @"C:\Windows";
+
+        return packageRootFolder.StartsWith(Path.Combine(windowsDir, "SystemApps"), StringComparison.OrdinalIgnoreCase) ||
+               packageRootFolder.StartsWith(Path.Combine(windowsDir, "ImmersiveControlPanel"), StringComparison.OrdinalIgnoreCase) ||
+               packageRootFolder.StartsWith(Path.Combine(windowsDir, "PrintDialog"), StringComparison.OrdinalIgnoreCase);
     }
 
     public static AppInstallScope ClassifyWin32Scope(RegistryHive hive) => hive switch
@@ -189,19 +329,19 @@ public sealed class ApplicationInventoryCollector
             ? AppInstallScope.ProvisionedAllUsers
             : AppInstallScope.CurrentUser;
 
-    private static HashSet<string> GetProvisionedStorePackageNames()
+    private static HashSet<string> GetAppxAllUserStorePackageNames(string subKey)
     {
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         try
         {
             using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-            using var provisionedKey = hklm.OpenSubKey(
-                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Applications",
+            using var storeKey = hklm.OpenSubKey(
+                $@"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\{subKey}",
                 writable: false);
-            if (provisionedKey is null)
+            if (storeKey is null)
                 return names;
 
-            foreach (var fullName in provisionedKey.GetSubKeyNames())
+            foreach (var fullName in storeKey.GetSubKeyNames())
             {
                 var shortName = fullName.Split('_')[0];
                 if (!string.IsNullOrWhiteSpace(shortName))
@@ -215,9 +355,15 @@ public sealed class ApplicationInventoryCollector
         return names;
     }
 
-    public static AppReviewCategory ClassifyStorePackage(string packageName)
+    public static AppReviewCategory ClassifyStorePackage(
+        string packageName,
+        bool isFramework = false,
+        bool isResource = false,
+        bool isNonRemovable = false,
+        bool hasDependents = false)
     {
-        if (ProtectedStoreApps.Contains(packageName) ||
+        if (isFramework || isResource || isNonRemovable || hasDependents ||
+            ProtectedStoreApps.Contains(packageName) ||
             packageName.StartsWith("Microsoft.VCLibs.", StringComparison.OrdinalIgnoreCase) ||
             packageName.StartsWith("Microsoft.NET.Native.", StringComparison.OrdinalIgnoreCase) ||
             packageName.StartsWith("Microsoft.UI.Xaml.", StringComparison.OrdinalIgnoreCase) ||

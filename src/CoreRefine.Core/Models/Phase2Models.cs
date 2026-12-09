@@ -48,6 +48,15 @@ public sealed record InstalledApplicationInfo
     public required AppKind Kind { get; init; }
     public AppInstallScope InstallScope { get; init; } = AppInstallScope.Unknown;
     public AppReviewCategory ReviewCategory { get; init; }
+    public bool IsFrameworkPackage { get; init; }
+    public bool IsResourcePackage { get; init; }
+    public bool IsNonRemovable { get; init; }
+    public bool IsInboxApp { get; init; }
+    public bool HasManifestMetadata { get; init; }
+    public IReadOnlyList<string> DeclaredDependencies { get; init; } = [];
+    public IReadOnlyList<string> DependentPackages { get; init; } = [];
+    public string? ModifyPath { get; init; }
+
     public string ScopeLabel => InstallScope switch
     {
         AppInstallScope.CurrentUser => "Current user",
@@ -62,21 +71,90 @@ public sealed record InstalledApplicationInfo
         AppInstallScope.ProvisionedAllUsers => "Provisioned in the Windows image for all users and new accounts; removing it for one user does not unprovision it.",
         _ => "Install scope could not be confirmed from available inventory metadata."
     };
-    public string DependencyBadge => ReviewCategory switch
+    public string PackageAttributesSummary
     {
-        AppReviewCategory.ProtectedComponent => "Protected component",
-        AppReviewCategory.OptionalApp => "Known optional (dependencies unverified)",
-        _ => "Dependencies unknown"
-    };
-    public string DependencyDetail => ReviewCategory switch
+        get
+        {
+            var flags = new List<string>();
+            if (IsFrameworkPackage) flags.Add("Framework");
+            if (IsResourcePackage) flags.Add("Resource");
+            if (IsInboxApp) flags.Add("Windows inbox");
+            if (IsNonRemovable) flags.Add("Non-removable");
+            if (HasManifestMetadata) flags.Add("AppxManifest verified");
+            return flags.Count > 0 ? string.Join(" | ", flags) : "Standard inventory entry";
+        }
+    }
+    public string DependencyBadge
     {
-        AppReviewCategory.ProtectedComponent => "Marked as a protected Windows or runtime component. Other apps or system features may depend on it.",
-        AppReviewCategory.OptionalApp => "Matches a known optional Store app, but reverse dependencies and reinstall paths are not verified automatically.",
-        _ => "Reverse dependencies, framework links, and reinstall paths cannot be determined from inventory alone."
-    };
-    public string RemovalPolicySummary => ReviewCategory == AppReviewCategory.ProtectedComponent
-        ? "Removal is blocked for protected components."
-        : "In-app removal is gated (read-only) until authoritative dependency and reinstall metadata are verified. Use Windows Settings to review or uninstall.";
+        get
+        {
+            if (DependentPackages.Count > 0)
+                return $"Required by {DependentPackages.Count} {(DependentPackages.Count == 1 ? "app" : "apps")}";
+            if (IsFrameworkPackage)
+                return "Framework package";
+            if (IsResourcePackage)
+                return "Resource package";
+            if (IsNonRemovable || ReviewCategory == AppReviewCategory.ProtectedComponent)
+                return "Protected / non-removable";
+            if (ReviewCategory == AppReviewCategory.OptionalApp)
+                return HasManifestMetadata ? "Optional (0 AppX dependents)" : "Known optional (dependencies unverified)";
+            if (HasManifestMetadata && Kind == AppKind.MicrosoftStore)
+                return "0 AppX dependents (unverified)";
+            return "Dependencies unknown";
+        }
+    }
+    public string DependencyDetail
+    {
+        get
+        {
+            if (DependentPackages.Count > 0)
+            {
+                var sample = string.Join(", ", DependentPackages.Take(5));
+                var more = DependentPackages.Count > 5 ? $" (+{DependentPackages.Count - 5} more)" : string.Empty;
+                return $"AppxManifest.xml shows {DependentPackages.Count} installed {(DependentPackages.Count == 1 ? "package depends" : "packages depend")} on this package: {sample}{more}.";
+            }
+            if (IsFrameworkPackage)
+                return "Declared as a Windows AppX framework package in AppxManifest.xml. Keep installed so dependent apps continue working.";
+            if (IsResourcePackage)
+                return "Declared as a Windows AppX resource package in AppxManifest.xml (language or scale assets for a parent app).";
+            if (IsNonRemovable || ReviewCategory == AppReviewCategory.ProtectedComponent)
+                return "Marked as a protected, system, or non-removable Windows component. Removal is blocked.";
+            if (HasManifestMetadata && Kind == AppKind.MicrosoftStore)
+            {
+                var forward = DeclaredDependencies.Count > 0
+                    ? $" Declares {DeclaredDependencies.Count} package dependencies ({string.Join(", ", DeclaredDependencies.Take(4))}{(DeclaredDependencies.Count > 4 ? ", ..." : "")})."
+                    : string.Empty;
+                return $"No installed AppX manifest declares a dependency on this package.{forward} Non-AppX or unindexed dependents cannot be ruled out from inventory alone.";
+            }
+            return "Reverse dependencies, framework links, and reinstall paths cannot be determined from inventory alone.";
+        }
+    }
+    public string ReinstallPathSummary
+    {
+        get
+        {
+            if (Kind == AppKind.MicrosoftStore)
+            {
+                if (IsNonRemovable)
+                    return "System or non-removable package; maintained by Windows servicing.";
+                if (HasManifestMetadata && !string.IsNullOrWhiteSpace(PackageFamilyName))
+                    return "Local AppxManifest.xml present for repair/re-registration; Microsoft Store and Windows Settings reinstall path available.";
+                if (!string.IsNullOrWhiteSpace(PackageFamilyName))
+                    return "Package family ID available for Windows Settings / Microsoft Store lookup; local manifest not accessible.";
+                return "No verified reinstall path recorded.";
+            }
+
+            if (!string.IsNullOrWhiteSpace(ModifyPath))
+                return "Installer modify/repair command is recorded; verify external installer media before removal.";
+            if (!string.IsNullOrWhiteSpace(UninstallString))
+                return "Uninstall command is recorded, but no verified reinstall source is tracked.";
+            return "No installer repair or reinstall metadata recorded.";
+        }
+    }
+    public string RemovalPolicySummary =>
+        IsNonRemovable || IsFrameworkPackage || IsResourcePackage || DependentPackages.Count > 0 || ReviewCategory == AppReviewCategory.ProtectedComponent
+            ? "Removal is blocked for protected, framework, resource, non-removable, or depended-upon components."
+            : "In-app removal remains gated (read-only) until isolated VM removal and reinstall validation passes. Use Windows Settings to review or uninstall.";
     public string ReviewStatus => ReviewCategory switch
     {
         AppReviewCategory.ProtectedComponent => "Keep. Windows or other apps may rely on this component.",

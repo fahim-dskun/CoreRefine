@@ -357,7 +357,13 @@
                                     <Run Text="Package scope: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.ScopeLabel, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding SelectedApplication.ScopeDetail, Mode=OneWay}" />
                                 </TextBlock>
                                 <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13">
+                                    <Run Text="Package metadata: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.PackageAttributesSummary, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13">
                                     <Run Text="Dependencies: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.DependencyBadge, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding SelectedApplication.DependencyDetail, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13">
+                                    <Run Text="Repair / reinstall path: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.ReinstallPathSummary, Mode=OneWay}" />
                                 </TextBlock>
                                 <TextBlock Text="{Binding SelectedApplication.RemovalPolicySummary}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="12" Opacity="0.8" />
                                 <TextBlock Text="{Binding SelectedAppStorageSummary}" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.75" />

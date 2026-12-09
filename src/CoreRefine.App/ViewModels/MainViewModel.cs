@@ -80,7 +80,7 @@ public sealed partial class MainViewModel : ObservableObject
     public IReadOnlyList<string> AppKinds { get; } = ["All", "Win32", "MicrosoftStore", "GamingLauncher", "DeveloperTool"];
     public IReadOnlyList<string> AppScopeFilters { get; } = ["All scopes", "Current user", "All users (machine)", "Provisioned (all users)", "Scope unknown"];
     public IReadOnlyList<string> AppSortOptions { get; } = ["Name", "Publisher", "Kind", "Scope", "Reported size", "Reported date"];
-    public IReadOnlyList<string> AppReviewFilters { get; } = ["Any status", "Optional apps", "Protected components", "Appears to be running", "Dependencies unknown"];
+    public IReadOnlyList<string> AppReviewFilters { get; } = ["Any status", "Optional apps", "Protected components", "Has dependents", "Framework / resource", "Appears to be running", "Dependencies unknown"];
 
     public ObservableCollection<MaintenanceOption> ReviewOptions { get; } = [];
     public ObservableCollection<MaintenanceOption> DebloatOptions { get; } = [];
@@ -1076,6 +1076,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             "Optional apps" => query.Where(a => a.ReviewCategory == AppReviewCategory.OptionalApp),
             "Protected components" => query.Where(a => a.ReviewCategory == AppReviewCategory.ProtectedComponent),
+            "Has dependents" => query.Where(a => a.DependentPackages.Count > 0),
+            "Framework / resource" => query.Where(a => a.IsFrameworkPackage || a.IsResourcePackage),
             "Appears to be running" => query.Where(a => a.IsRunning),
             "Dependencies unknown" => query.Where(a => a.ReviewCategory == AppReviewCategory.DependenciesUnknown),
             _ => query
