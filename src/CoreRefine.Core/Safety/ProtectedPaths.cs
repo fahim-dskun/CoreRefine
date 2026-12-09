@@ -78,8 +78,11 @@ public static class ProtectedPaths
 
         var normalized = NormalizePath(fullPath);
 
+        // Compare with the root as returned. Normalizing it again would turn a bare "C:" into
+        // the current directory on drive C, so the drive root would pass as an ordinary folder.
         var root = Path.GetPathRoot(normalized);
-        if (!string.IsNullOrEmpty(root) && string.Equals(normalized, NormalizePath(root), StringComparison.OrdinalIgnoreCase))
+        if (!string.IsNullOrEmpty(root) &&
+            string.Equals(normalized, root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), StringComparison.OrdinalIgnoreCase))
             return true;
 
         var winDir = NormalizePath(windowsRoot ?? Environment.GetFolderPath(Environment.SpecialFolder.Windows));
