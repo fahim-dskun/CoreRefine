@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using CoreRefine.App.Theming;
 using CoreRefine.App.ViewModels;
 using CoreRefine.Core.Engine;
 using CoreRefine.Core.Interfaces;
@@ -24,11 +25,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        ApplicationThemeManager.ApplySystemTheme();
-
         var services = new ServiceCollection();
         var renderOutput = e.Args.Length == 2 && string.Equals(e.Args[0], "--verify-render", StringComparison.OrdinalIgnoreCase)
             ? Path.GetFullPath(e.Args[1]) : null;
+
+        // Material 3 palette + light/dark mode, restored from the user's last choice.
+        MaterialThemeManager.PersistChoices = renderOutput is null;
+        MaterialThemeManager.LoadAndApply();
         ConfigureServices(services, renderOutput);
         _serviceProvider = services.BuildServiceProvider();
 

@@ -4,7 +4,7 @@ CoreRefine is a .NET 10 desktop application. WPF and WPF-UI provide the shell, C
 
 | Project | Responsibility and entry points |
 |---|---|
-| [CoreRefine.App](../src/CoreRefine.App) | `App.xaml.cs` wires services and starts the app. `MainWindow.xaml` defines views. `ViewModels/MainViewModel.cs` owns navigation, scan commands, selection, confirmation, and results. |
+| [CoreRefine.App](../src/CoreRefine.App) | `App.xaml.cs` wires services and starts the app. `MainWindow.xaml` defines views. `ViewModels/MainViewModel.cs` owns navigation, scan commands, selection, confirmation, and results. `Theming/` holds the Material 3 design system ([UI guidelines](UI_GUIDELINES.md)) and `Icons/` loads installed apps' icons. |
 | [CoreRefine.Core](../src/CoreRefine.Core) | Platform-neutral models and contracts. `Engine/RemediationPipeline.cs` coordinates changes and `Safety/SafetyValidator.cs` enforces policy and eligibility. |
 | [CoreRefine.Diagnostics](../src/CoreRefine.Diagnostics) | `SystemEvidenceCollector.cs` coordinates read-only probes. `AdvancedSystemScanner.cs` and `SafeFileScanner.cs` cover inventory and file scanning. `SafePipelineServices.cs` coordinates allowed writes, `OperationRecoveryService.cs` handles undo, and `QuarantineService.cs` handles file transfers. |
 | [CoreRefine.Rules](../src/CoreRefine.Rules) | `JsonRuleCatalogProvider.cs` reads and validates the bundled [rule catalog](../rules/core-rules.v1.json). `RuleCatalogAuthenticator.cs` verifies detached signatures for external catalogs. |
