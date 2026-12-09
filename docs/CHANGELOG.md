@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fixed drive-root protection in `ProtectedPaths` so drive roots are blocked regardless of the current working directory, with a test covering the active drive root (PR #1).
+- Completed GUI and accessibility pass across all 15 pages: added `AutomationProperties.Name` to all remaining inputs, lists, and progress bars (following PR #2), added readable `ListViewItem` automation names across all 11 `ListView`s, moved `Advanced view` to the end of sidebar tab order, made `ItemsControl` display containers non-focusable (`IsTabStop="False"` and `Focusable="False"`), added work-area clamping and responsive 125%/150%/200% viewport sizing (`MinWidth="760"`, `MinHeight="480"`), and added `AccessibilityXamlTests`.
+
 ## 0.9.0-beta
 
 - Added a guided scan, review, confirmation, apply, verification, and undo flow. Selections persist across relevant views and profiles during a session.
