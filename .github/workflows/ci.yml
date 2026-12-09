@@ -2,18 +2,29 @@ name: CoreRefine CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   pull_request:
-    branches: [ main, master ]
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-test:
+    name: Windows build and tests
     runs-on: windows-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup .NET 10 LTS SDK
         uses: actions/setup-dotnet@v4
@@ -35,3 +46,4 @@ jobs:
         with:
           name: test-results
           path: '**/TestResults/*.trx'
+          retention-days: 7

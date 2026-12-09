@@ -146,7 +146,7 @@ public static class SystemExtensionsProbe
                     EstimatedBytes = totalBytes,
                     FileCount = fileCount,
                     LastModifiedUtc = new DateTimeOffset(latestWrite, TimeSpan.Zero),
-                    ReviewNote = "Unmatched AppData folder — review manually. May contain portable apps, saves, or user configs; never auto-deleted."
+                    ReviewNote = "Unmatched AppData folder. Review manually. May contain portable apps, saves, or user configs; never auto-deleted."
                 });
             }
         }

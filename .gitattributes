@@ -1,0 +1,9 @@
+* text=auto
+*.sln text eol=crlf
+*.cs text
+*.xaml text
+*.ps1 text
+*.yml text eol=lf
+*.md text
+*.ico binary
+*.png binary

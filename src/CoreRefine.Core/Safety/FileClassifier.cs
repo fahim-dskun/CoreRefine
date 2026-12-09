@@ -24,7 +24,7 @@ public static class FileClassifier
             isLockedByRunningProcess)
         {
             var reason = isCloudPlaceholder
-                ? "Cloud placeholder file (OneDrive/Cloud Files) — skipped to prevent hydration or remote deletion."
+                ? "Cloud placeholder file (OneDrive/Cloud Files). Skipped to prevent hydration or remote deletion."
                 : isLockedByRunningProcess
                     ? $"Associated application '{associatedApp}' is currently running."
                     : "Protected system, credential, or user data path.";

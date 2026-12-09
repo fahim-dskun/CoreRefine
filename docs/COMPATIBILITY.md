@@ -1,23 +1,23 @@
-# CoreRefine Compatibility & Distribution Guide
+# Compatibility and portable builds
 
-## 1. Operating System Support
+| Platform | Beta status |
+|---|---|
+| Windows 11 24H2, build 26100, x64 | Validated for 22 eligible user-scope rules, subject to per-rule safety checks and confirmation. |
+| Other Windows 11 builds | Scanning and preview where a rule's requirements are met. Live catalog changes stay gated. |
+| Windows 10 22H2, build 19045 | Diagnostics target. Dedicated desktop and diagnostics testing is still open. |
+| Windows ARM64 | CI stages native packages. Startup, scan, and recovery still need validation on ARM64 hardware. |
 
-| Platform | Support Status | Notes |
-| :--- | :--- | :--- |
-| **Windows 11 24H2 (build 26100)** | **Live beta scope** | 22 already enabled user-scope rules are eligible subject to per-rule, device, and approval checks. Settings readback and synthetic cache fixtures passed in the guest. |
-| **Other compatible Windows 11 builds** | **Review and preview** | Per-rule diagnostic compatibility still applies. Live catalog changes are gated until new isolated validation is available. |
-| **Windows 10 22H2 (build 19045)** | **Diagnostics target** | Desktop and diagnostics require dedicated validation. Catalog changes remain preview-only outside build 26100. |
-| **x64 (`win-x64`)** | **Primary Architecture** | Built, tested, and verified on Windows x64 (.NET 10.0.14). |
-| **ARM64 (`win-arm64`)** | **Staged in CI** | Configured in `.github/workflows/release-prep.yml`; Native ARM64 startup, scan, and recovery tests remain open. |
+Packaged app removal and system repairs involving Windows servicing remain gated. The [rule matrix](RULE_VALIDATION_MATRIX.md) records the evidence by operation. See the [validation summary](HYBRID_VALIDATION.md#remaining-checks) for current limitations.
 
----
+## Portable builds
 
-## 2. Packaging & Distribution Evaluation
+For a local development package, run these commands from the repository root:
 
-| Option | Pros | Cons | Recommendation |
-| :--- | :--- | :--- | :--- |
-| **Framework-Dependent Portable ZIP (`win-x64`)** | Tiny footprint (~5–15 MB vs ~70+ MB self-contained), fast updates, zero installer lock-in | Requires .NET 10 Desktop Runtime on target PC | **Primary portable release format** alongside SHA-256 checksums. |
-| **Self-Contained Portable ZIP** | Zero runtime prerequisites on fresh Windows 11 machines | Larger archive (~70–90 MB) | Optional fallback build supported in `release-prep.yml`. |
-| **Traditional Installer (Inno Setup / WiX)** | Start Menu shortcuts and uninstall registration | Install, upgrade and removal validation plus an authorized signing process | Candidate after persistent install, upgrade, and removal tests. |
+```powershell
+dotnet publish src/CoreRefine.App/CoreRefine.App.csproj -c Release -r win-x64 --self-contained false -o artifacts/dev-portable/framework-dependent
+dotnet publish src/CoreRefine.App/CoreRefine.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/dev-portable/self-contained
+```
 
-Run `sandbox/Package-Portable.ps1 -ValidatedRun <sandbox-folder-name>` from the repository root after the guest report passes. The script keeps the validated self-contained binaries, builds the framework-dependent variant, verifies both ZIPs, and records the current executable and ZIP paths in `artifacts/portable/latest.json`. Keep the executable and its adjacent files together. The framework-dependent variant requires the .NET 10 Desktop Runtime. See the [feature comparison](FEATURE_COMPARISON.md) for single-file, installer and signing considerations.
+Keep the executable, DLLs, and `rules/` directory together. The framework-dependent version requires the .NET 10 Desktop Runtime. Both ZIP formats can be staged by the private repository's [manual packaging workflow](../.github/workflows/release-prep.yml).
+
+For a verified x64 distribution, complete [Windows Sandbox validation](SANDBOX_VALIDATION.md), then pass the successful `sandbox-<id>` directory name to `sandbox/Package-Portable.ps1 -ValidatedRun <sandbox-folder-name>`. That script checks both ZIPs and writes `artifacts/portable/latest.json`, the executables, and SHA-256 sums. These beta ZIPs are unsigned. Installer distribution and signing are tracked in the [roadmap](ROADMAP.md).

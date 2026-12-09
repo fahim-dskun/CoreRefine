@@ -449,7 +449,7 @@ public sealed class AdvancedSystemScanner(
             RecentFilesSkippedCount = recentSkipped,
             ReparsePointsSkippedCount = reparseSkipped,
             Notes = appIsRunning
-                ? "Associated app is running — files marked Protected/Active."
+                ? "Associated app is running. These files are protected while the app is active."
                 : defaultClassification == FileClassification.OptionalCleanup
                     ? "Optional / troubleshooting cleanup only (excluded from routine Quick Scan totals)."
                     : (anyAccessDenied ? "Partial scan: restricted subfolders skipped." : null)

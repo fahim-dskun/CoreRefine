@@ -403,7 +403,7 @@
     {
       "id": "CLN-DX-SHADER-004",
       "version": "1.1.0",
-      "title": "Graphics Shader Caches (DirectX, NVIDIA, AMD — Troubleshooting Only)",
+      "title": "Graphics Shader Caches (DirectX, NVIDIA, AMD, troubleshooting only)",
       "category": "Cleaner",
       "description": "Inspects D3DSCache, NVIDIA DXCache/GLCache, and AMD DxCache. Only recommended when resolving shader corruption.",
       "detectionCriteria": "Calculate size of shader cache directories without auto-selecting for routine cleanup.",

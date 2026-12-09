@@ -1,11 +1,8 @@
-# CoreRefine Windows Maintenance & Diagnostics Research Log
+# Rule research
 
-> **Maintained by:** DSKUN.DEV
-> **Purpose:** Cross-reference official Microsoft documentation, Sysinternals tools, open-source utilities, and community troubleshooting consensus before implementing any diagnostic or remediation rule.
+Use this log to find sources and known side effects. See the [rule validation matrix](RULE_VALIDATION_MATRIX.md) for current execution eligibility and [third-party notices](../THIRD_PARTY_NOTICES.md) for licensing.
 
----
-
-## 1. Reference Repositories & Licensing Assessment
+## Reference projects
 
 | Resource | URL | License | Key Takeaways & Boundaries |
 | :--- | :--- | :--- | :--- |
@@ -20,32 +17,28 @@
 
 ---
 
-## 2. Explicitly Rejected / Disqualified Community Tweaks
+## Excluded tweaks
 
 Research across Microsoft Learn, SuperUser, ElevenForum, and Reddit identified widely circulated tweaks that CoreRefine **explicitly rejects or flags as unsafe**:
 
 | Disqualified Tweak | Common Claim | Evidence & Reason for Rejection |
 | :--- | :--- | :--- |
-| **Deleting `C:\Windows\Prefetch`** | "Frees RAM and speeds up Windows boot/app launches" | **Counterproductive myth.** Windows manages Prefetch automatically; wiping it forces SysMain/Windows to relearn launch patterns, temporarily *slowing* app startup. |
+| **Deleting `%SystemRoot%\Prefetch`** | "Frees RAM and speeds up Windows boot/app launches" | **Counterproductive myth.** Windows manages Prefetch automatically; wiping it forces SysMain/Windows to relearn launch patterns, temporarily *slowing* app startup. |
 | **Forcing `DisablePagingExecutive = 1`** | "Locks kernel in RAM for higher FPS" | **Outdated XP/7-era tweak.** Prevents modern Windows memory manager from paging idle kernel memory under pressure, risking RAM exhaustion/instability. |
 | **Forcing HPET (`bcdedit /set useplatformclock`)** | "Reduces input lag / boosts FPS" | **Placebo / Risky.** Modern Windows dynamically selects TSC/hardware timers; forcing `useplatformclock` can introduce timer drift or audio/video desync. |
 | **Force-removing Microsoft Edge WebView2** | "Eliminates background Edge usage" | **Breaks OS & third-party apps.** Widgets, Store components, and Win32/WPF apps depend on WebView2; Windows Update servicing also attempts self-healing. Prefer disabling Edge Startup Boost / background mode instead. |
 | **Removing Xbox Game Bar (`Microsoft.XboxGamingOverlay`) blindly** | "Improves gaming FPS" | **Triggers `ms-gamingoverlay` protocol errors** when games or shortcuts invoke Game DVR unless GameDVR registry triggers are also suppressed or Game Bar is kept with Captures disabled. |
 | **Indiscriminate Registry Cleaners** | "Fixes hundreds of registry errors" | **Unsafe.** Heuristic sweeps over `CLSID`, `TypeLib`, and `SharedDLLs` frequently break MSI installers, COM registrations, and shell integrations with zero measurable speedup. |
 | **Disabling Defender, Firewall, UAC, or Security Updates** | "Reduces background CPU usage" | **Violates CoreRefine security policy.** CoreRefine never weakens Windows security posture. |
-| **Direct file deletion inside `C:\Windows\WinSxS`** | "Reclaims gigabytes of disk space" | **Corrupts Windows servicing stack.** Component store cleanup must go through `DISM.exe /Online /Cleanup-Image /StartComponentCleanup`. |
+| **Direct file deletion inside `%SystemRoot%\WinSxS`** | "Reclaims gigabytes of disk space" | **Corrupts Windows servicing stack.** Component store cleanup must go through `DISM.exe /Online /Cleanup-Image /StartComponentCleanup`. |
 
 ---
 
-## 3. Researched Rule Catalog Matrix
+## Rule research by area
 
-Status definitions:
-- **DocumentedCandidate**: Verified in official Microsoft documentation; execution disabled until execution and recovery are tested.
-- **CommunitySupportedCandidate**: Cross-referenced across ElevenForum/TenForums/MIT open-source repos; execution disabled until execution and rollback are tested.
-- **ExperimentallyValidated**: Isolated execution and rollback tested; broader eligibility is still under review.
-- **ProductionReady**: Full safety validation, backup/recovery, and verification verified.
+Definitions and promotion criteria are in the [safety model](SAFETY_MODEL.md#execution-gates).
 
-### 3.1 Cleaning & Storage Rules
+### Cleaning & Storage Rules
 
 | Rule ID | Title | Windows Support | Sources | Limitations & Side Effects | Implementation Status | Validation Result |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -55,21 +48,21 @@ Status definitions:
 | `CLN-DX-SHADER-004` | DirectX Shader Cache Inspection | Win 10 19045+, Win 11 22H2+ | Microsoft Learn, ElevenForum | **Trade-off:** Clearing shader cache causes temporary game stuttering while shaders recompile. Recommended only for driver/rendering glitches. | DocumentedCandidate (read-only size scan only) | Shader recompilation and gameplay impact untested |
 | `CLN-DO-CACHE-005` | Delivery Optimization Cache | Win 10 19045+, Win 11 22H2+ | Microsoft Learn (Delivery Optimization) | Safe to clear; peer-to-peer LAN update cache will re-download from Microsoft if needed. | DocumentedCandidate (read-only scan) | Download recovery and update history behavior untested |
 
-### 3.2 Gaming Optimization Rules
+### Gaming Optimization Rules
 
 | Rule ID | Title | Windows Support | Sources | Limitations & Side Effects | Implementation Status | Validation Result |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `GAM-MODE-001` | Windows Game Mode (`AutoGameModeEnabled`) | Win 10 19045+, Win 11 22H2+ | Microsoft Learn, ElevenForum | Per-user HKCU (`Software\Microsoft\GameBar`); reversible. Usually enabled by default; disabling only needed if specific workloads misbehave. | CommunitySupportedCandidate (read-only probe active) | Read-only HKCU probe verified |
 | `GAM-DVR-002` | Game DVR Background Capture (`AppCaptureEnabled` & `GameDVR_Enabled`) | Win 10 19045+, Win 11 22H2+ | ElevenForum, TenForums, r/Windows11 | Disabling stops background video recording without uninstalling Xbox Game Bar, avoiding `ms-gamingoverlay` errors. Reversible via original DWORD snapshot. | CommunitySupportedCandidate (read-only probe active) | Read-only HKCU probe verified |
 
-### 3.3 Debloat & Shell Configuration Rules
+### Debloat & Shell Configuration Rules
 
 | Rule ID | Title | Windows Support | Sources | Limitations & Side Effects | Implementation Status | Validation Result |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `DEB-SEARCH-BING-001` | Disable Start Menu Web/Bing Search Suggestions | Win 10 19045+, Win 11 22H2+ | Microsoft Learn (Explorer Policy), Win11Debloat | Policy key `HKCU\Software\Policies\Microsoft\Windows\Explorer\DisableSearchBoxSuggestions`. Requires Explorer restart or sign-out. May be overridden by MDM/GPO on managed PCs. | CommunitySupportedCandidate (read-only probe active) | Read-only check verified |
 | `DEB-CTX-CLASSIC-002` | Classic File Explorer Context Menu | Win 11 22H2+ only | ElevenForum, Win11Debloat, r/Windows11 | HKCU CLSID `{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32` empty `(Default)` string. Win11-only; requires Explorer restart. | CommunitySupportedCandidate (read-only probe active) | Read-only check verified |
 
-### 3.4 Windows Update & System Repair Rules
+### Windows Update & System Repair Rules
 
 | Rule ID | Title | Windows Support | Sources | Limitations & Side Effects | Implementation Status | Validation Result |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -81,14 +74,14 @@ Status definitions:
 | `REP-NET-DNS-004` | Flush DNS Resolver Cache (`ipconfig /flushdns`) | Win 10 19045+, Win 11 22H2+ | Microsoft Learn | Minimal side effect (brief DNS re-query); non-destructive network diagnostic step. | DocumentedCandidate (execution disabled) | Resolver repopulation and client behavior untested |
 | `REP-STORE-WSRESET-005` | Reset Microsoft Store Cache (`wsreset.exe`) | Win 10 19045+, Win 11 22H2+ | Microsoft Learn / r/WindowsHelp | Clears Store local cache without removing installed apps. | DocumentedCandidate (execution disabled) | Store relaunch and cache rebuild untested |
 
-### 3.5 Optimization & Targeted Registry Audit Rules
+### Optimization & Targeted Registry Audit Rules
 
 | Rule ID | Title | Windows Support | Sources | Limitations & Side Effects | Implementation Status | Validation Result |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `OPT-STORAGE-SENSE-001` | Windows Storage Sense Policy Inspection | Win 10 19045+, Win 11 22H2+ | Microsoft Learn (Storage Policy CSP) | Read-only probe of `StoragePolicy\01`; respects user/GPO configuration. | Read-only probe active | Read-only HKCU probe verified |
 | `REG-TARGETED-AUDIT-001` | Targeted Windows Update Policy Override Audit | Win 10 19045+, Win 11 22H2+ | Microsoft Learn (WU Settings) | Read-only probe of `HKLM\...\WindowsUpdate\AU\UseWUServer`; must never be modified on domain/WSUS-managed machines. | Read-only probe active | Read-only HKLM probe verified |
 
-### 3.6 Phase 2–5 Expanded Application, Debloat & Diagnostic Rules
+### Application and diagnostics coverage
 
 | Rule ID | Coverage | Windows Support | Sources | Safety Notes & Limitations | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |

@@ -1,16 +1,18 @@
-# CoreRefine Roadmap (DSKUN.DEV)
+# Development roadmap
 
-| Milestone | Scope | Status |
-| :--- | :--- | :--- |
-| **v0.1.0-alpha (Phase 1)** | Repository, .NET 10 + WPF-UI shell, 8-stage pipeline, SafetyValidator, SQLite audit store, initial research & 15 rules | **Completed** |
-| **v0.2.0-alpha (Phase 2)** | Quick/Deep/Custom scanner, bounded concurrency, app & launcher inventory, FileClassifier (cloud placeholder + hardlink + process lock guards), 3-stage duplicate analyzer, recoverable Quarantine | **Completed (Live Delete Gated)** |
-| **v0.3.0-alpha (Phase 3)** | Debloat rule catalog, Gaming diagnostics (`powrprof.dll` active power scheme, GPU adapters, `ms-gamingoverlay` mismatch), Startup manager probe | **Completed (Live Toggles Gated)** |
-| **v0.4.0-alpha (Phase 4)** | Windows Update diagnostics (pending reboot markers, pause state, `WindowsUpdateClient` event logs), Debloater recovery analyzer, allowlisted `System32` command runner with servicing lock | **Completed (Live Repairs Gated)** |
-| **v0.5.0-alpha (Phase 5)** | Targeted Registry audit (incl. orphaned uninstall audit), Storage Analysis view, SQLite v2 configuration snapshots, rule schema v1.1 with SHA-256 verification | **Completed** |
-| **v0.6.0-alpha (Phase 6)** | Fluent UI refinement across all 12 sections, virtualized lists, release staging workflow (`win-x64`/`win-arm64`), performance benchmark harness | **Completed** |
-| **v0.8.0-alpha (Audit & Expansion)** | Fixed Quick Scan optional-cache inflation, symmetric duplicate candidate handling, ECDSA P-256 rule authentication, zero-COM `.lnk` broken shortcut detector, `Win32_OptionalFeature` & AppData leftover review, operation journaling + partial-failure rollback, `RepairWizardService`, `.ico` asset, UI Automation verification across all 12 sections | **Completed (initial alpha audit)** |
-| **Sandbox validation (v0.8.0-alpha)** | Windows 11 24H2 guest, synthetic quarantine and restore, interruption journaling, registry round trips and partial rollback | **Completed** |
-| **v0.9.0-beta (Current Release)** | 22 Sandbox-validated user-scope rules promoted (`ProductionReady`), complete end-to-end Review & Apply + confirmation + Undo workflow, categorized Declutter Windows, AppX resource resolution, theme-consistent virtualized UI verified across 17 screenshots, `win-x64` portable package + SHA-256 | **Completed (22 User-Scope Rules Active; 22 Elevated/Servicing/UCPD Rules Gated)** |
-| **v0.9.0-beta follow-up** | Build 26100 live gate, conflict-aware undo, complete operation-scoped file history, application dependency labels, supported Settings links, measured duplicate scan and portable build index | **Beta. Real app compatibility, UI behavior of registry tweaks, expanded DPI coverage and servicing remain open.** |
-| **v0.9.0-beta hybrid follow-up** | 48-rule catalog, selection tray, installer metadata, Settings shortcuts, host scans and forced-termination recovery test | **Host previews and isolated live suite passed. [Specific remaining checks](HYBRID_VALIDATION.md#remaining-checks).** |
-| **v1.0.0 (Next Milestone)** | Windows Update and Store recovery across restarts, DISM and SFC repair outcomes, Windows 10 22H2 compatibility, multi-DPI UI validation, Authenticode code signing, MSIX/installer packaging | **Planned** |
+CoreRefine is in beta. Use the [validation summary](HYBRID_VALIDATION.md) for current evidence and file a focused issue for each task. Tasks marked **Maintainer review** touch system state, safety boundaries, or recovery and need isolated evidence before any eligibility change.
+
+| Area | Next task | Review |
+|---|---|---|
+| GUI and accessibility | Run keyboard-only review and recovery at 125%, 150%, and 200% scaling. Record focus order and labels, then fix one reproducible issue. | Good first task |
+| Cleaning coverage | Research one application cache and add a disposable fixture for exact matching, active files, and excluded user data. Leave execution disabled. | Good first task |
+| Windows debloating | Compare visible Start or taskbar behavior before apply and after undo on build 26100. Record setting-level evidence. | Maintainer review |
+| Application management | Improve the display of package scope and unknown dependencies. Keep removal activation gated until authoritative metadata and reinstalls are covered. | Read-only first task |
+| Gaming | Document shader-cache rebuild, network needs, and stutter on a disposable profile. Keep GPU caches optional. | Maintainer review for cleanup |
+| Windows Update and repair | Capture before/after servicing state and restart behavior for one existing repair plan on a persistent test system. | Maintainer review |
+| Recovery and reliability | Test quarantine and restore across two disposable volumes, including interruption and destination conflicts. | Maintainer review |
+| Compatibility | Record startup, scan, and preview results on Windows 10 22H2 or native Windows ARM64, using the current compatibility gates. | Good first task with suitable hardware |
+| Performance | Compare Quick and Custom scan timing on fixed small and large fixtures with the same measurement boundaries. | Good first task |
+| Packaging | Compare private CI outputs for both runtime modes and document file contents, checksums, and runtime prerequisites. | Good first task |
+
+See the [feature comparison](FEATURE_COMPARISON.md) for research gaps and the [changelog](CHANGELOG.md) for completed milestones.

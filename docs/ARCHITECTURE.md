@@ -1,47 +1,27 @@
-# CoreRefine Architecture & Stack Evaluation
+# Architecture
 
-## 1. Technology Stack Evaluation
+CoreRefine is a .NET 10 desktop application. WPF and WPF-UI provide the shell, CommunityToolkit.Mvvm binds commands and state, and SQLite stores operation history and recovery records.
 
-| Proposed Component | Evaluation | Decision & Justification |
-| :--- | :--- | :--- |
-| **C# & .NET 10 LTS** | High performance, low allocation (`Span<T>`, `System.Text.Json`), long-term support, mature Win32/Registry APIs. | **Adopted (`net10.0` / `net10.0-windows`).** Core libraries target `net10.0` where platform-neutral or `net10.0-windows` where Windows APIs are required. |
-| **WPF with Fluent UI** | Native WPF `.ThemeMode` in .NET 9/10 is lightweight but lacks mature `NavigationView`, `ContentDialog`, `InfoBar`, and Mica/backdrop management. WinUI 3 has unpackaged deployment and admin-elevation friction. | **Adopted WPF + `WPF-UI` (v4.3.0).** Gives native Windows 11 Mica/Fluent styling, dark/light/system themes, low RAM footprint, and clean elevation support without MSIX/WinAppSDK overhead. |
-| **MVVM Architecture** | Standard WPF maintainability pattern. | **Adopted `CommunityToolkit.Mvvm`.** Source-generated `[ObservableProperty]` and `[RelayCommand]` minimize reflection and boilerplate. |
-| **Native Windows APIs vs PowerShell/CMD** | Spawning `powershell.exe` for registry/service/file checks adds 200–500 ms process startup overhead and string-parsing fragility. | **Prefer Native C# / Win32 P/Invoke first.** Use `Microsoft.Win32.Registry`, `ServiceController`, and Win32 `FileAttributes`/reparse checks directly. Reserve `ProcessStartInfo` (with `UseShellExecute = false` and `ArgumentList`) strictly for allowlisted OS tools (`dism.exe`, `sfc.exe`, `netsh.exe`). |
-| **JSON Versioned Rules** | Declarative rules enable auditing, schema validation, and clear lifecycle gating. | **Adopted.** Versioned JSON catalog (`schemaVersion: "1.0"`) deserialized via `System.Text.Json` into strongly typed `DiagnosticRule` records with explicit `ValidationStatus` and `AllowlistedExecutionMethod`. |
-| **SQLite** | Lightweight embedded relational audit store without server overhead. | **Adopted `Microsoft.Data.Sqlite`.** Direct parameterized SQLite queries with schema migrations—no heavy ORM (EF Core) needed. |
-| **xUnit + GitHub Actions** | Standard .NET test runner and CI automation. | **Adopted.** Runs on `windows-latest` runners for authentic Windows SDK/API validation. |
+| Project | Responsibility and entry points |
+|---|---|
+| [CoreRefine.App](../src/CoreRefine.App) | `App.xaml.cs` wires services and starts the app. `MainWindow.xaml` defines views. `ViewModels/MainViewModel.cs` owns navigation, scan commands, selection, confirmation, and results. |
+| [CoreRefine.Core](../src/CoreRefine.Core) | Platform-neutral models and contracts. `Engine/RemediationPipeline.cs` coordinates changes and `Safety/SafetyValidator.cs` enforces policy and eligibility. |
+| [CoreRefine.Diagnostics](../src/CoreRefine.Diagnostics) | `SystemEvidenceCollector.cs` coordinates read-only probes. `AdvancedSystemScanner.cs` and `SafeFileScanner.cs` cover inventory and file scanning. `SafePipelineServices.cs` coordinates allowed writes, `OperationRecoveryService.cs` handles undo, and `QuarantineService.cs` handles file transfers. |
+| [CoreRefine.Rules](../src/CoreRefine.Rules) | `JsonRuleCatalogProvider.cs` reads and validates the bundled [rule catalog](../rules/core-rules.v1.json). `RuleCatalogAuthenticator.cs` verifies detached signatures for external catalogs. |
+| [CoreRefine.Storage](../src/CoreRefine.Storage) | `SqliteOperationHistoryStore.cs` owns schema migration, operation history, and quarantine journal persistence. |
+| [CoreRefine.Tests](../tests/CoreRefine.Tests) | xUnit tests for the catalog, scanning, safety, rollback, persistence, and synthetic performance. |
+| [Sandbox Validator](../sandbox/Validation) | Separate executable that exercises live guest rule workflows and recovery. Build and stage it using the [Sandbox scripts](SANDBOX_VALIDATION.md). |
 
----
+The app composes the modules. The rules, diagnostics, and storage libraries depend on core contracts. The core has no WPF or database dependency.
 
-## 2. Solution & Module Boundaries
+## Remediation flow
 
-```text
-CoreRefine.App (WPF + WPF-UI + DI + MVVM)
-   ├── CoreRefine.Diagnostics (Read-only OS, disk, WU, startup, registry & safe file scanner)
-   ├── CoreRefine.Rules       (JSON rule catalog loader, schema & integrity checks)
-   ├── CoreRefine.Storage     (SQLite operation history, scan snapshots & recovery metadata)
-   └── CoreRefine.Core        (Domain models, SafetyValidator, 8-stage RemediationPipeline)
-```
+1. Collect read-only evidence and match it against the catalog.
+2. Build recommendations with impact, risk, and recovery details.
+3. Check compatibility, managed policy, rule maturity, and the exact targets.
+4. Preview the plan and obtain explicit confirmation for selected live actions.
+5. Persist recovery data before writing a setting or moving a file.
+6. Execute the typed, allowlisted operation and verify the result by reading back state.
+7. Record the outcome and expose safe undo or manual review in Recovery.
 
-### Dependency Rules
-- `CoreRefine.Core` has **zero** UI or database dependencies. It defines interfaces (`ISystemEvidenceCollector`, `ISafetyValidator`, `IBackupCoordinator`, `IRuleExecutor`, `IOperationHistoryStore`), domain models, and the 8-stage pipeline.
-- `CoreRefine.Rules` depends only on `CoreRefine.Core`.
-- `CoreRefine.Diagnostics` depends only on `CoreRefine.Core` (read-only probes and safe traversal).
-- `CoreRefine.Storage` depends only on `CoreRefine.Core` and `Microsoft.Data.Sqlite`.
-- `CoreRefine.App` wires all modules via `Microsoft.Extensions.DependencyInjection`.
-
----
-
-## 3. Eight-Stage Diagnostic & Remediation Engine
-
-Every diagnostic check and remediation action flows through `IRemediationPipeline`:
-
-1. **System Scanning & Evidence Collection (`ScanEvidenceAsync`):** Read-only probes gather OS build, elevation state, managed-device policy flags, service states, disk metrics, and safe directory scan summaries.
-2. **Issue Identification (`IdentifyIssuesAsync`):** Evaluates loaded rules against collected `SystemEvidenceSnapshot` without side effects.
-3. **Repair Recommendation (`BuildRecommendationsAsync`):** Ranks findings by evidence strength, reversibility, and risk classification, attaching plain-language impact explanations.
-4. **Compatibility & Safety Validation (`ValidateSafetyAsync`):** Runs `ISafetyValidator` against OS version bounds, elevation requirements, managed-device policies, protected paths, reparse-point guards, and `ValidationStatus` maturity gates.
-5. **User Approval (`ApprovalRequest` / explicit per-rule selection):** No modification occurs without explicit user selection and consent; dry-run plans are generated by default.
-6. **Backup & Recovery Preparation (`PrepareRecoveryAsync`):** Captures original registry value kind/existence/data, quarantine manifests, or rollback metadata in SQLite before touching state.
-7. **Controlled Execution (`ExecuteAsync`):** **Currently gated in Phase 1.** Refuses execution when `DryRun == true`, `rule.ExecutionEnabled == false`, or `rule.ValidationStatus != ValidationStatus.ProductionReady`, and revalidates filesystem/registry targets immediately prior to mutation.
-8. **Post-Execution Verification (`VerifyAsync`):** Re-queries target state via read-only probes and records final outcome in SQLite.
+See the [safety model](SAFETY_MODEL.md) for execution and recovery requirements and the [rule matrix](RULE_VALIDATION_MATRIX.md) for current coverage.

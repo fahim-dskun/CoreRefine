@@ -1,22 +1,27 @@
-# Hybrid validation
+# Beta validation
 
-## Main computer
+## Automated tests
 
-On Windows 11 Pro 26H2 build 26300, CoreRefine reported zero live-eligible rules and successfully previewed one selected action. The selection persisted through a profile change and navigation to Applications and back. Quick Scan inspected 75,243 files in 2.30 seconds of application wall time, found 271 application records and 23 startup entries, and reported 417 MB of routine candidates and 30.83 GB of optional caches. These are logical estimates. Same-drive quarantine would not release that space.
+The v0.9.0-beta suite passed 43 tests covering the rule catalog, file scanning, target safety, execution and undo, SQLite history, and fixture-based performance. Run the suite with the [contributor quick start](../CONTRIBUTING.md#quick-start).
 
-Read-only checks confirmed DirectX, NVIDIA and AMD shader folders, a new Teams cache root, Discord code cache, Spotify storage, npm's content cache, and the NuGet HTTP cache. Game Bar was registered. Windows Update and BITS were stopped with Manual startup at the time of inspection, while Update Orchestrator was running. Those point-in-time observations do not establish a fault. Host tests did not clear caches, change preferences, run repairs or remove applications.
+## Read-only host checks
 
-The first host launch reached the window in 3.50 seconds. Working set at first-window detection was about 171 MiB and private memory was 133 MiB. The host render harness captured Simple and Advanced layouts, System, Light and Dark themes, and a 960×640 layout at 96 DPI. It did not complete an interactive keyboard or Narrator pass. Display scaling was not changed.
+On Windows 11 build 26300 x64, the beta launched and ran Quick Scan. The scan took 2.30 seconds for roughly 75,000 files. The app reached its first window in 3.50 seconds with about 171 MiB of working set. These measurements are a single-system baseline. Changing profiles and navigating to Applications preserved the selected action. No rules were eligible to apply on this build.
+
+The render harness exercised System, Light, and Dark themes, including the 960×640 layout at 96 DPI. Read-only research confirmed examples of graphics, communication, and development cache layouts. The run did not test real cache removal, settings changes, or repairs.
 
 ## Windows Sandbox
 
-On build 26100, the suite exercised 12 registry rules and 10 user-space cleaning rules. These checks cover write/readback and undo for settings and synthetic fixtures for cleaning. The protected Widgets write was refused. The same-drive recovery test stopped a child process after the file moved and an injected SQLite error prevented finalization. A reopened database retained the pending record and CoreRefine recovered the original bytes. Colliding copies remained intact.
+The x64 guest on Windows 11 build 26100 passed 22 live checks. Twelve user registry rules passed write, readback, and undo. Ten cleaning rules passed on disposable fixtures, including protected files, active and recently used files, and restore. Windows refused a protected Widgets write. That rule stays preview-only.
 
-The isolated app measured approximately 2.2 seconds to its main window, about 142 MiB of working set after three seconds, and no measurable CPU activity in the two-second idle sample. The harness captured 28 views and verified the selected-action preview. The full Release test suite passed 43 tests.
+An injected SQLite error followed by child process termination left a pending same-drive quarantine record. Reopening the database and running recovery restored the original bytes. In the restore-collision case, recovery preserved both copies. Legacy multi-string backups using the old delimiter can still require manual review.
+
+The final guest reached the main window in 2.30 seconds, used about 143 MiB of working set three seconds later, and produced 28 layout and window captures at 96 DPI. The README screenshots came from this guest. The [Sandbox procedure](SANDBOX_VALIDATION.md) explains how to reproduce the run.
+
+Earlier comparison runs on the same 200-file duplicate fixture measured 44–46 ms for hashing and 952–1,091 ms for full Custom Scan. The revised scan measured 33–50 ms for hashing and 873–1,083 ms for the full scan. The sample does not establish a full-scan speedup.
 
 ## Remaining checks
 
-- Run the applicable software with real user profiles, confirm cache rebuild and offline behavior, and verify the visible effects of each settings change on each proposed execution build.
-- Test cross-volume transfers with two disposable volumes, hard shutdown during I/O, and Windows servicing with persistent update and Store state before expanding live scope.
-- Check 125%, 150%, and 200% scaling, keyboard tab order and Narrator announcements, and confirmation and recovery dialogs with assistive technology.
-- Compare workspace artifact sizes before removing obsolete builds. Keep previous packages, checksums, screenshots and validation reports until their retention is decided.
+- Confirm visible settings behavior by Windows build and test real application cache regeneration, offline operation, and active-app handling before expanding live eligibility.
+- Exercise cross-volume transfers and power loss during I/O with disposable disks. Test servicing, Store repair, and restart-dependent actions with persistent Windows state.
+- Exercise keyboard navigation, Narrator, dialogs, and 125%, 150%, and 200% scaling. Run native ARM64 smoke tests and Windows 10 diagnostics where available.
