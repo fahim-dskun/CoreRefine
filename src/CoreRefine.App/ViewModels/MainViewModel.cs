@@ -78,7 +78,8 @@ public sealed partial class MainViewModel : ObservableObject
     ];
 
     public IReadOnlyList<string> AppKinds { get; } = ["All", "Win32", "MicrosoftStore", "GamingLauncher", "DeveloperTool"];
-    public IReadOnlyList<string> AppSortOptions { get; } = ["Name", "Publisher", "Kind", "Reported size", "Reported date"];
+    public IReadOnlyList<string> AppScopeFilters { get; } = ["All scopes", "Current user", "All users (machine)", "Provisioned (all users)", "Scope unknown"];
+    public IReadOnlyList<string> AppSortOptions { get; } = ["Name", "Publisher", "Kind", "Scope", "Reported size", "Reported date"];
     public IReadOnlyList<string> AppReviewFilters { get; } = ["Any status", "Optional apps", "Protected components", "Appears to be running", "Dependencies unknown"];
 
     public ObservableCollection<MaintenanceOption> ReviewOptions { get; } = [];
@@ -124,6 +125,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string _ruleSearchFilter = string.Empty;
     [ObservableProperty] private string _appSearchFilter = string.Empty;
     [ObservableProperty] private string _selectedAppKindFilter = "All";
+    [ObservableProperty] private string _selectedAppScopeFilter = "All scopes";
     [ObservableProperty] private string _selectedAppSort = "Name";
     [ObservableProperty] private string _selectedAppReviewFilter = "Any status";
     [NotifyPropertyChangedFor(nameof(SelectedAppStorageSummary))]
@@ -251,6 +253,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnSelectedDebloatCategoryChanged(string value) => RefreshDebloatOptions();
     partial void OnAppSearchFilterChanged(string value) => RefreshFilteredApplications();
     partial void OnSelectedAppKindFilterChanged(string value) => RefreshFilteredApplications();
+    partial void OnSelectedAppScopeFilterChanged(string value) => RefreshFilteredApplications();
     partial void OnSelectedAppSortChanged(string value) => RefreshFilteredApplications();
     partial void OnSelectedAppReviewFilterChanged(string value) => RefreshFilteredApplications();
     partial void OnSelectedProfileChanged(string value) => RefreshReviewOptions();
@@ -1060,6 +1063,15 @@ public sealed partial class MainViewModel : ObservableObject
             query = query.Where(a => string.Equals(a.Kind.ToString(), SelectedAppKindFilter, StringComparison.OrdinalIgnoreCase));
         }
 
+        query = SelectedAppScopeFilter switch
+        {
+            "Current user" => query.Where(a => a.InstallScope == AppInstallScope.CurrentUser),
+            "All users (machine)" => query.Where(a => a.InstallScope == AppInstallScope.AllUsers),
+            "Provisioned (all users)" => query.Where(a => a.InstallScope == AppInstallScope.ProvisionedAllUsers),
+            "Scope unknown" => query.Where(a => a.InstallScope == AppInstallScope.Unknown),
+            _ => query
+        };
+
         query = SelectedAppReviewFilter switch
         {
             "Optional apps" => query.Where(a => a.ReviewCategory == AppReviewCategory.OptionalApp),
@@ -1080,6 +1092,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             "Publisher" => query.OrderBy(a => a.Publisher, StringComparer.OrdinalIgnoreCase).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase),
             "Kind" => query.OrderBy(a => a.Kind.ToString(), StringComparer.OrdinalIgnoreCase).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase),
+            "Scope" => query.OrderBy(a => a.ScopeLabel, StringComparer.OrdinalIgnoreCase).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase),
             "Reported size" => query.OrderByDescending(a => a.InstallerEstimatedBytes).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase),
             "Reported date" => query.OrderByDescending(a => a.InstallerReportedDate).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase),
             _ => query.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase)

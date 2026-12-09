@@ -108,6 +108,14 @@ public enum AppReviewCategory
     ProtectedComponent
 }
 
+public enum AppInstallScope
+{
+    Unknown,
+    CurrentUser,
+    AllUsers,
+    ProvisionedAllUsers
+}
+
 public enum OperationStatus
 {
     Planned,

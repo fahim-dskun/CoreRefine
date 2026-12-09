@@ -107,6 +107,7 @@ public sealed class ApplicationInventoryCollector
                     Publisher = publisher,
                     Version = version,
                     Kind = kind,
+                    InstallScope = ClassifyWin32Scope(hive),
                     InstallLocation = string.IsNullOrWhiteSpace(installLocation) ? null : installLocation,
                     InstallerReportedDate = date,
                     InstallerEstimatedBytes = size is int kib and > 0 ? kib * 1024L : null,
@@ -128,6 +129,7 @@ public sealed class ApplicationInventoryCollector
     {
         try
         {
+            var provisionedPackages = GetProvisionedStorePackageNames();
             using var hkcu = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
             using var packagesKey = hkcu.OpenSubKey(
                 @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages",
@@ -159,6 +161,7 @@ public sealed class ApplicationInventoryCollector
                     Publisher = "Microsoft Store / AppX",
                     Version = ExtractAppXVersion(fullName),
                     Kind = AppKind.MicrosoftStore,
+                    InstallScope = ClassifyStoreScope(shortName, provisionedPackages),
                     PackageFamilyName = fullName.Count(c => c == '_') == 4 && publisherId.Length == 13
                         ? $"{shortName}_{publisherId}" : null,
                     ReviewCategory = ClassifyStorePackage(shortName),
@@ -174,7 +177,45 @@ public sealed class ApplicationInventoryCollector
         }
     }
 
-    private static AppReviewCategory ClassifyStorePackage(string packageName)
+    public static AppInstallScope ClassifyWin32Scope(RegistryHive hive) => hive switch
+    {
+        RegistryHive.LocalMachine => AppInstallScope.AllUsers,
+        RegistryHive.CurrentUser => AppInstallScope.CurrentUser,
+        _ => AppInstallScope.Unknown
+    };
+
+    public static AppInstallScope ClassifyStoreScope(string packageShortName, IReadOnlySet<string> provisionedPackageNames) =>
+        provisionedPackageNames.Contains(packageShortName)
+            ? AppInstallScope.ProvisionedAllUsers
+            : AppInstallScope.CurrentUser;
+
+    private static HashSet<string> GetProvisionedStorePackageNames()
+    {
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var provisionedKey = hklm.OpenSubKey(
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Applications",
+                writable: false);
+            if (provisionedKey is null)
+                return names;
+
+            foreach (var fullName in provisionedKey.GetSubKeyNames())
+            {
+                var shortName = fullName.Split('_')[0];
+                if (!string.IsNullOrWhiteSpace(shortName))
+                    names.Add(shortName);
+            }
+        }
+        catch
+        {
+            // Ignore restricted AppxAllUserStore registry branch.
+        }
+        return names;
+    }
+
+    public static AppReviewCategory ClassifyStorePackage(string packageName)
     {
         if (ProtectedStoreApps.Contains(packageName) ||
             packageName.StartsWith("Microsoft.VCLibs.", StringComparison.OrdinalIgnoreCase) ||
@@ -191,15 +232,15 @@ public sealed class ApplicationInventoryCollector
         Dictionary<string, InstalledApplicationInfo> apps,
         HashSet<string> runningProcesses)
     {
-        var probes = new (string Id, string Name, string Publisher, AppKind Kind, string ProbePath, string[] Caches)[]
+        var probes = new (string Id, string Name, string Publisher, AppKind Kind, AppInstallScope Scope, string ProbePath, string[] Caches)[]
         {
-            ("tool:steam", "Steam", "Valve Corporation", AppKind.GamingLauncher, @"C:\Program Files (x86)\Steam", [@"C:\Program Files (x86)\Steam\appcache", @"C:\Program Files (x86)\Steam\htmlcache"]),
-            ("tool:epic", "Epic Games Launcher", "Epic Games", AppKind.GamingLauncher, @"%LOCALAPPDATA%\EpicGamesLauncher", [@"%LOCALAPPDATA%\EpicGamesLauncher\Saved\webcache"]),
-            ("tool:ubisoft", "Ubisoft Connect", "Ubisoft", AppKind.GamingLauncher, @"%LOCALAPPDATA%\Ubisoft Game Launcher", [@"%LOCALAPPDATA%\Ubisoft Game Launcher\cache"]),
-            ("tool:battlenet", "Battle.net", "Blizzard Entertainment", AppKind.GamingLauncher, @"%ProgramData%\Blizzard Entertainment\Battle.net", [@"%ProgramData%\Blizzard Entertainment\Battle.net\Cache"]),
-            ("tool:npm", "npm Cache", "OpenJS Foundation", AppKind.DeveloperTool, @"%LOCALAPPDATA%\npm-cache", [@"%LOCALAPPDATA%\npm-cache"]),
-            ("tool:pip", "pip Cache", "Python Packaging Authority", AppKind.DeveloperTool, @"%LOCALAPPDATA%\pip\Cache", [@"%LOCALAPPDATA%\pip\Cache"]),
-            ("tool:nuget", "NuGet HTTP Cache", ".NET Foundation", AppKind.DeveloperTool, @"%LOCALAPPDATA%\NuGet\v3-cache", [@"%LOCALAPPDATA%\NuGet\v3-cache"])
+            ("tool:steam", "Steam", "Valve Corporation", AppKind.GamingLauncher, AppInstallScope.AllUsers, @"C:\Program Files (x86)\Steam", [@"C:\Program Files (x86)\Steam\appcache", @"C:\Program Files (x86)\Steam\htmlcache"]),
+            ("tool:epic", "Epic Games Launcher", "Epic Games", AppKind.GamingLauncher, AppInstallScope.CurrentUser, @"%LOCALAPPDATA%\EpicGamesLauncher", [@"%LOCALAPPDATA%\EpicGamesLauncher\Saved\webcache"]),
+            ("tool:ubisoft", "Ubisoft Connect", "Ubisoft", AppKind.GamingLauncher, AppInstallScope.CurrentUser, @"%LOCALAPPDATA%\Ubisoft Game Launcher", [@"%LOCALAPPDATA%\Ubisoft Game Launcher\cache"]),
+            ("tool:battlenet", "Battle.net", "Blizzard Entertainment", AppKind.GamingLauncher, AppInstallScope.AllUsers, @"%ProgramData%\Blizzard Entertainment\Battle.net", [@"%ProgramData%\Blizzard Entertainment\Battle.net\Cache"]),
+            ("tool:npm", "npm Cache", "OpenJS Foundation", AppKind.DeveloperTool, AppInstallScope.CurrentUser, @"%LOCALAPPDATA%\npm-cache", [@"%LOCALAPPDATA%\npm-cache"]),
+            ("tool:pip", "pip Cache", "Python Packaging Authority", AppKind.DeveloperTool, AppInstallScope.CurrentUser, @"%LOCALAPPDATA%\pip\Cache", [@"%LOCALAPPDATA%\pip\Cache"]),
+            ("tool:nuget", "NuGet HTTP Cache", ".NET Foundation", AppKind.DeveloperTool, AppInstallScope.CurrentUser, @"%LOCALAPPDATA%\NuGet\v3-cache", [@"%LOCALAPPDATA%\NuGet\v3-cache"])
         };
 
         foreach (var p in probes)
@@ -218,6 +259,7 @@ public sealed class ApplicationInventoryCollector
                 Publisher = p.Publisher,
                 Version = "Detected",
                 Kind = p.Kind,
+                InstallScope = p.Scope,
                 InstallLocation = expanded,
                 AssociatedCachePaths = p.Caches.Select(Environment.ExpandEnvironmentVariables).Where(Directory.Exists).ToList(),
                 IsRunning = IsAnyProcessMatching(p.Name, runningProcesses)

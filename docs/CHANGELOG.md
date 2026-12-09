@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Improved read-only Applications inventory display with install/package scope (`Current user`, `All users (machine)`, `Provisioned (all users)`), scope filtering and sorting, clearer unknown-dependency badges and details, and explicit gated-removal notices.
+
 ## 0.9.0-beta
 
 - Added a guided scan, review, confirmation, apply, verification, and undo flow. Selections persist across relevant views and profiles during a session.

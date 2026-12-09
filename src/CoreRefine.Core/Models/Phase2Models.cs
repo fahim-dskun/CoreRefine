@@ -46,7 +46,37 @@ public sealed record InstalledApplicationInfo
     public required string Publisher { get; init; }
     public required string Version { get; init; }
     public required AppKind Kind { get; init; }
+    public AppInstallScope InstallScope { get; init; } = AppInstallScope.Unknown;
     public AppReviewCategory ReviewCategory { get; init; }
+    public string ScopeLabel => InstallScope switch
+    {
+        AppInstallScope.CurrentUser => "Current user",
+        AppInstallScope.AllUsers => "All users (machine)",
+        AppInstallScope.ProvisionedAllUsers => "Provisioned (all users)",
+        _ => "Scope unknown"
+    };
+    public string ScopeDetail => InstallScope switch
+    {
+        AppInstallScope.CurrentUser => "Installed or registered for the current Windows user account.",
+        AppInstallScope.AllUsers => "Installed machine-wide for all users on this PC.",
+        AppInstallScope.ProvisionedAllUsers => "Provisioned in the Windows image for all users and new accounts; removing it for one user does not unprovision it.",
+        _ => "Install scope could not be confirmed from available inventory metadata."
+    };
+    public string DependencyBadge => ReviewCategory switch
+    {
+        AppReviewCategory.ProtectedComponent => "Protected component",
+        AppReviewCategory.OptionalApp => "Known optional (dependencies unverified)",
+        _ => "Dependencies unknown"
+    };
+    public string DependencyDetail => ReviewCategory switch
+    {
+        AppReviewCategory.ProtectedComponent => "Marked as a protected Windows or runtime component. Other apps or system features may depend on it.",
+        AppReviewCategory.OptionalApp => "Matches a known optional Store app, but reverse dependencies and reinstall paths are not verified automatically.",
+        _ => "Reverse dependencies, framework links, and reinstall paths cannot be determined from inventory alone."
+    };
+    public string RemovalPolicySummary => ReviewCategory == AppReviewCategory.ProtectedComponent
+        ? "Removal is blocked for protected components."
+        : "In-app removal is gated (read-only) until authoritative dependency and reinstall metadata are verified. Use Windows Settings to review or uninstall.";
     public string ReviewStatus => ReviewCategory switch
     {
         AppReviewCategory.ProtectedComponent => "Keep. Windows or other apps may rely on this component.",
