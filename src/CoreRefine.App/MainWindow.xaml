@@ -5,14 +5,18 @@
                  Title="CoreRefine"
                  Width="1280"
                  Height="820"
-                 MinWidth="960"
-                 MinHeight="640"
+                 MinWidth="760"
+                 MinHeight="480"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
                  WindowCornerPreference="Round"
                  WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style TargetType="ItemsControl">
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
         <Style TargetType="ListView">
             <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
@@ -47,14 +51,13 @@
                     Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Bottom" Margin="6,8,6,4">
-                        <TextBlock Text="DSKUN.DEV | v0.9.0-beta" FontSize="11" Opacity="0.7" />
-                        <CheckBox Content="Advanced view" IsChecked="{Binding IsAdvancedView, Mode=TwoWay}"
-                                  ToolTip="Show technical details, registry paths, and deep scan options" Margin="0,6,0,0" />
-                    </StackPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <TextBlock Text="CORE" FontSize="11" FontWeight="SemiBold" Opacity="0.6" Margin="8,4,8,6" />
                             <ui:Button Content="Home" Icon="{ui:SymbolIcon Home24}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,2" Command="{Binding SelectSectionCommand}" CommandParameter="Home" />
@@ -81,7 +84,13 @@
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
-                </DockPanel>
+
+                    <StackPanel Grid.Row="1" Margin="6,8,6,4">
+                        <TextBlock Text="DSKUN.DEV | v0.9.0-beta" FontSize="11" Opacity="0.7" />
+                        <CheckBox Content="Advanced view" IsChecked="{Binding IsAdvancedView, Mode=TwoWay}"
+                                  ToolTip="Show technical details, registry paths, and deep scan options" Margin="0,6,0,0" />
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <!-- Main Content Area -->
@@ -109,9 +118,9 @@
                                 <TextBlock Text="See what needs attention" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
                                 <TextBlock Text="Find aged temporary files, optional caches, and startup apps. Scanning never deletes files or changes settings on its own." FontSize="14" TextWrapping="Wrap" Margin="0,8,0,16" />
                                 <WrapPanel>
-                                    <ui:Button Content="Start Quick Scan" Appearance="Primary" Margin="0,0,10,0"
+                                    <ui:Button Content="Start Quick Scan" Appearance="Primary" Margin="0,0,10,6"
                                                Command="{Binding StartQuickScanCommand}" IsEnabled="{Binding IsNotBusy}" />
-                                    <ui:Button Content="Review &amp; Apply Profile"
+                                    <ui:Button Content="Review &amp; Apply Profile" Margin="0,0,0,6"
                                                Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended"
                                                IsEnabled="{Binding IsNotBusy}" />
                                 </WrapPanel>
@@ -141,13 +150,17 @@
                 <!-- 1. System Details -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsOverviewSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,4,0">
-                        <DockPanel Margin="0,0,0,12">
-                            <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
                                 <TextBlock Text="System Details" FontSize="22" FontWeight="SemiBold" />
-                                <TextBlock Text="Real-time read-only hardware, OS, storage, and security service telemetry." Opacity="0.7" />
+                                <TextBlock Text="Real-time read-only hardware, OS, storage, and security service telemetry." Opacity="0.7" TextWrapping="Wrap" />
                             </StackPanel>
-                            <ui:Button Content="Refresh Diagnostics" Appearance="Primary" HorizontalAlignment="Right" Command="{Binding RunReadOnlyScanCommand}" IsEnabled="{Binding IsNotBusy}" />
-                        </DockPanel>
+                            <ui:Button Grid.Column="1" Content="Refresh Diagnostics" Appearance="Primary" VerticalAlignment="Top" Command="{Binding RunReadOnlyScanCommand}" IsEnabled="{Binding IsNotBusy}" />
+                        </Grid>
 
                         <UniformGrid Columns="2" Margin="0,0,0,10">
                             <ui:Card Margin="0,0,6,6">
@@ -178,7 +191,7 @@
                         </ui:Card>
 
                         <TextBlock Text="Fixed Volumes" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,8" />
-                        <ItemsControl ItemsSource="{Binding Drives}">
+                        <ItemsControl ItemsSource="{Binding Drives}" AutomationProperties.Name="Fixed Volumes">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -193,7 +206,8 @@
                                                     <TextBlock Text="{Binding UsedPercentText}" FontSize="12" Opacity="0.7" HorizontalAlignment="Right" />
                                                 </StackPanel>
                                             </DockPanel>
-                                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsedPercentValue}" Height="5" />
+                                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding UsedPercentValue}" Height="5"
+                                                         AutomationProperties.Name="{Binding RootPath, StringFormat=Used space on {0}}" />
                                         </StackPanel>
                                     </ui:Card>
                                 </DataTemplate>
@@ -201,7 +215,7 @@
                         </ItemsControl>
 
                         <TextBlock Text="Core Servicing &amp; Security Services" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,8" />
-                        <ItemsControl ItemsSource="{Binding Services}">
+                        <ItemsControl ItemsSource="{Binding Services}" AutomationProperties.Name="Core Servicing &amp; Security Services">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -229,12 +243,12 @@
                             <TextBlock Text="Smart Scan" FontSize="24" FontWeight="SemiBold" />
                             <TextBlock Text="Inspect temporary files, optional caches, and installed applications without modifying anything." Opacity="0.75" TextWrapping="Wrap" Margin="0,4,0,10" />
                             <WrapPanel>
-                                <ui:Button Content="Run Scan" Appearance="Primary" Margin="0,0,8,0" Command="{Binding RunAdvancedScanCommand}" IsEnabled="{Binding IsNotBusy}" />
-                                <ui:Button Content="Cancel" Margin="0,0,8,0" Command="{Binding CancelScanCommand}" />
-                                <ui:Button Content="Review &amp; Apply Options" Margin="0,0,8,0"
+                                <ui:Button Content="Run Scan" Appearance="Primary" Margin="0,0,8,6" Command="{Binding RunAdvancedScanCommand}" IsEnabled="{Binding IsNotBusy}" />
+                                <ui:Button Content="Cancel" Margin="0,0,8,6" Command="{Binding CancelScanCommand}" />
+                                <ui:Button Content="Review &amp; Apply Options" Margin="0,0,8,6"
                                            Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended"
                                            IsEnabled="{Binding IsNotBusy}" />
-                                <ui:Button Content="Dry-Run All Rules" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
+                                <ui:Button Content="Dry-Run All Rules" Margin="0,0,0,6" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
                                            Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}" />
                             </WrapPanel>
                         </StackPanel>
@@ -263,7 +277,8 @@
                                                     AutomationProperties.Name="Exclusions (semicolon-separated paths)" />
                                     </Grid>
                                 </StackPanel>
-                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding ScanProgressPercent}" Height="6" Margin="0,0,0,6" />
+                                <ProgressBar Minimum="0" Maximum="100" Value="{Binding ScanProgressPercent}" Height="6" Margin="0,0,0,6"
+                                             AutomationProperties.Name="Scan progress" />
                                 <DockPanel>
                                     <TextBlock Text="{Binding ScanCurrentLocation}" FontSize="12" Opacity="0.75" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{Binding ScanElapsedDisplay}" FontSize="12" Opacity="0.75" HorizontalAlignment="Right" />
@@ -333,6 +348,19 @@
                                   AutomationProperties.Name="Detected applications"
                                   Visibility="{Binding HasItems, RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}"
                                   VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0} ({1}), {2}">
+                                                <Binding Path="Name" />
+                                                <Binding Path="Version" />
+                                                <Binding Path="Publisher" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="2">
@@ -382,7 +410,20 @@
 
                         <TextBlock Text="Potential Application Leftovers (Manual Review Only)" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,6" />
                         <TextBlock Text="Unmatched AppData folders may still hold user settings or game saves. Nothing here is auto-removed." TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,8" />
-                        <ListView ItemsSource="{Binding PotentialLeftovers}" MaxHeight="170" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding PotentialLeftovers}" MaxHeight="170" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Potential Application Leftovers (Manual Review Only)">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0} ({1})">
+                                                <Binding Path="FolderName" />
+                                                <Binding Path="RootCategory" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="2">
@@ -395,7 +436,20 @@
                         </ListView>
 
                         <TextBlock Text="Broken Shortcuts (.lnk)" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,6" />
-                        <ListView ItemsSource="{Binding BrokenShortcuts}" MaxHeight="150" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding BrokenShortcuts}" MaxHeight="150" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Broken Shortcuts (.lnk)">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}, missing target {1}">
+                                                <Binding Path="ShortcutPath" />
+                                                <Binding Path="TargetPath" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="2">
@@ -412,10 +466,24 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsStorageAnalysisSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="Storage Analysis" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBlock Text="Run a Deep or Custom scan in Smart Scan to inspect directory shares, file types, app storage, and symmetric duplicate candidates." Opacity="0.7" Margin="0,0,0,12" />
+                        <TextBlock Text="Run a Deep or Custom scan in Smart Scan to inspect directory shares, file types, app storage, and symmetric duplicate candidates." Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,12" />
 
                         <TextBlock Text="Top Scanned Directories (Proportional Share)" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ListView ItemsSource="{Binding TopDirectories}" MaxHeight="220" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding TopDirectories}" MaxHeight="220" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Top Scanned Directories (Proportional Share)">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}, {1} files, {2}%">
+                                                <Binding Path="FullPath" />
+                                                <Binding Path="FileCount" />
+                                                <Binding Path="PercentOfTotal" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="2">
@@ -423,14 +491,29 @@
                                             <TextBlock Text="{Binding FullPath}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold"><Run Text="{Binding FileCount, Mode=OneWay}" /><Run Text=" files | " /><Run Text="{Binding TotalBytes, Mode=OneWay}" /><Run Text=" B (" /><Run Text="{Binding PercentOfTotal, Mode=OneWay}" /><Run Text="%)" /></TextBlock>
                                         </DockPanel>
-                                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding PercentOfTotal}" Height="4" Margin="0,3,0,0" />
+                                        <ProgressBar Minimum="0" Maximum="100" Value="{Binding PercentOfTotal}" Height="4" Margin="0,3,0,0"
+                                                     AutomationProperties.Name="{Binding FullPath, StringFormat=Storage share for {0}}" />
                                     </StackPanel>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
 
                         <TextBlock Text="File Type Distribution" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ListView ItemsSource="{Binding FileTypeDistribution}" MaxHeight="180" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding FileTypeDistribution}" MaxHeight="180" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="File Type Distribution">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}, {1} files, {2} bytes">
+                                                <Binding Path="ExtensionGroup" />
+                                                <Binding Path="FileCount" />
+                                                <Binding Path="TotalBytes" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel>
@@ -442,13 +525,15 @@
                         </ListView>
 
                         <TextBlock Text="Duplicate Candidates (Symmetric: User Chooses Copy to Retain)" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ItemsControl ItemsSource="{Binding DuplicateGroups}">
+                        <ItemsControl ItemsSource="{Binding DuplicateGroups}"
+                                      AutomationProperties.Name="Duplicate Candidates">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="SHA-256: " /><Run Text="{Binding Sha256Hash, Mode=OneWay}" /><Run Text=" | Potential Savings: " /><Run Text="{Binding PotentialSavingsBytes, Mode=OneWay}" /><Run Text=" B" /></TextBlock>
-                                            <ItemsControl ItemsSource="{Binding Files}" Margin="0,4,0,0">
+                                            <ItemsControl ItemsSource="{Binding Files}" Margin="0,4,0,0"
+                                                          AutomationProperties.Name="Duplicate file copies">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <TextBlock FontSize="12" Opacity="0.85"><Run Text="Candidate #" /><Run Text="{Binding CandidateIndex, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding FullPath, Mode=OneWay}" /><Run Text=" | Modified: " /><Run Text="{Binding LastModifiedUtc, Mode=OneWay}" /></TextBlock>
@@ -474,7 +559,8 @@
                                 <TextBlock Text="{Binding GamingOverlayWarning}" Margin="0,6,0,0" Opacity="0.8" TextWrapping="Wrap" />
                             </StackPanel>
                         </ui:Card>
-                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}">
+                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}"
+                                      AutomationProperties.Name="Gaming recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,8">
@@ -501,7 +587,21 @@
                                    TextWrapping="Wrap" Opacity="0.75" Margin="0,0,0,10" />
                         <ui:Button Content="Open Startup settings" HorizontalAlignment="Left" Margin="0,0,0,10"
                                    Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Startup" />
-                        <ListView ItemsSource="{Binding StartupEntries}" MaxHeight="300" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding StartupEntries}" MaxHeight="300" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Startup apps">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0} ({1}), enabled: {2}">
+                                                <Binding Path="Name" />
+                                                <Binding Path="Scope" />
+                                                <Binding Path="IsEnabled" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="2">
@@ -518,7 +618,20 @@
                         </ListView>
 
                         <TextBlock Text="Optional Windows Features (Deep Scan)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ListView ItemsSource="{Binding OptionalFeatures}" MaxHeight="180" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding OptionalFeatures}" MaxHeight="180" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Optional Windows Features (Deep Scan)">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}, {1}">
+                                                <Binding Path="Caption" />
+                                                <Binding Path="State" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel>
@@ -529,7 +642,8 @@
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}">
+                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}"
+                                      AutomationProperties.Name="Startup apps recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,8">
@@ -556,7 +670,21 @@
                         </ui:Card>
 
                         <TextBlock Text="Recent WindowsUpdateClient Operational Events" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ListView ItemsSource="{Binding WindowsUpdateEvents}" MaxHeight="220" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding WindowsUpdateEvents}" MaxHeight="220" Margin="0,0,0,12" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Recent WindowsUpdateClient Operational Events">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="Event {0} ({1}), {2}">
+                                                <Binding Path="EventId" />
+                                                <Binding Path="Level" />
+                                                <Binding Path="Message" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="2">
@@ -566,7 +694,8 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}">
+                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}"
+                                      AutomationProperties.Name="Windows Update recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,8">
@@ -585,8 +714,23 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsRegistrySection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="Targeted Registry Diagnostics" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBlock Text="Conservative audit of documented configuration values and orphaned uninstall references." Opacity="0.7" Margin="0,0,0,10" />
-                        <ListView ItemsSource="{Binding RegistryFindings}" VirtualizingStackPanel.IsVirtualizing="True">
+                        <TextBlock Text="Conservative audit of documented configuration values and orphaned uninstall references." Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <ListView ItemsSource="{Binding RegistryFindings}" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Targeted Registry Diagnostics findings">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}: {1}\{2} ({3})">
+                                                <Binding Path="Category" />
+                                                <Binding Path="Hive" />
+                                                <Binding Path="SubKey" />
+                                                <Binding Path="ValueName" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -611,7 +755,8 @@
                             <WrapPanel>
                                 <ComboBox Width="210" Margin="0,0,8,6" ItemsSource="{Binding DebloatCategories}" SelectedItem="{Binding SelectedDebloatCategory}"
                                           AutomationProperties.Name="Filter Windows settings by category" />
-                                <ui:TextBox Width="210" Margin="0,0,8,6" PlaceholderText="Search settings..." Text="{Binding RuleSearchFilter, UpdateSourceTrigger=PropertyChanged}" />
+                                <ui:TextBox Width="210" Margin="0,0,8,6" PlaceholderText="Search settings..." Text="{Binding RuleSearchFilter, UpdateSourceTrigger=PropertyChanged}"
+                                            AutomationProperties.Name="Search settings" />
                                 <ui:Button Content="{Binding SelectionLabel}" Appearance="Primary" Margin="0,0,8,6" Command="{Binding SendDebloatSelectionToReviewCommand}" IsEnabled="{Binding IsNotBusy}" />
                                 <ui:Button Content="Minimal Windows profile" Margin="0,0,0,6" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Minimal Windows" IsEnabled="{Binding IsNotBusy}" />
                             </WrapPanel>
@@ -627,7 +772,8 @@
                             </Expander>
                         </StackPanel>
 
-                        <ItemsControl ItemsSource="{Binding DebloatOptions}" IsEnabled="{Binding IsNotBusy}">
+                        <ItemsControl ItemsSource="{Binding DebloatOptions}" IsEnabled="{Binding IsNotBusy}"
+                                      AutomationProperties.Name="Declutter Windows options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,8">
@@ -662,12 +808,13 @@
                             <TextBlock Text="{Binding RuleDomainTitle}" FontSize="24" FontWeight="SemiBold" />
                             <TextBlock Text="Inspect detected evidence, side effects, and recovery notes before applying validated changes." Opacity="0.75" TextWrapping="Wrap" Margin="0,4,0,10" />
                             <WrapPanel>
-                                <ui:TextBox Width="220" Margin="0,0,8,0" PlaceholderText="Search options" Text="{Binding RuleSearchFilter, UpdateSourceTrigger=PropertyChanged}" />
-                                <ui:Button Content="{Binding SelectionLabel}" Appearance="Primary" Margin="0,0,8,0" Command="{Binding SendDebloatSelectionToReviewCommand}" IsEnabled="{Binding IsNotBusy}" />
-                                <ui:Button Content="Open Windows storage settings" Margin="0,0,8,0"
+                                <ui:TextBox Width="220" Margin="0,0,8,6" PlaceholderText="Search options" Text="{Binding RuleSearchFilter, UpdateSourceTrigger=PropertyChanged}"
+                                            AutomationProperties.Name="Search options" />
+                                <ui:Button Content="{Binding SelectionLabel}" Appearance="Primary" Margin="0,0,8,6" Command="{Binding SendDebloatSelectionToReviewCommand}" IsEnabled="{Binding IsNotBusy}" />
+                                <ui:Button Content="Open Windows storage settings" Margin="0,0,8,6"
                                            Visibility="{Binding IsCleanerSection, Converter={StaticResource BoolToVis}}"
                                            Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Storage" />
-                                <ui:Button Content="Dry-Run All" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
+                                <ui:Button Content="Dry-Run All" Margin="0,0,0,6" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
                                            Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}" />
                             </WrapPanel>
                         </StackPanel>
@@ -678,7 +825,8 @@
                                        Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Update" />
                             <ui:Button Content="Open Windows troubleshooters" HorizontalAlignment="Left" Margin="0,0,0,8"
                                        Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Troubleshoot" />
-                            <ItemsControl ItemsSource="{Binding WizardPlans}">
+                            <ItemsControl ItemsSource="{Binding WizardPlans}"
+                                          AutomationProperties.Name="Recommended Troubleshooting Plans">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <ui:Card Margin="0,0,0,6">
@@ -694,7 +842,8 @@
                             </ItemsControl>
                         </StackPanel>
 
-                        <ItemsControl ItemsSource="{Binding BrowseOptions}" IsEnabled="{Binding IsNotBusy}">
+                        <ItemsControl ItemsSource="{Binding BrowseOptions}" IsEnabled="{Binding IsNotBusy}"
+                                      AutomationProperties.Name="{Binding RuleDomainTitle}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,8">
@@ -742,10 +891,10 @@
                         <WrapPanel Margin="0,0,0,10">
                             <ComboBox Width="180" ItemsSource="{Binding MaintenanceProfiles}"
                                       SelectedItem="{Binding SelectedProfile}" IsEnabled="{Binding IsNotBusy}"
-                                      AutomationProperties.Name="Maintenance profile" Margin="0,0,8,0" />
-                            <ui:Button Content="Preview selected" Margin="0,0,8,0"
+                                      AutomationProperties.Name="Maintenance profile" Margin="0,0,8,6" />
+                            <ui:Button Content="Preview selected" Margin="0,0,8,6"
                                        Command="{Binding PreviewSelectionCommand}" IsEnabled="{Binding CanPreviewSelection}" />
-                            <ui:Button Content="Apply validated changes" Appearance="Primary"
+                            <ui:Button Content="Apply validated changes" Appearance="Primary" Margin="0,0,0,6"
                                        Command="{Binding ApplyValidatedSelectionCommand}" IsEnabled="{Binding CanApplySelection}" />
                         </WrapPanel>
                         <TextBlock Text="{Binding ReviewSummary}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,10" />
@@ -796,13 +945,17 @@
                 <!-- 9. Recovery, Quarantine, Snapshots & Undo -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsRecoverySection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,10">
-                            <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
                                 <TextBlock Text="Recovery &amp; Undo" FontSize="24" FontWeight="SemiBold" />
                                 <TextBlock Text="Undo reversible changes, reconcile interrupted transfers, and restore quarantined files." Opacity="0.75" TextWrapping="Wrap" />
                             </StackPanel>
-                            <ui:Button Content="Capture Configuration Snapshot" Appearance="Primary" HorizontalAlignment="Right" Command="{Binding CaptureSnapshotCommand}" IsEnabled="{Binding IsNotBusy}" />
-                        </DockPanel>
+                            <ui:Button Grid.Column="1" Content="Capture Configuration Snapshot" Appearance="Primary" VerticalAlignment="Top" Command="{Binding CaptureSnapshotCommand}" IsEnabled="{Binding IsNotBusy}" />
+                        </Grid>
 
                         <TextBlock Text="Detected Debloater / Policy Breakage Findings" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
                         <ItemsControl ItemsSource="{Binding DebloaterFindings}" Margin="0,0,0,10"
@@ -823,6 +976,18 @@
                         <TextBlock Text="Quarantined &amp; Pending Files" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
                         <ListView ItemsSource="{Binding QuarantineEntries}" MaxHeight="200" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Quarantined &amp; Pending Files">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}: {1}">
+                                                <Binding Path="RecoveryStatus" />
+                                                <Binding Path="OriginalPath" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="2">
@@ -830,10 +995,10 @@
                                         <TextBlock Text="{Binding OriginalPath}" TextWrapping="Wrap" />
                                         <TextBlock Text="{Binding QuarantinePath}" TextWrapping="Wrap" Opacity="0.7" />
                                         <WrapPanel Margin="0,6,0,0">
-                                            <ui:Button Content="Restore file" Margin="0,0,8,0"
+                                            <ui:Button Content="Restore file" Margin="0,0,8,6"
                                                        Command="{Binding DataContext.RestoreQuarantinedFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        CommandParameter="{Binding}" Visibility="{Binding CanRestore, Converter={StaticResource BoolToVis}}" />
-                                            <ui:Button Content="Reconcile pending state"
+                                            <ui:Button Content="Reconcile pending state" Margin="0,0,0,6"
                                                        Command="{Binding DataContext.ReconcilePendingQuarantineCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        CommandParameter="{Binding}" />
                                         </WrapPanel>
@@ -864,6 +1029,20 @@
                         <TextBlock Text="Operation History" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
                         <ListView ItemsSource="{Binding OperationHistory}" MaxHeight="240" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Operation History">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0} {1}: {2} — {3}">
+                                                <Binding Path="Mode" />
+                                                <Binding Path="Status" />
+                                                <Binding Path="RuleTitle" />
+                                                <Binding Path="Summary" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListView.ItemContainerStyle>
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -889,18 +1068,22 @@
                     <StackPanel>
                         <TextBlock Text="Settings &amp; Safety Policies" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,12" />
                         <ui:Card Margin="0,0,0,10">
-                            <DockPanel>
-                                <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,12,0">
                                     <TextBlock Text="Appearance Theme" FontWeight="SemiBold" />
-                                    <TextBlock Text="Follow Windows System theme or select Light / Dark mode." FontSize="12" Opacity="0.7" />
+                                    <TextBlock Text="Follow Windows System theme or select Light / Dark mode." FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <ComboBox Width="160" HorizontalAlignment="Right" SelectedValue="{Binding SelectedTheme}" SelectedValuePath="Content"
+                                <ComboBox Grid.Column="1" Width="160" VerticalAlignment="Center" SelectedValue="{Binding SelectedTheme}" SelectedValuePath="Content"
                                           AutomationProperties.Name="Appearance theme">
                                     <ComboBoxItem Content="System" />
                                     <ComboBoxItem Content="Dark" />
                                     <ComboBoxItem Content="Light" />
                                 </ComboBox>
-                            </DockPanel>
+                            </Grid>
                         </ui:Card>
                         <ui:Card>
                             <StackPanel>

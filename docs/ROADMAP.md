@@ -4,7 +4,7 @@ CoreRefine is in beta. Use the [validation summary](HYBRID_VALIDATION.md) for cu
 
 | Area | Next task | Review |
 |---|---|---|
-| GUI and accessibility | Run keyboard-only review and recovery at 125%, 150%, and 200% scaling. Record focus order and labels, then fix one reproducible issue. | Good first task |
+| GUI and accessibility | **Completed** (pending live Narrator/OS-DPI sign-off): all 15 pages have UIA labels, readable `ListViewItem` names, logical sidebar tab order (`Home` through `Settings`, then `Advanced view`), non-focusable `ItemsControl` containers, and responsive layout verified at 125%, 150%, and 200% logical viewports with automated XAML accessibility tests. | Completed |
 | Cleaning coverage | Research one application cache and add a disposable fixture for exact matching, active files, and excluded user data. Leave execution disabled. | Good first task |
 | Windows debloating | Compare visible Start or taskbar behavior before apply and after undo on build 26100. Record setting-level evidence. | Maintainer review |
 | Application management | **Read-only scope & authoritative metadata complete**: surfaces `Current user` / `All users` / `Provisioned` scope, `AppxManifest.xml` framework/resource flags, `InboxApplications`/`SystemApps` non-removable status, reverse-dependency counts and dependents, and repair/reinstall path availability with scope/dependent filters. Live in-app removal stays gated pending isolated VM removal and reinstall validation. | Maintainer review for live removal |

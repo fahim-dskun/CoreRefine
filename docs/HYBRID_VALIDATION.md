@@ -2,13 +2,13 @@
 
 ## Automated tests
 
-The v0.9.0-beta suite passed 43 tests covering the rule catalog, file scanning, target safety, execution and undo, SQLite history, and fixture-based performance. Run the suite with the [contributor quick start](../CONTRIBUTING.md#quick-start).
+The suite passes 64 automated tests covering the rule catalog, file scanning, target safety, execution and undo, SQLite history, fixture-based performance, XAML accessibility (`AccessibilityXamlTests`), and application scope/dependency metadata (`ApplicationInventoryScopeTests`). Run the suite with the [contributor quick start](../CONTRIBUTING.md#quick-start).
 
 ## Read-only host checks
 
 On Windows 11 build 26300 x64, the beta launched and ran Quick Scan. The scan took 2.30 seconds for roughly 75,000 files. The app reached its first window in 3.50 seconds with about 171 MiB of working set. These measurements are a single-system baseline. Changing profiles and navigating to Applications preserved the selected action. No rules were eligible to apply on this build.
 
-The render harness exercised System, Light, and Dark themes, including the 960×640 layout at 96 DPI. Read-only research confirmed examples of graphics, communication, and development cache layouts. The run did not test real cache removal, settings changes, or repairs.
+The render harness exercised System, Light, and Dark themes across all 15 views plus the 960×640 layout at 96 DPI (17 PNGs). A live Windows UI Automation probe on Windows 11 build 26300 x64 confirmed zero unnamed app controls, lists, or inputs across all 15 pages, zero raw `ToString()` `ListViewItem` names, logical sidebar focus order (`Home` through `Settings`, then `Advanced view`), non-focusable `ItemsControl` containers, and zero right-edge button/input clipping at 125% (`1512×800`), 150% (`1256×660`), and 200% (`936×480`) logical viewports. Read-only research confirmed examples of graphics, communication, and development cache layouts. The run did not test real cache removal, settings changes, or repairs.
 
 ## Windows Sandbox
 
@@ -24,4 +24,4 @@ Earlier comparison runs on the same 200-file duplicate fixture measured 44–46 
 
 - Confirm visible settings behavior by Windows build and test real application cache regeneration, offline operation, and active-app handling before expanding live eligibility.
 - Exercise cross-volume transfers and power loss during I/O with disposable disks. Test servicing, Store repair, and restart-dependent actions with persistent Windows state.
-- Exercise keyboard navigation, Narrator, dialogs, and 125%, 150%, and 200% scaling. Run native ARM64 smoke tests and Windows 10 diagnostics where available.
+- Run an interactive Narrator pass at OS-level 125%, 150%, and 200% DPI scaling, plus native ARM64 smoke tests and Windows 10 diagnostics where available.
