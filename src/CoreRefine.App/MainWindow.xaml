@@ -244,7 +244,8 @@
                                 <StackPanel Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}">
                                     <WrapPanel Margin="0,0,0,8">
                                         <TextBlock Text="Mode:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
-                                        <ComboBox Width="130" Margin="0,0,16,0" SelectedValue="{Binding SelectedScanMode}" SelectedValuePath="Content">
+                                        <ComboBox Width="130" Margin="0,0,16,0" SelectedValue="{Binding SelectedScanMode}" SelectedValuePath="Content"
+                                                  AutomationProperties.Name="Scan mode">
                                             <ComboBoxItem Content="Quick" />
                                             <ComboBoxItem Content="Deep" />
                                             <ComboBoxItem Content="Custom" />
@@ -256,8 +257,10 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <ui:TextBox Grid.Column="0" Margin="0,0,6,0" PlaceholderText="Custom scan folders (semicolon-separated)..." Text="{Binding CustomScanPathsText, UpdateSourceTrigger=PropertyChanged}" />
-                                        <ui:TextBox Grid.Column="1" Margin="6,0,0,0" PlaceholderText="Exclusions (semicolon-separated paths)..." Text="{Binding ExcludedPathsText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ui:TextBox Grid.Column="0" Margin="0,0,6,0" PlaceholderText="Custom scan folders (semicolon-separated)..." Text="{Binding CustomScanPathsText, UpdateSourceTrigger=PropertyChanged}"
+                                                    AutomationProperties.Name="Custom scan folders (semicolon-separated)" />
+                                        <ui:TextBox Grid.Column="1" Margin="6,0,0,0" PlaceholderText="Exclusions (semicolon-separated paths)..." Text="{Binding ExcludedPathsText, UpdateSourceTrigger=PropertyChanged}"
+                                                    AutomationProperties.Name="Exclusions (semicolon-separated paths)" />
                                     </Grid>
                                 </StackPanel>
                                 <ProgressBar Minimum="0" Maximum="100" Value="{Binding ScanProgressPercent}" Height="6" Margin="0,0,0,6" />
@@ -270,7 +273,8 @@
                         </ui:Card>
 
                         <TextBlock Text="Detected Cache &amp; Temporary Locations" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8" />
-                        <ItemsControl ItemsSource="{Binding FileScans}" Margin="0,0,0,12">
+                        <ItemsControl ItemsSource="{Binding FileScans}" Margin="0,0,0,12"
+                                      AutomationProperties.Name="Detected Cache &amp; Temporary Locations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -706,7 +710,8 @@
                         <TextBlock Text="Review &amp; Apply Maintenance" FontSize="24" FontWeight="SemiBold" />
                         <TextBlock Text="Choose maintenance options from any profile or page. All selected items appear below. Preview checks the list before you decide whether to apply eligible changes." Margin="0,4,0,12" Opacity="0.75" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding SelectionLabel}" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,6" />
-                        <ItemsControl ItemsSource="{Binding SelectedOptions}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,0,8">
+                        <ItemsControl ItemsSource="{Binding SelectedOptions}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,0,8"
+                                      AutomationProperties.Name="Selected maintenance options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <WrapPanel Margin="0,0,0,4">
@@ -727,7 +732,8 @@
                         </WrapPanel>
                         <TextBlock Text="{Binding ReviewSummary}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,10" />
 
-                        <ItemsControl ItemsSource="{Binding PreviewResults}" Margin="0,0,0,10">
+                        <ItemsControl ItemsSource="{Binding PreviewResults}" Margin="0,0,0,10"
+                                      AutomationProperties.Name="Preview results">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -742,7 +748,8 @@
                         </ItemsControl>
 
                         <TextBlock Text="Browse profile options" FontSize="17" FontWeight="SemiBold" Margin="0,4,0,6" />
-                        <ItemsControl ItemsSource="{Binding ReviewOptions}" IsEnabled="{Binding IsNotBusy}">
+                        <ItemsControl ItemsSource="{Binding ReviewOptions}" IsEnabled="{Binding IsNotBusy}"
+                                      AutomationProperties.Name="Browse profile options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Padding="12,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
@@ -780,7 +787,8 @@
                         </DockPanel>
 
                         <TextBlock Text="Detected Debloater / Policy Breakage Findings" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
-                        <ItemsControl ItemsSource="{Binding DebloaterFindings}" Margin="0,0,0,10">
+                        <ItemsControl ItemsSource="{Binding DebloaterFindings}" Margin="0,0,0,10"
+                                      AutomationProperties.Name="Detected Debloater / Policy Breakage Findings">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -795,7 +803,8 @@
                         </ItemsControl>
 
                         <TextBlock Text="Quarantined &amp; Pending Files" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
-                        <ListView ItemsSource="{Binding QuarantineEntries}" MaxHeight="200" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding QuarantineEntries}" MaxHeight="200" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Quarantined &amp; Pending Files">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Margin="2">
@@ -817,7 +826,8 @@
                         </ListView>
 
                         <TextBlock Text="Configuration Snapshots" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
-                        <ItemsControl ItemsSource="{Binding Snapshots}" Margin="0,0,0,10">
+                        <ItemsControl ItemsSource="{Binding Snapshots}" Margin="0,0,0,10"
+                                      AutomationProperties.Name="Configuration Snapshots">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -834,7 +844,8 @@
                         </ItemsControl>
 
                         <TextBlock Text="Operation History" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6" />
-                        <ListView ItemsSource="{Binding OperationHistory}" MaxHeight="240" VirtualizingStackPanel.IsVirtualizing="True">
+                        <ListView ItemsSource="{Binding OperationHistory}" MaxHeight="240" VirtualizingStackPanel.IsVirtualizing="True"
+                                  AutomationProperties.Name="Operation History">
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <ui:Card Margin="0,0,0,6">
@@ -865,7 +876,8 @@
                                     <TextBlock Text="Appearance Theme" FontWeight="SemiBold" />
                                     <TextBlock Text="Follow Windows System theme or select Light / Dark mode." FontSize="12" Opacity="0.7" />
                                 </StackPanel>
-                                <ComboBox Width="160" HorizontalAlignment="Right" SelectedValue="{Binding SelectedTheme}" SelectedValuePath="Content">
+                                <ComboBox Width="160" HorizontalAlignment="Right" SelectedValue="{Binding SelectedTheme}" SelectedValuePath="Content"
+                                          AutomationProperties.Name="Appearance theme">
                                     <ComboBoxItem Content="System" />
                                     <ComboBoxItem Content="Dark" />
                                     <ComboBoxItem Content="Light" />
