@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Improved Applications inventory with install/package scope (`Current user`, `All users (machine)`, `Provisioned (all users)`), authoritative `AppxManifest.xml` framework/resource and forward/reverse dependency graph parsing, `InboxApplications`/`SystemApps` non-removable detection, repair/reinstall path summaries, scope/dependent filters, and explicit gated-removal notices.
+
 ## 0.9.0-beta
 
 - Added a guided scan, review, confirmation, apply, verification, and undo flow. Selections persist across relevant views and profiles during a session.
