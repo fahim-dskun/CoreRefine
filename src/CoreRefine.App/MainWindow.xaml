@@ -321,6 +321,8 @@
                                         AutomationProperties.Name="Search by name or publisher" />
                             <ComboBox Width="186" Margin="0,0,8,6" ItemsSource="{Binding AppReviewFilters}" SelectedItem="{Binding SelectedAppReviewFilter}"
                                       AutomationProperties.Name="Filter applications by review status" />
+                            <ComboBox Width="175" Margin="0,0,8,6" ItemsSource="{Binding AppScopeFilters}" SelectedItem="{Binding SelectedAppScopeFilter}"
+                                      AutomationProperties.Name="Filter applications by install scope" />
                             <ComboBox Width="150" Margin="0,0,8,6" ItemsSource="{Binding AppKinds}" SelectedItem="{Binding SelectedAppKindFilter}"
                                       AutomationProperties.Name="Filter applications by type" />
                             <ComboBox Width="130" Margin="0,0,8,6" ItemsSource="{Binding AppSortOptions}" SelectedItem="{Binding SelectedAppSort}"
@@ -364,7 +366,9 @@
                                     <DockPanel Margin="2">
                                         <StackPanel>
                                             <TextBlock FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding Version, Mode=OneWay}" /><Run Text=")" /></TextBlock>
-                                            <TextBlock Text="{Binding Publisher}" FontSize="12" Opacity="0.75" />
+                                            <TextBlock FontSize="12" Opacity="0.75">
+                                                <Run Text="{Binding Publisher, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding ScopeLabel, Mode=OneWay}" /><Run Text=" | " /><Run Text="{Binding DependencyBadge, Mode=OneWay}" />
+                                            </TextBlock>
                                         </StackPanel>
                                         <TextBlock Text="{Binding InstallLocation}" HorizontalAlignment="Right" FontSize="11" Opacity="0.65"
                                                    Visibility="{Binding DataContext.IsAdvancedView, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
@@ -377,13 +381,26 @@
                             <StackPanel>
                                 <TextBlock Text="{Binding SelectedApplication.Name}" FontSize="16" FontWeight="SemiBold" />
                                 <TextBlock Text="{Binding SelectedApplication.ReviewStatus}" TextWrapping="Wrap" Margin="0,4,0,0" />
-                                <TextBlock Text="{Binding SelectedAppStorageSummary}" TextWrapping="Wrap" Margin="0,4,0,0" Opacity="0.75" />
+                                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" FontSize="13">
+                                    <Run Text="Package scope: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.ScopeLabel, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding SelectedApplication.ScopeDetail, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13">
+                                    <Run Text="Package metadata: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.PackageAttributesSummary, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13">
+                                    <Run Text="Dependencies: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.DependencyBadge, Mode=OneWay}" /><Run Text=" — " /><Run Text="{Binding SelectedApplication.DependencyDetail, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" FontSize="13">
+                                    <Run Text="Repair / reinstall path: " FontWeight="SemiBold" /><Run Text="{Binding SelectedApplication.ReinstallPathSummary, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock Text="{Binding SelectedApplication.RemovalPolicySummary}" TextWrapping="Wrap" Margin="0,4,0,0" FontSize="12" Opacity="0.8" />
+                                <TextBlock Text="{Binding SelectedAppStorageSummary}" TextWrapping="Wrap" Margin="0,6,0,0" Opacity="0.75" />
                                 <TextBlock Text="{Binding SelectedAppInstallerSummary}" TextWrapping="Wrap" Margin="0,4,0,0" Opacity="0.75" />
                                 <ui:Button Content="Open this app's Windows settings" HorizontalAlignment="Left" Margin="0,8,0,0"
                                            Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Package"
                                            Visibility="{Binding CanOpenPackageSettings, Converter={StaticResource BoolToVis}}" />
                                 <TextBlock FontSize="12" Opacity="0.8" Margin="0,4,0,0">
-                                    <Run Text="Publisher: " /><Run Text="{Binding SelectedApplication.Publisher, Mode=OneWay}" /><Run Text=" | Version: " /><Run Text="{Binding SelectedApplication.Version, Mode=OneWay}" /><Run Text=" | Kind: " /><Run Text="{Binding SelectedApplication.Kind, Mode=OneWay}" />
+                                    <Run Text="Publisher: " /><Run Text="{Binding SelectedApplication.Publisher, Mode=OneWay}" /><Run Text=" | Version: " /><Run Text="{Binding SelectedApplication.Version, Mode=OneWay}" /><Run Text=" | Kind: " /><Run Text="{Binding SelectedApplication.Kind, Mode=OneWay}" /><Run Text=" | Scope: " /><Run Text="{Binding SelectedApplication.ScopeLabel, Mode=OneWay}" />
                                 </TextBlock>
                                 <TextBlock Text="{Binding SelectedApplication.InstallLocation, StringFormat=Install Path: {0}}" FontSize="12" Opacity="0.75" Margin="0,3,0,0" TextWrapping="Wrap" />
                                 <TextBlock Text="{Binding SelectedApplication.UninstallString, StringFormat=Uninstall Command: {0}}" FontSize="11" Opacity="0.65" Margin="0,3,0,0" TextWrapping="Wrap"

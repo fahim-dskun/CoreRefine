@@ -2,7 +2,7 @@
 
 ## Automated tests
 
-The suite passes 49 automated tests covering the rule catalog, file scanning, target safety, execution and undo, SQLite history, fixture-based performance, and XAML accessibility (`AccessibilityXamlTests`). Run the suite with the [contributor quick start](../CONTRIBUTING.md#quick-start).
+The suite passes 64 automated tests covering the rule catalog, file scanning, target safety, execution and undo, SQLite history, fixture-based performance, XAML accessibility (`AccessibilityXamlTests`), and application scope/dependency metadata (`ApplicationInventoryScopeTests`). Run the suite with the [contributor quick start](../CONTRIBUTING.md#quick-start).
 
 ## Read-only host checks
 
