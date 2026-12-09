@@ -69,6 +69,21 @@ public sealed class SafetyValidatorTests
     }
 
     [Fact]
+    public void Validate_BlocksRootOfDriveHoldingCurrentDirectory()
+    {
+        // Windows resolves a bare drive letter such as "C:" to the current directory on that
+        // drive, so the root check must not depend on which drive the process runs from.
+        var driveRoot = Path.GetPathRoot(Environment.CurrentDirectory)!;
+        var rule = CreateRule(targetSpec: new RuleTargetSpec { PathTemplate = driveRoot });
+        var result = _validator.Validate(rule, CreateOs(), p => p);
+
+        Assert.True(ProtectedPaths.IsProtectedFilesystemPath(driveRoot));
+        Assert.False(result.IsAllowedForDryRun);
+        Assert.False(result.IsAllowedForLiveExecution);
+        Assert.Contains(SafetyOutcome.BlockedProtectedTarget, result.Outcomes);
+    }
+
+    [Fact]
     public void Validate_BlocksParentDirectoryTraversal()
     {
         var rule = CreateRule(targetSpec: new RuleTargetSpec { PathTemplate = @"%LOCALAPPDATA%\Temp\..\..\Windows\System32" });
