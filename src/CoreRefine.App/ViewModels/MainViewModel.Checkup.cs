@@ -126,6 +126,13 @@ public sealed partial class MainViewModel
             {
                 string title = _maintenanceOptions.TryGetValue(row.RuleId, out var option) ? PlainLanguage.Title(option) : row.RuleTitle;
                 string when = row.TimestampUtc.ToLocalTime().ToString("d MMM yyyy, HH:mm");
+                if (row.Status == OperationStatus.RolledBack)
+                {
+                    AreaHistory.Add(new CheckupOutcome(title, $"Changed on {when}, then undone.", true, null) { WasUndone = true });
+                    continue;
+                }
+                if (row.Status == OperationStatus.Skipped)
+                    continue; // nothing was changed, so there is nothing to show or undo
                 bool ok = row.Record.Succeeded && row.Status is OperationStatus.Completed or OperationStatus.PartialFailure;
                 AreaHistory.Add(new CheckupOutcome(title, ok ? $"Changed on {when}." : $"Tried on {when}, but it didn't finish.", ok, ok ? row : null));
             }
@@ -241,6 +248,8 @@ public sealed partial class MainViewModel
             _keepAreaHistoryOnRefresh = false;
             IsBusy = false;
         }
+        if (row.RuleId == StartupToggleService.RuleId)
+            await ReloadStartupAsync();
     }
 
     private void CaptureCheckupEvidence(PipelineRunReport report)
@@ -293,8 +302,8 @@ public sealed partial class MainViewModel
         AddArea(leftoverArea, leftovers.OrderByDescending(i => i.MeasuredBytes));
 
         // 2. Start-up apps: CoreRefine doesn't switch these off itself, so point to Windows Settings.
-        var startupApps = StartupEntries.Where(e => e.IsEnabled).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
-        int startupCount = startupApps.Count;
+        var startupApps = StartupEntries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        int startupCount = startupApps.Count(e => e.IsEnabled);
         var boot = _bootPerformance;
         string startupNote = boot.NeedsAdministrator
             ? "Windows only shows how much each app slows start-up to administrators. Restart CoreRefine as administrator to see it."
@@ -318,11 +327,13 @@ public sealed partial class MainViewModel
             SettingsLabel = "Choose start-up apps in Windows Settings",
             LinesTitle = "Apps that open when you sign in",
             StartupNote = startupNote,
+            RuleIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { StartupToggleService.RuleId },
             OfferAdministrator = boot.NeedsAdministrator
         };
         var memory = RunningMemoryByProcessName();
         var rows = startupApps.Select(app => BuildStartupRow(app, boot, memory))
-            .OrderByDescending(r => r.BootDelay ?? TimeSpan.Zero)
+            .OrderByDescending(r => r.IsEnabled)
+            .ThenByDescending(r => r.BootDelay ?? TimeSpan.Zero)
             .ThenBy(r => r.Suggestion == StartupSuggestion.FineToTurnOff ? 0 : r.Suggestion == StartupSuggestion.YourChoice ? 1 : 2)
             .ThenByDescending(r => r.MemoryBytes ?? 0)
             .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase);
@@ -413,7 +424,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    private static StartupAppRow BuildStartupRow(StartupEntryInfo app, BootPerformance boot, IReadOnlyDictionary<string, long> memory)
+    private StartupAppRow BuildStartupRow(StartupEntryInfo app, BootPerformance boot, IReadOnlyDictionary<string, long> memory)
     {
         string name = app.Name;
         string publisher = PlainLanguage.Publisher(app.Name, app.Publisher);
@@ -437,7 +448,53 @@ public sealed partial class MainViewModel
         TimeSpan? delay = fileName.Length > 0 && boot.DelaysByFileName.TryGetValue(fileName, out var d) ? d.Delay : null;
         long? bytes = fileName.Length > 0 && memory.TryGetValue(Path.GetFileNameWithoutExtension(fileName), out var m) ? m : null;
         var (suggestion, reason) = StartupInsights.Suggest(app.Name, exe, publisher);
-        return new StartupAppRow(name, publisher, exe, suggestion, reason, delay, bytes, app.SourceLocation);
+        var target = StartupToggleService.TargetFor(app);
+        bool canToggle = target is not null && (!target.NeedsAdministrator || StartupToggleService.IsElevated);
+        string note = _startupNotes.GetValueOrDefault(app.Id)
+                      ?? (target is null ? "Windows has no on/off switch for this one."
+                          : !canToggle ? "This starts for everyone on this PC. Restart CoreRefine as administrator to switch it."
+                          : string.Empty);
+        return new StartupAppRow(app, app.IsEnabled, canToggle, note, name, publisher, exe, suggestion, reason, delay, bytes, app.SourceLocation);
+    }
+
+    private readonly Dictionary<string, string> _startupNotes = new(StringComparer.OrdinalIgnoreCase);
+
+    [RelayCommand]
+    private async Task ToggleStartupAppAsync(StartupAppRow? row)
+    {
+        if (row is null || IsBusy || !row.CanToggle)
+        {
+            if (row is not null)
+                await ReloadStartupAsync(); // put the switch back where Windows has it
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var (_, message) = await _startupToggle.SetEnabledAsync(row.Entry, row.Name, !row.IsEnabled);
+            _startupNotes[row.Entry.Id] = message;
+            await RefreshHistoryCollectionsAsync();
+        }
+        catch (Exception ex)
+        {
+            _startupNotes[row.Entry.Id] = $"Couldn't change this. {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+        await ReloadStartupAsync();
+    }
+
+    /// <summary>Reads start-up entries again so switches show what Windows has now.</summary>
+    private async Task ReloadStartupAsync()
+    {
+        var entries = await Task.Run(() => new StartupManagerProbe().CollectStartupEntries());
+        StartupEntries.Clear();
+        foreach (var entry in entries)
+            StartupEntries.Add(entry);
+        BuildCheckup(_interruptedOperationCount);
     }
 
     private static bool LooksLikeCode(string name) =>

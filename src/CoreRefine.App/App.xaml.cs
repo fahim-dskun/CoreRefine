@@ -257,6 +257,7 @@ public partial class App : Application
             provider.GetRequiredService<IOperationHistoryStore>(),
             renderOutput is null ? null : Path.Combine(renderOutput, "Quarantine")));
         services.AddSingleton<OperationRecoveryService>();
+        services.AddSingleton<StartupToggleService>();
         services.AddSingleton<SystemSnapshotService>();
         services.AddSingleton<IRemediationPipeline, RemediationPipeline>();
 

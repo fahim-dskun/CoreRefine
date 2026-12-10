@@ -50,6 +50,10 @@ public sealed partial class CheckupArea : ObservableObject
 
 /// <summary>An app that opens at sign-in, with what we measured about it and a labelled suggestion.</summary>
 public sealed record StartupAppRow(
+    StartupEntryInfo Entry,
+    bool IsEnabled,
+    bool CanToggle,
+    string Note,
     string Name,
     string Publisher,
     string? ExecutablePath,
@@ -65,6 +69,9 @@ public sealed record StartupAppRow(
         StartupSuggestion.FineToTurnOff => "Fine to turn off",
         _ => "Your choice"
     };
+    public string SwitchText => IsEnabled ? "On" : "Off";
+    public string SwitchName => $"Open {Name} when you sign in";
+    public bool HasNote => Note.Length > 0;
     public bool IsKeep => Suggestion == StartupSuggestion.Keep;
     public bool IsFineToTurnOff => Suggestion == StartupSuggestion.FineToTurnOff;
     public bool HasPublisher => Publisher.Length > 0;
@@ -74,7 +81,7 @@ public sealed record StartupAppRow(
         : string.Empty;
     public string MemoryText => MemoryBytes is { } bytes ? $"Using {DefaultIssueDetector.FormatBytes(bytes)} of memory now" : "Not running right now";
     public string AccessibleName =>
-        $"{Name}{(HasPublisher ? ", " + Publisher : "")}. {(HasBootDelay ? BootDelayText + ". " : "")}{MemoryText}. Suggestion: {SuggestionText}. {Reason}";
+        $"{Name}{(HasPublisher ? ", " + Publisher : "")}. Opens at sign-in: {SwitchText}. {(HasBootDelay ? BootDelayText + ". " : "")}{MemoryText}. Suggestion: {SuggestionText}. {Reason}";
 }
 
 /// <summary>One plain line of evidence, such as a folder that was scanned or an app that starts with Windows.</summary>

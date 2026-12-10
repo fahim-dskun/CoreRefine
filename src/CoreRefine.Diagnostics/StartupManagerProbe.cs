@@ -11,14 +11,17 @@ public sealed class StartupManagerProbe
 
         var approvedHkcu = ReadStartupApprovedMap(RegistryHive.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
         var approvedHklm = ReadStartupApprovedMap(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
+        var approvedHklm32 = ReadStartupApprovedMap(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32");
+        var approvedUserFolder = ReadStartupApprovedMap(RegistryHive.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder");
+        var approvedCommonFolder = ReadStartupApprovedMap(RegistryHive.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder");
 
         ReadRunKey(RegistryHive.CurrentUser, RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "HKCU Run", "Current User", approvedHkcu, entries);
         ReadRunKey(RegistryHive.CurrentUser, RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce", "HKCU RunOnce", "Current User", approvedHkcu, entries);
         ReadRunKey(RegistryHive.LocalMachine, RegistryView.Registry64, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "HKLM Run (64-bit)", "All Users", approvedHklm, entries);
-        ReadRunKey(RegistryHive.LocalMachine, RegistryView.Registry32, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "HKLM Run (32-bit)", "All Users", approvedHklm, entries);
+        ReadRunKey(RegistryHive.LocalMachine, RegistryView.Registry32, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run", "HKLM Run (32-bit)", "All Users", approvedHklm32, entries);
 
-        ReadStartupFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "User Startup Folder", "Current User", entries);
-        ReadStartupFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "Common Startup Folder", "All Users", entries);
+        ReadStartupFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "User Startup Folder", "Current User", approvedUserFolder, entries);
+        ReadStartupFolder(Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "Common Startup Folder", "All Users", approvedCommonFolder, entries);
 
         return entries
             .OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
@@ -101,6 +104,7 @@ public sealed class StartupManagerProbe
         string folderPath,
         string sourceLabel,
         string scope,
+        Dictionary<string, bool> approvedMap,
         List<StartupEntryInfo> entries)
     {
         if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
@@ -123,7 +127,7 @@ public sealed class StartupManagerProbe
                     ExecutablePath = file,
                     SourceLocation = sourceLabel,
                     Scope = scope,
-                    IsEnabled = true,
+                    IsEnabled = !approvedMap.TryGetValue(Path.GetFileName(file), out var folderState) || folderState,
                     ImpactNote = "Shortcut launches on user logon."
                 });
             }

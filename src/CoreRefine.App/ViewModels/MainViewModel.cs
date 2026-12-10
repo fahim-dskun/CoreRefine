@@ -26,6 +26,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly RegistryDiagnosticsService _registryService;
     private readonly SystemSnapshotService _snapshotService;
     private readonly RepairWizardService _wizardService;
+    private readonly StartupToggleService _startupToggle;
 
     private CancellationTokenSource? _scanCts;
     private int _interruptedOperationCount;
@@ -45,8 +46,10 @@ public sealed partial class MainViewModel : ObservableObject
         DebloaterRecoveryService debloaterRecoveryService,
         RegistryDiagnosticsService registryService,
         SystemSnapshotService snapshotService,
-        RepairWizardService wizardService)
+        RepairWizardService wizardService,
+        StartupToggleService startupToggle)
     {
+        _startupToggle = startupToggle;
         _catalogProvider = catalogProvider;
         _pipeline = pipeline;
         _advancedScanner = advancedScanner;
