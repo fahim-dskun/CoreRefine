@@ -1,3 +1,4 @@
+using CoreRefine.Core;
 using CoreRefine.Core.Interfaces;
 using CoreRefine.Core.Models;
 
@@ -54,6 +55,7 @@ public sealed class SystemEvidenceCollector(SafeFileScanner fileScanner) : ISyst
                         expanded,
                         rule.TargetSpec?.MinAgeHours ?? 48,
                         rule.TargetSpec?.SkipReparsePoints ?? true,
+                        rule.TargetSpec?.DefaultClassification ?? FileClassification.OptionalCleanup,
                         cancellationToken);
 
                     fileScans.Add(scan);
