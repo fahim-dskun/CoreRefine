@@ -1,10 +1,6 @@
 {
   "schemaVersion": "1.1",
-<<<<<<< HEAD
-  "catalogVersion": "2026.12.3",
-=======
-  "catalogVersion": "2026.12.4",
->>>>>>> origin/main
+  "catalogVersion": "2026.12.5",
   "generatedBy": "DSKUN.DEV CoreRefine Research",
   "rules": [
     {

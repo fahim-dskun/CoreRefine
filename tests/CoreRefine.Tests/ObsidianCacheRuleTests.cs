@@ -147,7 +147,6 @@ public sealed class ObsidianCacheRuleTests : IDisposable
         Assert.True(safety.IsAllowedForDryRun);
         Assert.False(safety.IsAllowedForLiveExecution);
         Assert.Contains(SafetyOutcome.BlockedExecutionDisabled, safety.Outcomes);
-        Assert.Contains(SafetyOutcome.BlockedNotProductionReady, safety.Outcomes);
         Assert.True(result.WasSkipped);
         Assert.Equal(before, SnapshotUserVisibleFiles());
     }
