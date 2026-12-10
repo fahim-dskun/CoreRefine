@@ -4,7 +4,7 @@
 
 CoreRefine is a Windows desktop app for inspecting storage, startup apps, installed software, and system settings. Run a Quick, Deep, or Custom scan, preview individual maintenance actions, and recover supported changes from the Recovery page.
 
-**v0.9.0-beta** has 48 catalog rules. On Windows 11 24H2 build 26100, 22 user-scope rules can run after compatibility checks and explicit confirmation. The other 26 provide previews or inspection. Other Windows builds can scan and preview where compatible. Windows 10 22H2 diagnostics and native ARM64 behavior still need dedicated testing. [Compatibility and limitations](docs/COMPATIBILITY.md)
+**v0.9.0-beta** has 49 catalog rules. On Windows 11 24H2 build 26100, 22 user-scope rules can run after compatibility checks and explicit confirmation. The other 27 provide previews or inspection. Other Windows builds can scan and preview where compatible. Windows 10 22H2 diagnostics and native ARM64 behavior still need dedicated testing. [Compatibility and limitations](docs/COMPATIBILITY.md)
 
 ![CoreRefine Home in Windows Sandbox](docs/screenshots/home.png)
 

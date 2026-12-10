@@ -1,6 +1,6 @@
 # CoreRefine Rule Validation Matrix
 
-> **Version:** `0.9.0-beta` • **Catalog:** `2026.12.2` (`schemaVersion: 1.1`, 48 rules: **22 enabled / ProductionReady**, **26 inspection or preview only**)
+> **Version:** `0.9.0-beta` • **Catalog:** `2026.12.3` (`schemaVersion: 1.1`, 49 rules: **22 enabled / ProductionReady**, **27 inspection or preview only**)
 > **Safety Policy:** No rule is promoted to `ProductionReady` (`executionEnabled: true`) unless its execution handler, verification step, and recovery/rollback procedure have been verified inside an isolated Windows Sandbox or VM environment without weakening system security protections.
 
 **Sandbox validation summary (`Windows 11 24H2 build 26100.0`):**
@@ -13,6 +13,8 @@ The four new developers' cache and diagnostic-folder candidates are inspection o
 | `CLN-DEV-JETBRAINS-LOG-020` | JetBrains log subfolders | Logs and thread dumps can be needed for active support cases |
 | `CLN-DEV-ANDROID-LOG-021` | Android Studio log subfolders | IDE releases and custom system paths can vary |
 | `CLN-DEV-DOCKER-LOG-022` | Docker Desktop host log folder | Logs can be needed for active startup and networking investigations |
+
+`CLN-NOTES-OBSIDIAN-023` covers Obsidian's `Cache` and `Code Cache` folders with execution disabled. `ObsidianCacheRuleTests` builds a disposable copy of the `%APPDATA%\obsidian` layout and checks that only the two cache folders match, that files changed in the last 72 hours and a running app are skipped, and that `obsidian.json`, IndexedDB, Local Storage, the downloaded `*.asar` package and vault files stay byte-identical. A test-only promotion of the rule quarantines just the aged cache files and restores them. Cache rebuild in a real Obsidian install and offline behavior for remote images in notes have not been checked.
 
 All 22 execution-enabled catalog entries now specify build `26100` as their live validation scope. The **Supported Windows** column describes intended diagnostics and review compatibility. Live execution outside build 26100 is blocked, including on later builds. Registry evidence covers write, readback and undo. It does not establish every Windows UI effect. Cache tests use synthetic paths and contents. They do not establish compatibility with every installed app release.
 - **22 user-scope rules promoted (`ProductionReady`):** 12 HKCU configuration rules and 10 user-space cleaning rules passed end-to-end live execution, post-execution verification, and full undo/quarantine restoration inside Windows Sandbox (`validation.json`: `passed: true`, 2,193 ms suite execution).
@@ -51,6 +53,7 @@ All 22 execution-enabled catalog entries now specify build `26100` as their live
 | `CLN-COM-ZOOM-015` | Zoom Support | Win 10 19045+, Win 11 | `QuarantineClassifiedFiles` | Low | Quarantine restore | Pending Zoom profile validation | No (`Disabled`) |
 | `CLN-DEV-POLYGLOT-016` | Cargo, Go, Gradle Docs | Win 10 19045+, Win 11 | `QuarantineClassifiedFiles` | Low | Quarantine restore | Pending toolchain validation | No (`Disabled`) |
 | `CLN-CREATIVE-VFX-017` | Blender, Blackmagic | Win 10 19045+, Win 11 | `QuarantineClassifiedFiles` | Low | Quarantine restore | Pending VFX cache validation | No (`Disabled`) |
+| `CLN-NOTES-OBSIDIAN-023` | Obsidian Help, Electron, Chromium | Win 10 19045+, Win 11 | `QuarantineClassifiedFiles` | Low | Quarantine restore | Disposable fixture test passed; real-app cache rebuild unchecked | No (`Disabled`) |
 | `CLN-DX-SHADER-004` | Microsoft Learn | Win 10 19045+, Win 11 | `ReadOnlyInspection` | Moderate | Driver auto-rebuild | Read-only optional inspection | No (`Disabled`) |
 | `CLN-DX-INTEL-014` | Intel Support | Win 10 19045+, Win 11 | `ReadOnlyInspection` | Moderate | Driver auto-rebuild | Read-only optional inspection | No (`Disabled`) |
 | `CLN-DO-CACHE-005` | Microsoft Learn | Win 10 19045+, Win 11 | `ReadOnlyInspection` | Low | Auto-rebuild | Requires elevated DeliveryOptimization svc | No (`Disabled`) |
