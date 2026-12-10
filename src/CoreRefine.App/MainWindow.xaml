@@ -53,6 +53,31 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="CheckupAreaItem" TargetType="ContentPresenter">
+            <Setter Property="AutomationProperties.Name">
+                <Setter.Value>
+                    <MultiBinding StringFormat="{}{0}: {1}. {2}">
+                        <Binding Path="Title" />
+                        <Binding Path="StatusText" />
+                        <Binding Path="Summary" />
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CheckupItemRow" TargetType="ContentPresenter">
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+        </Style>
+        <Style x:Key="CheckupOutcomeItem" TargetType="ContentPresenter">
+            <Setter Property="AutomationProperties.Name">
+                <Setter.Value>
+                    <MultiBinding StringFormat="{}{0}: {1}. {2}">
+                        <Binding Path="StatusText" />
+                        <Binding Path="Title" />
+                        <Binding Path="Result" />
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="ListView">
             <Setter Property="Background" Value="{DynamicResource M3.SurfaceContainer}" />
             <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
@@ -106,24 +131,23 @@
 
                     <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <TextBlock Text="Overview" Style="{StaticResource M3.NavHeader}" />
                             <ui:Button Content="Home" Icon="{ui:SymbolIcon Home24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Home" />
-                            <ui:Button Content="Smart Scan" Icon="{ui:SymbolIcon Search24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="SmartScan" />
-                            <ui:Button Content="Storage Analysis" Icon="{ui:SymbolIcon Folder24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="StorageAnalysis" />
-                            <ui:Button Content="Applications" Icon="{ui:SymbolIcon Apps24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Applications" />
 
-                            <TextBlock Text="Maintenance" Style="{StaticResource M3.NavHeader}" />
-                            <ui:Button Content="Clean" Icon="{ui:SymbolIcon Broom24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Cleaner" />
-                            <ui:Button Content="Declutter Windows" Icon="{ui:SymbolIcon Layer24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Debloat" />
-                            <ui:Button Content="Startup Apps" Icon="{ui:SymbolIcon Flash24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Optimize" />
-                            <ui:Button Content="Review &amp; Apply" Icon="{ui:SymbolIcon Checkmark24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Review" />
+                            <TextBlock Text="Make my PC better" Style="{StaticResource M3.NavHeader}" />
+                            <ui:Button Content="Clean up files" Icon="{ui:SymbolIcon Broom24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Cleaner" />
+                            <ui:Button Content="Ads &amp; suggestions" Icon="{ui:SymbolIcon Megaphone24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Debloat" />
+                            <ui:Button Content="Start-up apps" Icon="{ui:SymbolIcon Flash24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Optimize" />
+                            <ui:Button Content="Fix Windows problems" Icon="{ui:SymbolIcon Wrench24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="SystemRepair" />
 
-                            <TextBlock Text="Diagnostics &amp; recovery" Style="{StaticResource M3.NavHeader}" />
-                            <ui:Button Content="System Repair" Icon="{ui:SymbolIcon Wrench24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="SystemRepair" />
-                            <ui:Button Content="Recovery" Icon="{ui:SymbolIcon History24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
+                            <TextBlock Text="My PC" Style="{StaticResource M3.NavHeader}" />
+                            <ui:Button Content="My apps" Icon="{ui:SymbolIcon Apps24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Applications" />
+                            <ui:Button Content="What's using space" Icon="{ui:SymbolIcon Folder24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="StorageAnalysis" />
+                            <ui:Button Content="Undo &amp; history" Icon="{ui:SymbolIcon History24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
                             <ui:Button Content="Settings" Icon="{ui:SymbolIcon Settings24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Settings" />
                             <StackPanel Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="Advanced tools" Style="{StaticResource M3.NavHeader}" />
+                                <ui:Button Content="Deep file scan" Icon="{ui:SymbolIcon Search24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="SmartScan" />
+                                <ui:Button Content="Review &amp; apply" Icon="{ui:SymbolIcon Checkmark24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Review" />
                                 <ui:Button Content="System Details" Icon="{ui:SymbolIcon Info24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Overview" />
                                 <ui:Button Content="Gaming" Icon="{ui:SymbolIcon Games24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="Gaming" />
                                 <ui:Button Content="Windows Update" Icon="{ui:SymbolIcon ArrowSync24}" Style="{StaticResource M3.NavItem}" Command="{Binding SelectSectionCommand}" CommandParameter="WindowsUpdate" />
@@ -149,6 +173,7 @@
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,12">
                     <ui:InfoBar
+                            Visibility="{Binding ShowStatusBanner, Converter={StaticResource BoolToVis}}"
                             IsOpen="True"
                             IsClosable="False"
                             Severity="Informational"
@@ -168,13 +193,12 @@
                     </Border>
                 </StackPanel>
 
-                <!-- 0. Home (Material 3) -->
+                <!-- 0. Home: one check-up, results in plain words -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsHomeSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,8,16" MaxWidth="1040" HorizontalAlignment="Left">
-                        <TextBlock Text="Welcome back" Style="{StaticResource M3.Text.Display}" />
-                        <TextBlock Style="{StaticResource M3.Text.BodySecondary}" Margin="0,4,0,24">
-                            <Run Text="Keep Windows clean, fast and stable. Last scan: " /><Run Text="{Binding LastScanTimestamp, Mode=OneWay}" />
-                        </TextBlock>
+                        <TextBlock Text="Is my PC OK?" Style="{StaticResource M3.Text.Display}" />
+                        <TextBlock Text="One check looks at leftover files, start-up apps, ads and Windows health. It only looks: nothing changes until you choose."
+                                   Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,4,0,24" />
 
                         <Border Style="{StaticResource M3.Card.Hero}" Margin="0,0,0,20">
                             <Grid>
@@ -182,73 +206,313 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Width="64" Height="64" CornerRadius="16" Margin="0,0,24,0" VerticalAlignment="Top"
-                                        Background="{DynamicResource M3.OnPrimaryContainer}">
-                                    <ui:SymbolIcon Symbol="ShieldCheckmark24" FontSize="32" Foreground="{DynamicResource M3.PrimaryContainer}" />
+                                <Border Grid.Column="0" Width="104" Height="104" CornerRadius="52" BorderThickness="6" Margin="0,0,28,0" VerticalAlignment="Top"
+                                        BorderBrush="{DynamicResource M3.OnPrimaryContainer}">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding CheckupScoreText}" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                        <TextBlock Text="look good" FontSize="13" HorizontalAlignment="Center" Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                    </StackPanel>
                                 </Border>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Smart Scan" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource M3.OnPrimaryContainer}" />
-                                    <TextBlock Text="Finds temporary files, unused apps and slow startup items. It only reads: nothing changes until you approve it."
-                                               FontSize="15" TextWrapping="Wrap" Margin="0,4,0,16" Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                <StackPanel Grid.Column="1" AutomationProperties.LiveSetting="Polite">
+                                    <TextBlock Text="{Binding CheckupHeadline}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                    <TextBlock Text="{Binding CheckupSubline}" FontSize="15" TextWrapping="Wrap" Margin="0,6,0,16"
+                                               Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                    <ProgressBar Style="{StaticResource M3.LinearProgress}" IsIndeterminate="True" Margin="0,0,0,16"
+                                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
+                                                 AutomationProperties.Name="Checking your PC" />
                                     <WrapPanel>
-                                        <ui:Button Content="Start Smart Scan" Style="{StaticResource M3.Button.Filled}" Margin="0,0,10,6"
-                                                   Command="{Binding StartQuickScanCommand}" IsEnabled="{Binding IsNotBusy}" />
-                                        <ui:Button Content="Review &amp; apply profile" Style="{StaticResource M3.Button.OutlinedOnContainer}" Margin="0,0,0,6"
-                                                   Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended" IsEnabled="{Binding IsNotBusy}" />
+                                        <ui:Button Content="See what we found" Style="{StaticResource M3.Button.Filled}" Margin="0,0,10,6"
+                                                   Command="{Binding ShowCheckupResultsCommand}"
+                                                   Visibility="{Binding HasCheckupItems, Converter={StaticResource BoolToVis}}" />
+                                        <ui:Button Content="Check again" Style="{StaticResource M3.Button.OutlinedOnContainer}" Margin="0,0,0,6"
+                                                   Command="{Binding RunCheckupCommand}" IsEnabled="{Binding IsNotBusy}" />
                                     </WrapPanel>
                                 </StackPanel>
                             </Grid>
                         </Border>
 
-                        <UniformGrid Columns="3" Margin="0,0,0,28">
-                            <Border Style="{StaticResource M3.Card}" Margin="0,0,8,0">
-                                <StackPanel>
-                                    <TextBlock Text="Storage used" Style="{StaticResource M3.Text.Label}" />
-                                    <TextBlock Text="{Binding HomeStorageUsed}" Style="{StaticResource M3.Text.Stat}" Margin="0,6,0,0" />
-                                    <TextBlock Text="{Binding HomeStorageDetail}" Style="{StaticResource M3.Text.Caption}" Margin="0,0,0,10" />
-                                    <ProgressBar Style="{StaticResource M3.LinearProgress}" Minimum="0" Maximum="100" Value="{Binding HomeStoragePercent}"
-                                                 AutomationProperties.Name="System drive space used" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource M3.Card}" Margin="8,0">
-                                <StackPanel>
-                                    <TextBlock Text="Can be cleaned" Style="{StaticResource M3.Text.Label}" />
-                                    <TextBlock Text="{Binding HomeCleanable}" Style="{StaticResource M3.Text.Stat}" Margin="0,6,0,0" />
-                                    <TextBlock Text="{Binding HomeCleanableDetail}" Style="{StaticResource M3.Text.Caption}" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource M3.Card}" Margin="8,0,0,0">
-                                <StackPanel>
-                                    <TextBlock Text="Startup apps" Style="{StaticResource M3.Text.Label}" />
-                                    <TextBlock Text="{Binding HomeStartupCount}" Style="{StaticResource M3.Text.Stat}" Margin="0,6,0,0" />
-                                    <TextBlock Text="{Binding HomeStartupDetail}" Style="{StaticResource M3.Text.Caption}" />
-                                </StackPanel>
-                            </Border>
-                        </UniformGrid>
+                        <ItemsControl ItemsSource="{Binding CheckupAreas}" ItemContainerStyle="{StaticResource CheckupAreaItem}"
+                                      AutomationProperties.Name="Check-up areas" Margin="0,0,0,16">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,12,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource M3.IconTile}" VerticalAlignment="Top">
+                                                <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="20" Foreground="{DynamicResource M3.OnSecondaryContainer}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource M3.Text.TitleSmall}" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,4,0,6">
+                                                    <ui:SymbolIcon x:Name="StatusGlyph" Symbol="{Binding StatusIcon}" FontSize="16" Foreground="{DynamicResource M3.Success}" />
+                                                    <TextBlock Text="{Binding StatusText}" Style="{StaticResource M3.Text.Label}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Summary}" Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" />
+                                                <ui:Button Content="{Binding SettingsLabel}" Style="{StaticResource M3.Button.Text}" Margin="-12,6,0,0" HorizontalAlignment="Left"
+                                                           Visibility="{Binding HasSettingsShortcut, Converter={StaticResource BoolToVis}}"
+                                                           Command="{Binding DataContext.OpenWindowsSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                           CommandParameter="{Binding SettingsSection}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding NeedsLook}" Value="True">
+                                            <Setter TargetName="StatusGlyph" Property="Foreground" Value="{DynamicResource M3.Warning}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                        <TextBlock Text="Maintenance profiles" Style="{StaticResource M3.Text.Title}" />
-                        <TextBlock Text="Pick a starting point. You still review every change before it is applied." Style="{StaticResource M3.Text.BodySecondary}" Margin="0,4,0,12" />
-                        <WrapPanel Margin="0,0,0,24">
-                            <ui:Button Content="Recommended" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Recommended" />
-                            <ui:Button Content="Gaming" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Gaming" />
-                            <ui:Button Content="Minimal Windows" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Minimal Windows" />
-                            <ui:Button Content="Custom" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding OpenMaintenanceReviewCommand}" CommandParameter="Custom" />
-                        </WrapPanel>
-
-                        <TextBlock Text="Explore your PC" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,12" />
+                        <TextBlock Text="More tools" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,12" />
                         <WrapPanel Margin="0,0,0,20">
-                            <ui:Button Content="Clean temporary files" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Cleaner" />
-                            <ui:Button Content="Declutter Windows" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Debloat" />
-                            <ui:Button Content="Review startup apps" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Optimize" />
-                            <ui:Button Content="Installed apps" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Applications" />
-                            <ui:Button Content="Troubleshoot Windows" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="SystemRepair" />
-                            <ui:Button Content="Recovery &amp; undo" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
+                            <ui:Button Content="Clean up files" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Cleaner" />
+                            <ui:Button Content="Ads &amp; suggestions" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Debloat" />
+                            <ui:Button Content="Start-up apps" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Optimize" />
+                            <ui:Button Content="My apps" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Applications" />
+                            <ui:Button Content="Fix Windows problems" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="SystemRepair" />
+                            <ui:Button Content="Undo &amp; history" Style="{StaticResource M3.Chip.Assist}" Margin="0,0,8,8" Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
                         </WrapPanel>
 
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="ShieldCheckmark20" Foreground="{DynamicResource M3.Success}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Safe and reversible. Scanning never deletes files or changes settings on its own." Style="{StaticResource M3.Text.BodySecondary}" />
+                            <TextBlock Text="Checking never deletes files or changes settings. You see every change before it happens." Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" />
                         </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 0b. What we found -->
+                <Grid Grid.Row="1" Visibility="{Binding IsResultsSection, Converter={StaticResource BoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,16" MaxWidth="1040" HorizontalAlignment="Left">
+                            <ui:Button Content="Back to Home" Icon="{ui:SymbolIcon ArrowLeft24}" Style="{StaticResource M3.Button.Text}" Margin="-12,0,0,8" HorizontalAlignment="Left"
+                                       Command="{Binding SelectSectionCommand}" CommandParameter="Home" />
+                            <TextBlock Text="What we found" Style="{StaticResource M3.Text.Display}" />
+                            <TextBlock Text="Tick what you want fixed. Each item says whether you can undo it afterwards."
+                                       Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,4,0,20" />
+                            <Border Style="{StaticResource M3.Card}" Margin="0,0,0,16" Visibility="{Binding HasNoCheckupItems, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Nothing needs fixing right now." Style="{StaticResource M3.Text.Body}" />
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding CheckupAreas}" ItemContainerStyle="{StaticResource CheckupAreaItem}" AutomationProperties.Name="What we found">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,20" Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource M3.Text.Title}" />
+                                            <TextBlock Text="{Binding Summary}" Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,2,0,10" />
+                                            <ItemsControl ItemsSource="{Binding Items}" ItemContainerStyle="{StaticResource CheckupItemRow}" AutomationProperties.Name="{Binding Title}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Style="{StaticResource M3.Card}" Padding="16,14" Margin="0,0,0,8">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                            <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}" VerticalContentAlignment="Top">
+                                                                    <StackPanel Margin="4,0,0,0">
+                                                                        <TextBlock Text="{Binding Title}" Style="{StaticResource M3.Text.TitleSmall}" TextWrapping="Wrap" />
+                                                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,2,0,8" />
+                                                                        <WrapPanel>
+                                                                            <Border Style="{StaticResource M3.Tag}">
+                                                                                <TextBlock Text="{Binding UndoText}" />
+                                                                            </Border>
+                                                                            <Border Style="{StaticResource M3.Tag.Accent}" Visibility="{Binding ChangesWindows, Converter={StaticResource BoolToVis}}">
+                                                                                <TextBlock Text="Changes a Windows setting" />
+                                                                            </Border>
+                                                                            <Border Style="{StaticResource M3.Tag}" Visibility="{Binding NeedsPermission, Converter={StaticResource BoolToVis}}">
+                                                                                <TextBlock Text="Windows will ask for permission" />
+                                                                            </Border>
+                                                                        </WrapPanel>
+                                                                    </StackPanel>
+                                                            </CheckBox>
+                                                                <TextBlock Grid.Column="1" Text="{Binding SizeText}" Style="{StaticResource M3.Text.TitleSmall}" Margin="16,0,0,0"
+                                                                           Visibility="{Binding HasSize, Converter={StaticResource BoolToVis}}" />
+                                                            </Grid>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Row="1" Style="{StaticResource M3.Card}" Background="{DynamicResource M3.SurfaceContainerHigh}" Padding="20,14" Margin="0,8,8,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding CheckedSummary}" Style="{StaticResource M3.Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <WrapPanel Grid.Column="1" Margin="16,0,0,0">
+                                <ui:Button Content="Show me exactly what changes" Style="{StaticResource M3.Button.Outlined}" Margin="0,0,10,0"
+                                           Command="{Binding ShowCheckupDetailsCommand}" IsEnabled="{Binding CanFixCheckup}" />
+                                <ui:Button Content="{Binding FixButtonText}" Style="{StaticResource M3.Button.Filled}"
+                                           Command="{Binding FixCheckupCommand}" IsEnabled="{Binding CanFixCheckup}" />
+                            </WrapPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 0c. Exactly what changes -->
+                <ScrollViewer Grid.Row="1" Visibility="{Binding IsDetailsSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,8,16" MaxWidth="1040" HorizontalAlignment="Left">
+                        <ui:Button Content="Back to what we found" Icon="{ui:SymbolIcon ArrowLeft24}" Style="{StaticResource M3.Button.Text}" Margin="-12,0,0,8" HorizontalAlignment="Left"
+                                   Command="{Binding ShowCheckupResultsCommand}" />
+                        <TextBlock Text="Exactly what changes" Style="{StaticResource M3.Text.Display}" />
+                        <TextBlock Text="Nothing has changed yet. This is everything that will happen when you press Fix."
+                                   Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,4,0,20" />
+
+                        <Border Style="{StaticResource M3.Card.Outlined}" Margin="0,0,0,20">
+                            <StackPanel>
+                                <TextBlock Text="What will happen" Style="{StaticResource M3.Text.TitleSmall}" Margin="0,0,0,8" />
+                                <TextBlock Style="{StaticResource M3.Text.Body}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="1. CoreRefine saves what it changes first. Files go to a safe folder instead of being deleted." />
+                                <TextBlock Style="{StaticResource M3.Text.Body}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="2. Anything an app is using right now is left alone." />
+                                <TextBlock Style="{StaticResource M3.Text.Body}" TextWrapping="Wrap"
+                                           Text="3. Afterwards you see every change, each with its own Undo when it can be put back." />
+                            </StackPanel>
+                        </Border>
+
+                        <ItemsControl ItemsSource="{Binding CheckedCheckupItems}" ItemContainerStyle="{StaticResource CheckupItemRow}" AutomationProperties.Name="Changes you chose">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource M3.Card}" Margin="0,0,0,8">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource M3.Text.TitleSmall}" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="1" Text="{Binding SizeText}" Style="{StaticResource M3.Text.TitleSmall}" Margin="16,0,0,0"
+                                                           Visibility="{Binding HasSize, Converter={StaticResource BoolToVis}}" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding WhatHappens}" Style="{StaticResource M3.Text.Body}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                                            <WrapPanel>
+                                                <Border Style="{StaticResource M3.Tag}">
+                                                    <TextBlock Text="{Binding UndoText}" />
+                                                </Border>
+                                                <Border Style="{StaticResource M3.Tag.Accent}" Visibility="{Binding ChangesWindows, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Changes a Windows setting" />
+                                                </Border>
+                                            </WrapPanel>
+                                            <TextBlock Style="{StaticResource M3.Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                                <Run Text="Technical name: " /><Run Text="{Binding TechnicalName, Mode=OneWay}" FontFamily="Consolas" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Style="{StaticResource M3.Card.Outlined}" Margin="0,12,0,20">
+                            <StackPanel>
+                                <TextBlock Text="Never touched" Style="{StaticResource M3.Text.TitleSmall}" Margin="0,0,0,8" />
+                                <TextBlock Text="• Your documents, photos, music and videos" Style="{StaticResource M3.Text.Body}" />
+                                <TextBlock Text="• Passwords, bookmarks and browser sign-ins" Style="{StaticResource M3.Text.Body}" />
+                                <TextBlock Text="• Apps you installed" Style="{StaticResource M3.Text.Body}" />
+                                <TextBlock Text="• Anything not listed above" Style="{StaticResource M3.Text.Body}" />
+                            </StackPanel>
+                        </Border>
+
+                        <WrapPanel>
+                            <ui:Button Content="{Binding FixButtonText}" Style="{StaticResource M3.Button.Filled}" Margin="0,0,10,6"
+                                       Command="{Binding FixCheckupCommand}" IsEnabled="{Binding CanFixCheckup}" />
+                            <ui:Button Content="Change my choices" Style="{StaticResource M3.Button.Outlined}" Margin="0,0,0,6"
+                                       Command="{Binding ShowCheckupResultsCommand}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 0d. All done, with undo -->
+                <ScrollViewer Grid.Row="1" Visibility="{Binding IsDoneSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,8,16" MaxWidth="1040" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource M3.Card.Hero}" Margin="0,0,0,24">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="56" Height="56" CornerRadius="28" Margin="0,0,20,0" VerticalAlignment="Top" Background="{DynamicResource M3.OnPrimaryContainer}">
+                                    <ui:SymbolIcon Symbol="Checkmark24" FontSize="28" Foreground="{DynamicResource M3.PrimaryContainer}" />
+                                </Border>
+                                <StackPanel Grid.Column="1" AutomationProperties.LiveSetting="Polite">
+                                    <TextBlock Text="{Binding DoneHeadline}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                    <TextBlock Text="{Binding DoneSubline}" FontSize="15" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="{DynamicResource M3.OnPrimaryContainer}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Text="What changed" Style="{StaticResource M3.Text.Title}" />
+                        <TextBlock Text="Changed your mind? Undo puts that one thing back the way it was."
+                                   Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,2,0,12" />
+                        <ItemsControl ItemsSource="{Binding CheckupOutcomes}" ItemContainerStyle="{StaticResource CheckupOutcomeItem}" AutomationProperties.Name="What changed">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource M3.Card}" Padding="16,14" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ui:SymbolIcon x:Name="OutcomeGlyph" Symbol="{Binding StatusIcon}" FontSize="20" VerticalAlignment="Top" Margin="0,2,12,0"
+                                                           Foreground="{DynamicResource M3.Success}" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Style="{StaticResource M3.Text.TitleSmall}" TextWrapping="Wrap">
+                                                    <Run Text="{Binding StatusText, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding Title, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Result}" Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <ui:Button Grid.Column="2" Content="Undo" Style="{StaticResource M3.Button.Outlined}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                       Visibility="{Binding CanUndo, Converter={StaticResource BoolToVis}}"
+                                                       AutomationProperties.Name="{Binding Title, StringFormat=Undo {0}}"
+                                                       Command="{Binding DataContext.UndoOutcomeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       CommandParameter="{Binding}" />
+                                            <Border Grid.Column="2" Style="{StaticResource M3.Tag}" Margin="16,0,0,0" VerticalAlignment="Center"
+                                                    Visibility="{Binding CannotUndo, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="Can't undo" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Succeeded}" Value="False">
+                                            <Setter TargetName="OutcomeGlyph" Property="Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,20">
+                            <ui:SymbolIcon Symbol="ShieldCheckmark20" Foreground="{DynamicResource M3.Success}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Nothing else was changed." Style="{StaticResource M3.Text.BodySecondary}" />
+                        </StackPanel>
+
+                        <WrapPanel>
+                            <ui:Button Content="Back to Home" Style="{StaticResource M3.Button.Filled}" Margin="0,0,10,6"
+                                       Command="{Binding SelectSectionCommand}" CommandParameter="Home" />
+                            <ui:Button Content="See every change in Undo &amp; history" Style="{StaticResource M3.Button.Text}" Margin="0,0,0,6"
+                                       Command="{Binding SelectSectionCommand}" CommandParameter="Recovery" />
+                        </WrapPanel>
                     </StackPanel>
                 </ScrollViewer>
 
@@ -372,7 +636,7 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsSmartScanSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <StackPanel Margin="0,0,0,12">
-                            <TextBlock Text="Smart Scan" Style="{StaticResource M3.Text.Display}" />
+                            <TextBlock Text="Deep file scan" Style="{StaticResource M3.Text.Display}" />
                             <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Inspect temporary files, optional caches, and installed applications without modifying anything." TextWrapping="Wrap" Margin="0,4,0,10" />
                             <WrapPanel>
                                 <ui:Button Style="{StaticResource M3.Button.Filled}" Content="Run Scan" Margin="0,0,8,6" Command="{Binding RunAdvancedScanCommand}" IsEnabled="{Binding IsNotBusy}" />
@@ -462,7 +726,7 @@
                 <!-- 2b. Applications -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsApplicationsSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,8,0">
-                        <TextBlock Text="Applications" Style="{StaticResource M3.Text.Display}" />
+                        <TextBlock Text="My apps" Style="{StaticResource M3.Text.Display}" />
                         <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Filter detected Win32 apps, Microsoft Store packages, launchers, and developer tools." TextWrapping="Wrap" Margin="0,4,0,12" />
                         <WrapPanel Margin="0,0,0,10">
                             <ui:TextBox Width="230" Margin="0,0,8,6" PlaceholderText="Search by name or publisher" Text="{Binding AppSearchFilter, UpdateSourceTrigger=PropertyChanged}"
@@ -622,7 +886,7 @@
                 <!-- 3. Storage Analysis -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsStorageAnalysisSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Storage Analysis" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,4" />
+                        <TextBlock Text="What's using space" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,4" />
                         <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Run a Deep or Custom scan in Smart Scan to inspect directory shares, file types, app storage, and symmetric duplicate candidates." TextWrapping="Wrap" Margin="0,0,0,12" />
 
                         <TextBlock Text="Top Scanned Directories (Proportional Share)" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
@@ -766,7 +1030,7 @@
                 <!-- 5. Startup & Optimize -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsOptimizeSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="Startup apps" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,4" />
+                        <TextBlock Text="Start-up apps" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,4" />
                         <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="See what starts when you sign in. Windows Settings lets you choose which apps start automatically."
                                    TextWrapping="Wrap" Margin="0,0,0,10" />
                         <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open Startup settings" HorizontalAlignment="Left" Margin="0,0,0,10"
@@ -974,7 +1238,7 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsDebloatSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <StackPanel Margin="0,0,0,12">
-                            <TextBlock Text="Declutter Windows" Style="{StaticResource M3.Text.Display}" />
+                            <TextBlock Text="Ads &amp; suggestions" Style="{StaticResource M3.Text.Display}" />
                             <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Review individual Windows privacy, recommendation, taskbar, and background settings. Select items to preview or apply in Review." TextWrapping="Wrap" Margin="0,4,0,10" />
                             <WrapPanel>
                                 <ComboBox Width="210" Margin="0,0,8,6" ItemsSource="{Binding DebloatCategories}" SelectedItem="{Binding SelectedDebloatCategory}"
@@ -1216,7 +1480,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                <TextBlock Text="Recovery &amp; Undo" Style="{StaticResource M3.Text.Display}" />
+                                <TextBlock Text="Undo &amp; history" Style="{StaticResource M3.Text.Display}" />
                                 <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Undo reversible changes, reconcile interrupted transfers, and restore quarantined files." TextWrapping="Wrap" />
                             </StackPanel>
                             <ui:Button Style="{StaticResource M3.Button.Filled}" Grid.Column="1" Content="Capture Configuration Snapshot" VerticalAlignment="Top" Command="{Binding CaptureSnapshotCommand}" IsEnabled="{Binding IsNotBusy}" />

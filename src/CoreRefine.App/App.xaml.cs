@@ -105,6 +105,28 @@ public partial class App : Application
             RenderElementToPng(window, Path.Combine(outputDir, $"view_{sec.ToLowerInvariant()}.png"));
         }
 
+        // Everyday check-up flow: Home -> What we found -> Exactly what changes -> All done.
+        // The "All done" rows are sample data so nothing on this PC is changed while rendering.
+        vm.IsAdvancedView = false;
+        vm.CheckupOutcomes.Clear();
+        vm.CheckupOutcomes.Add(new CheckupOutcome("Leftover files from apps and installers", "Moved 1.2 GB to the safe folder.", true, null));
+        vm.CheckupOutcomes.Add(new CheckupOutcome("Hide ads and tips in Start", "Put back the way it was.", true, null) { WasUndone = true });
+        vm.CheckupOutcomes.Add(new CheckupOutcome("Old error reports", "This didn't finish, so it was left as it was.", false, null));
+        vm.DoneHeadline = "All done. 2 things fixed.";
+        vm.DoneSubline = "1.2 GB of files moved to the safe folder. Nothing else on your PC was changed.";
+        foreach (var mode in new[] { "Light", "Dark" })
+        {
+            vm.SelectedTheme = mode;
+            foreach (var sec in new[] { "Home", "Results", "Details", "Done" })
+            {
+                vm.SelectSectionCommand.Execute(sec);
+                await Task.Delay(180);
+                window.UpdateLayout();
+                RenderElementToPng(window, Path.Combine(outputDir, $"checkup_{sec.ToLowerInvariant()}_{mode.ToLowerInvariant()}.png"));
+            }
+        }
+        vm.SelectedTheme = "Light";
+
         // Test Dark theme + minimum window resize (960x640) on Declutter Windows
         vm.IsAdvancedView = true;
         vm.SelectedTheme = "Dark";

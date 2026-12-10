@@ -182,6 +182,21 @@
         <Setter Property="TextElement.Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
     </Style>
 
+    <!-- Small label pill, e.g. "Can undo". Always put words inside: the color alone never carries the meaning. -->
+    <Style x:Key="M3.Tag" TargetType="Border">
+        <Setter Property="CornerRadius" Value="{DynamicResource M3.Shape.Chip}" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="Margin" Value="0,0,6,6" />
+        <Setter Property="Background" Value="{DynamicResource M3.SurfaceContainerHigh}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource M3.OnSurfaceVariant}" />
+        <Setter Property="TextElement.FontSize" Value="13" />
+        <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="M3.Tag.Accent" TargetType="Border" BasedOn="{StaticResource M3.Tag}">
+        <Setter Property="Background" Value="{DynamicResource M3.SecondaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
+    </Style>
+
     <!-- ===== Buttons (work on Button and ui:Button) ===== -->
     <Style x:Key="M3.Button.Base" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />

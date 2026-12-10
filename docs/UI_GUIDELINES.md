@@ -69,11 +69,22 @@ Use `{DynamicResource M3.Shape.Chip}` (chips, small elements), `M3.Shape.Medium`
 | Progress | `ProgressBar` with `M3.LinearProgress` |
 | Icon in a tinted square | `Border` with `M3.IconTile` around a `ui:SymbolIcon` |
 | Installed app icon | `<ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource M3.AppIcon}" />`, where the content is an `InstalledApplicationInfo` |
+| Label pill (for example "Can undo") | `<Border Style="{StaticResource M3.Tag}"><TextBlock Text="Can undo" /></Border>`, or `M3.Tag.Accent` for emphasis. Always put words inside |
 | Sidebar entry | `ui:Button` with `M3.NavItem`, an `Icon`, and `CommandParameter` set to the section name |
 
 Lists use the window's implicit `ListView` and `ItemsControl` styles: full-width rows on `M3.SurfaceContainer`, and an automatic "Nothing to show yet" message when empty. Do not override their background or template per page.
 
 Icons come from WPF-UI's Fluent `SymbolRegular` set (`ui:SymbolIcon Symbol="..."`). Do not add icon fonts or image files for UI chrome.
+
+## Writing for people who don't know Windows internals
+
+The app is for everyone, not only technical users. Home runs one check-up and the flow goes: Home → What we found → Exactly what changes → All done, with undo. The code is in `ViewModels/MainViewModel.Checkup.cs` and `ViewModels/CheckupModels.cs`, and the wording is in `PlainLanguage`.
+
+- Use everyday words. Write "Leftover files", not "temporary files" or "cache"; "Saved website data", not "browser cache"; "Old error reports", not "crash dumps"; "Windows setting", not "registry value"; "Safe folder", not "quarantine"; "Windows will ask for permission", not "requires elevation"; "Show me exactly what changes", not "dry-run".
+- Only show numbers the engine measured. Never invent speed-ups, percentages or health scores.
+- Say "Can undo" only when the rule really has a recovery path (`Reversible` in the catalog), and "Can't undo" otherwise.
+- Keep the technical name one step away. The details screen shows it in small monospace text, so nothing is hidden.
+- Before anything changes, say what will happen and what is never touched. Afterwards, list each change with its own Undo.
 
 ## Adding a color theme
 

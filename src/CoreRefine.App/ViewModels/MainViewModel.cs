@@ -28,6 +28,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly RepairWizardService _wizardService;
 
     private CancellationTokenSource? _scanCts;
+    private int _interruptedOperationCount;
     private IReadOnlyList<DiagnosticRule> _loadedRules = [];
     private IReadOnlyList<InstalledApplicationInfo> _allApps = [];
     private readonly Dictionary<string, MaintenanceOption> _maintenanceOptions = new(StringComparer.OrdinalIgnoreCase);
@@ -113,7 +114,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsNotBusy => !IsBusy;
 
-    [ObservableProperty] private string _statusBanner = "Ready to scan or choose maintenance actions.";
+    [ObservableProperty] private string _statusBanner = "Checking your PC. This only looks: nothing changes until you choose.";
     [ObservableProperty] private string _catalogVersion = "Not loaded";
     [ObservableProperty] private string _osDisplay = "Collecting...";
     [ObservableProperty] private string _privilegeDisplay = "Standard User";
@@ -231,8 +232,8 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsSystemRepairSection => SelectedSection == "SystemRepair";
     public string RuleDomainTitle => SelectedSection switch
     {
-        "Cleaner" => "Clean",
-        "SystemRepair" => "System Repair",
+        "Cleaner" => "Clean up files",
+        "SystemRepair" => "Fix Windows problems",
         _ => string.Empty
     };
 
@@ -255,6 +256,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(IsCleanerSection));
         OnPropertyChanged(nameof(IsSystemRepairSection));
         OnPropertyChanged(nameof(RuleDomainTitle));
+        NotifyCheckupSections();
         RefreshFilteredRecommendations();
         RefreshDebloatOptions();
     }
@@ -872,7 +874,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         var confirmation = System.Windows.MessageBox.Show(
             System.Windows.Application.Current.MainWindow,
-            $"Undo '{row.Record.RuleTitle}' and restore its captured registry/quarantine backups?",
+            $"Undo '{row.Record.RuleTitle}'? CoreRefine puts back the settings and files it saved before this change.",
             "Undo maintenance change",
             System.Windows.MessageBoxButton.YesNo,
             System.Windows.MessageBoxImage.Question,
@@ -975,7 +977,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsBusy = true;
         StatusBanner = simulateDryRunOnAll
             ? "Running 8-stage Dry-Run pipeline simulation (zero system modifications)..."
-            : "Running read-only system diagnostics across OS, Gaming, Windows Update, Startup & Registry...";
+            : "Checking your PC. This only looks: nothing changes until you choose.";
 
         try
         {
@@ -1009,6 +1011,7 @@ public sealed partial class MainViewModel : ObservableObject
                     WuPendingRebootDisplay = wu.PendingRebootDetected
                         ? $"Pending Reboot: {string.Join(", ", wu.PendingRebootReasons)}"
                         : "No pending system restart markers detected.";
+                    _restartPendingForUpdates = wu.PendingRebootDetected;
                     WuPauseStateDisplay = wu.UpdatesPaused
                         ? wu.PauseExpiryDescription ?? "Updates paused"
                         : "Windows Updates active (not paused).";
@@ -1036,14 +1039,15 @@ public sealed partial class MainViewModel : ObservableObject
             });
 
             await RefreshHistoryCollectionsAsync();
+            BuildCheckup(_interruptedOperationCount);
 
             StatusBanner = simulateDryRunOnAll
                 ? $"Dry-run simulation complete: {report.ExecutionResults.Count} rules planned and logged to SQLite. Zero changes made."
-                : $"Read-only diagnostics complete ({report.Recommendations.Count} rules evaluated, {RegistryFindings.Count} registry targets audited).";
+                : $"Check-up finished. {CheckupHeadline}. Nothing was changed.";
         }
         catch (Exception ex)
         {
-            StatusBanner = $"Scan encountered an error: {ex.Message}";
+            StatusBanner = $"The check didn't finish. {ex.Message}";
         }
         finally
         {
@@ -1059,6 +1063,7 @@ public sealed partial class MainViewModel : ObservableObject
             OperationHistory.Add(new OperationHistoryRowViewModel(item));
 
         var interrupted = await _historyStore.GetInterruptedOperationsAsync();
+        _interruptedOperationCount = interrupted.Count;
         InterruptedAlertDisplay = interrupted.Count == 0
             ? "No interrupted operations detected."
             : $"{interrupted.Count} incomplete or interrupted operation(s) found in journal. Review the Recovery tab.";
@@ -1082,6 +1087,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void ApplyReportToView(PipelineRunReport report)
     {
+        CaptureCheckupEvidence(report);
         var ev = report.Evidence;
         OsDisplay = $"{ev.Os.VersionString} | {ev.Os.Edition} ({ev.Os.Architecture})";
         PrivilegeDisplay = ev.Os.IsElevated ? "Administrator (Elevated)" : "Standard User (Least Privilege)";
