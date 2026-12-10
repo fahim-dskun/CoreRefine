@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "catalogVersion": "2026.12.4",
+  "catalogVersion": "2026.12.5",
   "generatedBy": "DSKUN.DEV CoreRefine Research",
   "rules": [
     {
@@ -1439,6 +1439,44 @@
         "defaultClassification": "OptionalCleanup",
         "associatedApp": "Docker Desktop",
         "processLockNames": ["Docker Desktop", "com.docker.backend"]
+      }
+    },
+    {
+      "id": "CLN-NOTES-OBSIDIAN-023",
+      "version": "1.0.0",
+      "title": "Obsidian web and code cache (Preserves vaults & settings)",
+      "category": "Cleaner",
+      "description": "Estimate Obsidian's Chromium web cache and JavaScript code cache in %APPDATA%\\obsidian. Vault notes, vault settings and the vault list stay outside the target.",
+      "detectionCriteria": "Read file metadata in %APPDATA%\\obsidian\\Cache and %APPDATA%\\obsidian\\Code Cache only. Skip files changed in the last 72 hours, redirected folders, and credential or profile files.",
+      "sourceReferences": [
+        "https://obsidian.md/help/Files+and+folders/How+Obsidian+stores+data",
+        "https://www.electronjs.org/docs/latest/api/app#appgetpathname",
+        "https://www.chromium.org/developers/design-documents/network-stack/disk-cache/"
+      ],
+      "windowsCompatibility": {
+        "minBuild": 19045
+      },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Obsidian downloads cached web content again, such as remote images embedded in notes and the community plugin and theme lists, and recompiles JavaScript. The next start can be slower, and remote images need a connection until they are cached again. Vault files, each vault's .obsidian folder, obsidian.json, IndexedDB (the metadata cache), Local Storage and downloaded app packages (*.asar) are outside the target.",
+      "recoveryProcedure": "Restore from Quarantine. Obsidian rebuilds both caches on its next start.",
+      "verificationMethod": "Compare Cache and Code Cache byte counts before and after, and confirm obsidian.json, IndexedDB and Local Storage are unchanged.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%APPDATA%\\obsidian\\Cache",
+          "%APPDATA%\\obsidian\\Code Cache"
+        ],
+        "minAgeHours": 72,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Obsidian",
+        "processLockNames": [
+          "Obsidian"
+        ]
       }
     }
   ]

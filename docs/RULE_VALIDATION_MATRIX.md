@@ -1,6 +1,6 @@
 # CoreRefine rule availability and validation
 
-Catalog 2026.12.4 has 48 entries. Each rule records its source, scope, Windows feature requirements, expected effects, and recovery steps in the [catalog](../rules/core-rules.v1.json). Recorded test builds describe evidence. A supported feature can run on a compatible Windows 10 or 11 installation without a matching test build.
+Catalog 2026.12.5 has 49 entries. Each rule records its source, scope, Windows feature requirements, expected effects, and recovery steps in the [catalog](../rules/core-rules.v1.json). Recorded test builds describe evidence. A supported feature can run on a compatible Windows 10 or 11 installation without a matching test build.
 
 | Area | Available in CoreRefine | Evidence and limits |
 |---|---|---|
@@ -10,5 +10,7 @@ Catalog 2026.12.4 has 48 entries. Each rule records its source, scope, Windows f
 | DNS and Store | DNS flush uses the Windows resolver utility and requires administrator access. Store cache reset uses the Windows Store utility where present. | Real resolver repopulation and Store cache rebuild require representative installations. |
 | Service, device policy, classic context menu, thumbnails, and Delivery Optimization | Run targeted checks. Use Windows Settings for the supported controls. | Taskbar and Widgets changes go through Windows Settings because Windows protected the direct registry write. |
 | Media and package caches, Windows Update cache reset, Winsock, and packaged-app removal | Scans and Windows handoffs cover the relevant areas. | Broader cleanup or automatic reset needs validated offline recovery, persistent servicing state, or app dependency checks. |
+
+`CLN-NOTES-OBSIDIAN-023` covers only Obsidian's `Cache` and `Code Cache` folders and remains execution-disabled. `ObsidianCacheRuleTests` uses a disposable `%APPDATA%\obsidian` fixture to verify exact matching, the 72-hour age and running-app gates, excluded user data, and quarantine restore. A real-install cache rebuild and the offline behavior of remote images in notes have not been checked.
 
 See the [safety model](SAFETY_MODEL.md), [research log](RESEARCH.md), and [test procedures and results](SANDBOX_VALIDATION.md).
