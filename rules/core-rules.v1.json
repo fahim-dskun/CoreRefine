@@ -1,6 +1,10 @@
 {
   "schemaVersion": "1.1",
+<<<<<<< HEAD
   "catalogVersion": "2026.12.3",
+=======
+  "catalogVersion": "2026.12.4",
+>>>>>>> origin/main
   "generatedBy": "DSKUN.DEV CoreRefine Research",
   "rules": [
     {
@@ -13,7 +17,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -42,11 +46,11 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": true,
       "executionMethod": "QuarantineClassifiedFiles",
-      "executionEnabled": false,
+      "executionEnabled": true,
       "validationStatus": "DocumentedCandidate",
       "reversible": true,
       "potentialSideEffects": "Requires elevation; locked files owned by active SYSTEM services are skipped.",
@@ -70,7 +74,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/win32/wer/collecting-user-mode-dumps"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -102,7 +106,7 @@
       "sourceReferences": [
         "https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_dir.md"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -135,7 +139,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -168,7 +172,7 @@
       "sourceReferences": [
         "https://support.brave.com/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -201,7 +205,7 @@
       "sourceReferences": [
         "https://help.opera.com/en/latest/security-and-privacy/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -234,7 +238,7 @@
       "sourceReferences": [
         "https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -265,7 +269,7 @@
         "https://help.ea.com/en/help/faq/clear-cache-to-fix-problems-with-your-games/",
         "https://www.ubisoft.com/en-us/help/connectivity-and-performance/article/emptying-the-cache-of-ubisoft-connect-pc/000061966"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -301,7 +305,7 @@
         "https://support.discord.com/",
         "https://learn.microsoft.com/en-us/microsoftteams/troubleshoot/teams-administration/clear-teams-cache"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -339,11 +343,11 @@
         "https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders",
         "https://docs.npmjs.com/cli/v10/commands/npm-cache"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
-      "executionEnabled": false,
+      "executionEnabled": true,
       "validationStatus": "CommunitySupportedCandidate",
       "reversible": true,
       "potentialSideEffects": "Clearing package HTTP caches may require network re-fetch on offline builds; classified OptionalCleanup.",
@@ -376,7 +380,7 @@
         "https://helpx.adobe.com/premiere-pro/kb/clear-cache.html",
         "https://obsproject.com/wiki/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -405,21 +409,21 @@
       "version": "1.1.0",
       "title": "Graphics Shader Caches (DirectX, NVIDIA, AMD, troubleshooting only)",
       "category": "Cleaner",
-      "description": "Inspects D3DSCache, NVIDIA DXCache/GLCache, and AMD DxCache. Only recommended when resolving shader corruption.",
+      "description": "Moves old cache files to quarantine. Close associated apps first. If you need the files, restore them from Recovery.",
       "detectionCriteria": "Calculate size of shader cache directories without auto-selecting for routine cleanup.",
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/win32/direct3d12/shader-cache-apis"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Moderate",
       "requiresAdmin": false,
-      "executionMethod": "ReadOnlyInspection",
-      "executionEnabled": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
       "validationStatus": "DocumentedCandidate",
-      "reversible": false,
-      "potentialSideEffects": "Deleting shader caches causes temporary stuttering in 3D games while shaders recompile.",
-      "recoveryProcedure": "Shaders regenerate automatically on launch.",
-      "verificationMethod": "Confirm shader cache directory byte size.",
+      "reversible": true,
+      "potentialSideEffects": "Games may stutter while rebuilding shaders. Close games and GPU-heavy apps before running.",
+      "recoveryProcedure": "Restore the quarantined files from CoreRefine Recovery.",
+      "verificationMethod": "Check that the original paths are clear and the quarantined files exist.",
       "targetSpec": {
         "pathTemplates": [
           "%LOCALAPPDATA%\\D3DSCache",
@@ -427,7 +431,7 @@
           "%LOCALAPPDATA%\\NVIDIA\\GLCache",
           "%LOCALAPPDATA%\\AMD\\DxCache"
         ],
-        "minAgeHours": 0,
+        "minAgeHours": 168,
         "skipReparsePoints": true,
         "defaultClassification": "OptionalCleanup",
         "associatedApp": "GPU Shader Caches"
@@ -443,7 +447,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/deployment/update/waas-delivery-optimization"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": true,
       "executionMethod": "ReadOnlyInspection",
@@ -471,7 +475,7 @@
       "sourceReferences": [
         "https://www.elevenforum.com/t/turn-on-or-off-game-mode-in-windows-11.2016/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -499,7 +503,7 @@
       "sourceReferences": [
         "https://www.elevenforum.com/t/enable-or-disable-xbox-game-bar-in-windows-11.15862/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -532,7 +536,7 @@
         "https://github.com/Raphire/Win11Debloat",
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -561,7 +565,7 @@
         "https://github.com/Raphire/Win11Debloat",
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -653,7 +657,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -681,7 +685,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "ReadOnlyInspection",
@@ -705,7 +709,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/troubleshoot/windows-client/installing-updates-features-roles/additional-resources-for-windows-update"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Moderate",
       "requiresAdmin": true,
       "executionMethod": "ResetWindowsUpdateCache",
@@ -729,11 +733,11 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": true,
       "executionMethod": "RunDismAnalyzeComponentStore",
-      "executionEnabled": false,
+      "executionEnabled": true,
       "validationStatus": "DocumentedCandidate",
       "reversible": true,
       "potentialSideEffects": "Read-only servicing analysis; requires elevation.",
@@ -754,11 +758,11 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Moderate",
       "requiresAdmin": true,
       "executionMethod": "RunDismRestoreHealth",
-      "executionEnabled": false,
+      "executionEnabled": true,
       "validationStatus": "DocumentedCandidate",
       "reversible": false,
       "potentialSideEffects": "Requires Windows Update connectivity or local /Source image to avoid 0x800f081f.",
@@ -779,11 +783,11 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/troubleshoot/windows-server/installing-updates-features-roles/use-the-system-file-checker-tool"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Moderate",
       "requiresAdmin": true,
       "executionMethod": "RunSfcScanNow",
-      "executionEnabled": false,
+      "executionEnabled": true,
       "validationStatus": "DocumentedCandidate",
       "reversible": false,
       "potentialSideEffects": "CPU/Disk intensive; replaces corrupted protected binaries.",
@@ -805,11 +809,11 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
-      "requiresAdmin": false,
+      "requiresAdmin": true,
       "executionMethod": "FlushDnsCache",
-      "executionEnabled": false,
+      "executionEnabled": true,
       "validationStatus": "DocumentedCandidate",
       "reversible": false,
       "potentialSideEffects": "Subsequent hostnames perform fresh DNS lookups.",
@@ -830,11 +834,11 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/troubleshoot/windows-client/application-management/troubleshoot-microsoft-store"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "ResetMicrosoftStoreCache",
-      "executionEnabled": false,
+      "executionEnabled": true,
       "validationStatus": "DocumentedCandidate",
       "reversible": false,
       "potentialSideEffects": "Opens Microsoft Store window after cache reset.",
@@ -855,7 +859,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Moderate",
       "requiresAdmin": false,
       "executionMethod": "ReadOnlyInspection",
@@ -881,7 +885,7 @@
       "sourceReferences": [
         "https://support-leagueoflegends.riotgames.com/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -909,24 +913,24 @@
       "version": "1.0.0",
       "title": "Intel Graphics Shader Cache (Troubleshooting Only)",
       "category": "Cleaner",
-      "description": "Inspects %USERPROFILE%\\AppData\\LocalLow\\Intel\\ShaderCache size for troubleshooting rendering glitches.",
+      "description": "Moves old cache files to quarantine. Close associated apps first. If you need the files, restore them from Recovery.",
       "detectionCriteria": "Enumerate LocalLow\\Intel\\ShaderCache without auto-selecting for routine cleanup.",
       "sourceReferences": [
         "https://www.intel.com/content/www/us/en/support/articles/000090188/graphics.html"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Moderate",
       "requiresAdmin": false,
-      "executionMethod": "ReadOnlyInspection",
-      "executionEnabled": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
       "validationStatus": "CommunitySupportedCandidate",
-      "reversible": false,
-      "potentialSideEffects": "Clearing shaders causes temporary stuttering while shaders recompile.",
-      "recoveryProcedure": "Rebuilt automatically by Intel graphics driver.",
-      "verificationMethod": "Confirm Intel ShaderCache byte size.",
+      "reversible": true,
+      "potentialSideEffects": "Games may stutter while rebuilding shaders. Close games and GPU-heavy apps before running.",
+      "recoveryProcedure": "Restore the quarantined files from CoreRefine Recovery.",
+      "verificationMethod": "Check that the original paths are clear and the quarantined files exist.",
       "targetSpec": {
         "pathTemplate": "%USERPROFILE%\\AppData\\LocalLow\\Intel\\ShaderCache",
-        "minAgeHours": 0,
+        "minAgeHours": 168,
         "skipReparsePoints": true,
         "defaultClassification": "OptionalCleanup",
         "associatedApp": "Intel Graphics Shader Cache"
@@ -937,28 +941,30 @@
       "version": "1.0.0",
       "title": "Zoom Logs & Temporary Cache",
       "category": "Cleaner",
-      "description": "Inspects Zoom logs and temporary cache files in %APPDATA%\\Zoom\\logs while preserving Zoom settings and recordings.",
-      "detectionCriteria": "Enumerate %APPDATA%\\Zoom\\logs.",
+      "description": "Moves aged .log files to recoverable quarantine. Close the app first and keep any logs you still need for troubleshooting.",
+      "detectionCriteria": "Find aged files with the .log extension under the listed folders. Leave other files in place.",
       "sourceReferences": [
         "https://support.zoom.com/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
-      "executionEnabled": false,
-      "validationStatus": "CommunitySupportedCandidate",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
       "reversible": true,
-      "potentialSideEffects": "Removes older Zoom client diagnostic logs; meeting recordings in Documents\\Zoom are untouched.",
-      "recoveryProcedure": "Restore from Quarantine.",
-      "verificationMethod": "Verify Zoom logs size reduction.",
+      "potentialSideEffects": "The application cannot access quarantined logs until they are restored.",
+      "recoveryProcedure": "Restore the files from CoreRefine Recovery.",
+      "verificationMethod": "Verify that each selected log is in quarantine and its original path is clear.",
       "targetSpec": {
         "pathTemplate": "%APPDATA%\\Zoom\\logs",
         "minAgeHours": 72,
         "skipReparsePoints": true,
+        "allowedFileExtensions": [".log"],
         "defaultClassification": "OptionalCleanup",
         "associatedApp": "Zoom",
-        "processLockNames": [ "Zoom" ]
+        "processLockNames": ["Zoom"]
       }
     },
     {
@@ -973,7 +979,7 @@
         "https://pkg.go.dev/cmd/go",
         "https://docs.gradle.org/current/userguide/build_cache.html"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
@@ -998,22 +1004,22 @@
     {
       "id": "CLN-CREATIVE-VFX-017",
       "version": "1.0.0",
-      "title": "Blender & DaVinci Resolve Diagnostic Logs",
+      "title": "DaVinci Resolve diagnostic logs",
       "category": "Cleaner",
-      "description": "Inspects Blender cache and DaVinci Resolve Support\\logs while keeping project files and user preferences untouched.",
-      "detectionCriteria": "Enumerate Blender temp/cache and DaVinci Resolve Support\\logs.",
+      "description": "Quarantines old .log files from the Resolve support log folder.",
+      "detectionCriteria": "Find the exact Resolve log folder and restrict cleanup to aged .log files.",
       "sourceReferences": [
         "https://docs.blender.org/manual/en/latest/files/blend/open_save.html",
         "https://www.blackmagicdesign.com/support/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "QuarantineClassifiedFiles",
-      "executionEnabled": false,
+      "executionEnabled": true,
       "validationStatus": "CommunitySupportedCandidate",
       "reversible": true,
-      "potentialSideEffects": "Removes aged diagnostic logs; project databases and .blend files are untouched.",
+      "potentialSideEffects": "Old logs may be needed for troubleshooting. Resolve project files and Blender settings are outside the target.",
       "recoveryProcedure": "Restore from Quarantine.",
       "verificationMethod": "Verify log/cache byte reduction.",
       "targetSpec": {
@@ -1023,6 +1029,7 @@
         ],
         "minAgeHours": 168,
         "skipReparsePoints": true,
+        "allowedFileExtensions": [".log"],
         "defaultClassification": "OptionalCleanup",
         "associatedApp": "Blender / DaVinci Resolve",
         "processLockNames": [ "blender", "Resolve" ]
@@ -1038,7 +1045,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/win32/shell/thumbnail-providers"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "ReadOnlyInspection",
@@ -1066,7 +1073,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows-server/networking/technologies/netsh/netsh-contexts"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Moderate",
       "requiresAdmin": true,
       "executionMethod": "ResetWinsockCatalog",
@@ -1084,26 +1091,26 @@
     {
       "id": "REP-DISK-CHKDSK-SCAN-007",
       "version": "1.0.0",
-      "title": "Online NTFS Integrity Scan (chkdsk C: /scan)",
+      "title": "Inspect the Windows system volume",
       "category": "SystemRepair",
-      "description": "Performs a non-disruptive online NTFS filesystem scan while Windows remains running.",
-      "detectionCriteria": "Recommended when NTFS filesystem or disk event errors are observed.",
+      "description": "Checks the Windows system volume in read-only mode and reports file system findings.",
+      "detectionCriteria": "Runs CHKDSK against the Windows system volume without repair flags.",
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": true,
-      "executionMethod": "ReadOnlyInspection",
-      "executionEnabled": false,
-      "validationStatus": "DocumentedCandidate",
-      "reversible": true,
-      "potentialSideEffects": "Minimal disk I/O during online NTFS check; does not force offline reboot unless defects are queued.",
-      "recoveryProcedure": "Read-only online scan.",
-      "verificationMethod": "Inspect chkdsk /scan exit code and Application event log Wininit/Chkdsk summary.",
+      "executionMethod": "RunChkdskReadOnly",
+      "executionEnabled": true,
+      "validationStatus": "ProductionReady",
+      "reversible": false,
+      "potentialSideEffects": "The scan reads the live volume and can take time. Open files can affect the report.",
+      "recoveryProcedure": "No repair is performed.",
+      "verificationMethod": "Check the exit code and review the file system report.",
       "targetSpec": {
         "executable": "chkdsk.exe",
-        "arguments": [ "C:", "/scan" ]
+        "arguments": []
       }
     },
     {
@@ -1116,7 +1123,7 @@
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/windows/uwp/launch-resume/optimize-background-activity"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -1174,7 +1181,7 @@
         "https://www.elevenforum.com/",
         "https://github.com/Raphire/Win11Debloat"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -1203,7 +1210,7 @@
         "https://www.elevenforum.com/",
         "https://github.com/Raphire/Win11Debloat"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -1232,7 +1239,7 @@
         "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
         "https://www.elevenforum.com/"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -1261,7 +1268,7 @@
         "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
         "https://github.com/Raphire/Win11Debloat"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -1290,7 +1297,7 @@
         "https://www.elevenforum.com/",
         "https://github.com/Raphire/Win11Debloat"
       ],
-      "windowsCompatibility": { "minBuild": 19045, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
       "riskLevel": "Low",
       "requiresAdmin": false,
       "executionMethod": "SetRegistryDword",
@@ -1313,29 +1320,30 @@
       "version": "1.0.0",
       "title": "NuGet plugin cache",
       "category": "Cleaner",
-      "description": "Inspect the default Windows folder for nuget plugin cache. This is an optional size estimate.",
+      "description": "Moves old cache files to quarantine. Close associated apps first. If you need the files, restore them from Recovery.",
       "detectionCriteria": "Read file metadata in %LOCALAPPDATA%\\NuGet\\plugins-cache. Skip recent files and redirected folders.",
       "sourceReferences": [
         "https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders"
       ],
       "windowsCompatibility": {
-        "minBuild": 19045
+        "minBuild": 14393
       },
       "riskLevel": "Low",
       "requiresAdmin": false,
-      "executionMethod": "ReadOnlyInspection",
-      "executionEnabled": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
       "validationStatus": "DocumentedCandidate",
-      "reversible": false,
-      "potentialSideEffects": "Plugin operations can rebuild cached information. Preserve the global packages directory and project dependencies.",
-      "recoveryProcedure": "Inspection leaves files in place.",
-      "verificationMethod": "Compare the estimate against file counts in the documented folder.",
+      "reversible": true,
+      "potentialSideEffects": "NuGet may need to reauthenticate or download plugin data. Avoid this cleanup when relying on an offline build.",
+      "recoveryProcedure": "Restore the quarantined files from CoreRefine Recovery.",
+      "verificationMethod": "Check that the original paths are clear and the quarantined files exist.",
       "targetSpec": {
         "pathTemplate": "%LOCALAPPDATA%\\NuGet\\plugins-cache",
         "minAgeHours": 168,
         "skipReparsePoints": true,
         "defaultClassification": "OptionalCleanup",
-        "associatedApp": "NuGet"
+        "associatedApp": "NuGet",
+        "processLockNames": ["dotnet", "nuget", "devenv", "MSBuild"]
       }
     },
     {
@@ -1343,29 +1351,32 @@
       "version": "1.0.0",
       "title": "JetBrains diagnostic logs",
       "category": "Cleaner",
-      "description": "Inspect the default Windows folder for jetbrains diagnostic logs. This is an optional size estimate.",
-      "detectionCriteria": "Read file metadata in %LOCALAPPDATA%\\JetBrains\\*\\log. Skip recent files and redirected folders.",
+      "description": "Moves aged .log files to recoverable quarantine. Close the app first and keep any logs you still need for troubleshooting.",
+      "detectionCriteria": "Find aged files with the .log extension under the listed folders. Leave other files in place.",
       "sourceReferences": [
         "https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html"
       ],
       "windowsCompatibility": {
-        "minBuild": 19045
+        "minBuild": 14393
       },
       "riskLevel": "Low",
       "requiresAdmin": false,
-      "executionMethod": "ReadOnlyInspection",
-      "executionEnabled": false,
-      "validationStatus": "DocumentedCandidate",
-      "reversible": false,
-      "potentialSideEffects": "Logs may be needed for support. Preserve the IDE system directory, local history, settings, and plugins.",
-      "recoveryProcedure": "Inspection leaves files in place.",
-      "verificationMethod": "Compare the estimate against file counts in the documented folder.",
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "The application cannot access quarantined logs until they are restored.",
+      "recoveryProcedure": "Restore the files from CoreRefine Recovery.",
+      "verificationMethod": "Verify that each selected log is in quarantine and its original path is clear.",
       "targetSpec": {
         "pathTemplate": "%LOCALAPPDATA%\\JetBrains\\*\\log",
         "minAgeHours": 168,
         "skipReparsePoints": true,
+        "allowedFileExtensions": [".log"],
         "defaultClassification": "OptionalCleanup",
-        "associatedApp": "JetBrains"
+        "associatedApp": "JetBrains",
+        "processLockNames": ["idea64", "rider64", "pycharm64", "webstorm64", "clion64", "goland64", "phpstorm64", "rubymine64", "datagrip64", "rustrover64", "dataspell64", "aqua64", "gateway64", "fleet"]
       }
     },
     {
@@ -1373,29 +1384,32 @@
       "version": "1.0.0",
       "title": "Android Studio diagnostic logs",
       "category": "Cleaner",
-      "description": "Inspect the default Windows folder for android studio diagnostic logs. This is an optional size estimate.",
-      "detectionCriteria": "Read file metadata in %LOCALAPPDATA%\\Google\\AndroidStudio*\\log. Skip recent files and redirected folders.",
+      "description": "Moves aged .log files to recoverable quarantine. Close the app first and keep any logs you still need for troubleshooting.",
+      "detectionCriteria": "Find aged files with the .log extension under the listed folders. Leave other files in place.",
       "sourceReferences": [
         "https://developer.android.com/studio/intro/studio-config#log-directory"
       ],
       "windowsCompatibility": {
-        "minBuild": 19045
+        "minBuild": 14393
       },
       "riskLevel": "Low",
       "requiresAdmin": false,
-      "executionMethod": "ReadOnlyInspection",
-      "executionEnabled": false,
-      "validationStatus": "DocumentedCandidate",
-      "reversible": false,
-      "potentialSideEffects": "Logs may be needed for support. Preserve SDKs, emulators, project files, and IDE settings.",
-      "recoveryProcedure": "Inspection leaves files in place.",
-      "verificationMethod": "Compare the estimate against file counts in the documented folder.",
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "The application cannot access quarantined logs until they are restored.",
+      "recoveryProcedure": "Restore the files from CoreRefine Recovery.",
+      "verificationMethod": "Verify that each selected log is in quarantine and its original path is clear.",
       "targetSpec": {
         "pathTemplate": "%LOCALAPPDATA%\\Google\\AndroidStudio*\\log",
         "minAgeHours": 168,
         "skipReparsePoints": true,
+        "allowedFileExtensions": [".log"],
         "defaultClassification": "OptionalCleanup",
-        "associatedApp": "Android Studio"
+        "associatedApp": "Android Studio",
+        "processLockNames": ["studio64", "studio"]
       }
     },
     {
@@ -1403,29 +1417,32 @@
       "version": "1.0.0",
       "title": "Docker Desktop host diagnostic logs",
       "category": "Cleaner",
-      "description": "Inspect the default Windows folder for docker desktop host diagnostic logs. This is an optional size estimate.",
-      "detectionCriteria": "Read file metadata in %LOCALAPPDATA%\\Docker\\log\\host. Skip recent files and redirected folders.",
+      "description": "Moves aged .log files to recoverable quarantine. Close the app first and keep any logs you still need for troubleshooting.",
+      "detectionCriteria": "Find aged files with the .log extension under the listed folders. Leave other files in place.",
       "sourceReferences": [
         "https://docs.docker.com/desktop/troubleshoot-and-support/faqs/general/"
       ],
       "windowsCompatibility": {
-        "minBuild": 19045
+        "minBuild": 14393
       },
       "riskLevel": "Low",
       "requiresAdmin": false,
-      "executionMethod": "ReadOnlyInspection",
-      "executionEnabled": false,
-      "validationStatus": "DocumentedCandidate",
-      "reversible": false,
-      "potentialSideEffects": "Keep logs if troubleshooting startup or networking. Docker containers, images, volumes, and configuration are outside this inspection.",
-      "recoveryProcedure": "Inspection leaves files in place.",
-      "verificationMethod": "Compare the estimate against file counts in the documented folder.",
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": true,
+      "liveValidatedBuilds": [26100],
+      "validationStatus": "ProductionReady",
+      "reversible": true,
+      "potentialSideEffects": "The application cannot access quarantined logs until they are restored.",
+      "recoveryProcedure": "Restore the files from CoreRefine Recovery.",
+      "verificationMethod": "Verify that each selected log is in quarantine and its original path is clear.",
       "targetSpec": {
         "pathTemplate": "%LOCALAPPDATA%\\Docker\\log\\host",
         "minAgeHours": 168,
         "skipReparsePoints": true,
+        "allowedFileExtensions": [".log"],
         "defaultClassification": "OptionalCleanup",
-        "associatedApp": "Docker Desktop"
+        "associatedApp": "Docker Desktop",
+        "processLockNames": ["Docker Desktop", "com.docker.backend"]
       }
     },
     {

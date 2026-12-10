@@ -117,14 +117,74 @@ public sealed class QuarantineService : IQuarantineService
         return true;
     }
 
+    public async Task<bool> DeleteQuarantinedFileAsync(
+        QuarantineManifestEntry entry,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!entry.CanRestore || !IsRecordedQuarantineCopy(entry) ||
+            !await _historyStore.TryUpdateQuarantineTransferAsync(
+                entry, QuarantineTransferState.PurgePending, cancellationToken: cancellationToken))
+            return false;
+
+        var pending = entry with { TransferState = QuarantineTransferState.PurgePending };
+        if (!IsRecordedQuarantineCopy(pending))
+            return false;
+
+        try
+        {
+            File.Delete(pending.QuarantinePath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            if (IsRecordedQuarantineCopy(pending))
+                await _historyStore.TryUpdateQuarantineTransferAsync(pending, QuarantineTransferState.Complete);
+            throw;
+        }
+        if (!await _historyStore.TryUpdateQuarantineTransferAsync(pending, QuarantineTransferState.Purged))
+        {
+            var entries = await _historyStore.GetOperationQuarantineEntriesAsync(pending.OperationId);
+            if (!entries.Any(copy => copy.Id == pending.Id && copy.TransferState == QuarantineTransferState.Purged))
+                throw new InvalidOperationException("The file was deleted, but the quarantine record needs reconciliation.");
+        }
+        return true;
+    }
+
+    private bool IsRecordedQuarantineCopy(QuarantineManifestEntry entry)
+    {
+        var file = new FileInfo(entry.QuarantinePath);
+        var operationFolder = Path.GetFullPath(Path.Combine(_quarantineRoot, entry.OperationId.ToString("N")));
+        return string.Equals(file.DirectoryName, operationFolder, StringComparison.OrdinalIgnoreCase) &&
+            file.Exists && file.Length == entry.SizeBytes && !HasReparsePoint(file.FullName) &&
+            !NativeFileMetadata.IsHardLinked(file.FullName) && !NativeFileMetadata.IsCloudPlaceholder(file.Attributes);
+    }
+
     public async Task<QuarantineReconciliationOutcome> ReconcilePendingEntryAsync(
         QuarantineManifestEntry entry,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        if (entry.TransferState == QuarantineTransferState.Complete)
+        if (!entry.CanReconcile)
             return new QuarantineReconciliationOutcome(true, false, "Transfer is already finalized.");
+
+        if (entry.TransferState == QuarantineTransferState.PurgePending)
+        {
+            var path = Path.GetFullPath(entry.QuarantinePath);
+            var purgeFolder = Path.GetFullPath(Path.Combine(_quarantineRoot, entry.OperationId.ToString("N")));
+            if (!string.Equals(Path.GetDirectoryName(path), purgeFolder, StringComparison.OrdinalIgnoreCase) ||
+                HasReparsePoint(path) || Directory.Exists(path))
+                return new QuarantineReconciliationOutcome(false, false, "The quarantine path needs manual review.");
+
+            if (File.Exists(path))
+                return new QuarantineReconciliationOutcome(false, false, "The copy still exists. Review it before taking action.");
+
+            bool reconciled = await _historyStore.TryUpdateQuarantineTransferAsync(
+                entry, QuarantineTransferState.Purged, cancellationToken: cancellationToken);
+            return new QuarantineReconciliationOutcome(reconciled, false,
+                reconciled ? "The quarantined copy is gone. The record now shows deletion." :
+                "The record changed. Refresh Recovery and try again.");
+        }
 
         bool originalExists = File.Exists(entry.OriginalPath);
         bool quarantineExists = File.Exists(entry.QuarantinePath);

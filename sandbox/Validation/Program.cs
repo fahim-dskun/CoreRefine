@@ -1,6 +1,10 @@
 using System.Diagnostics;
+using System.Text.Json;
+using CoreRefine.Core;
 using CoreRefine.Core.Models;
+using CoreRefine.Core.Safety;
 using CoreRefine.Diagnostics;
+using CoreRefine.Rules;
 using CoreRefine.Storage;
 using Microsoft.Data.Sqlite;
 
@@ -16,6 +20,39 @@ if (!isSandboxUser ||
 if (args is ["--interrupt-transfer", var directory])
 {
     await InterruptedTransferValidation.RunChildAsync(directory);
+    return;
+}
+
+if (args is ["--servicing-smoke"])
+{
+    var catalog = await new JsonRuleCatalogProvider(@"C:\CoreRefineInput\App\rules\core-rules.v1.json").LoadCatalogAsync();
+    var servicingRule = catalog.Rules.Single(rule => rule.ExecutionMethod == AllowlistedExecutionMethod.RunSfcScanNow);
+    var os = WindowsSystemProbe.CollectOsEnvironment();
+    var safety = new SafetyValidator().Validate(servicingRule, os);
+    var servicingRecovery = await new DryRunBackupCoordinator()
+        .PrepareRecoveryAsync(Guid.NewGuid(), servicingRule, OperationMode.Live);
+    var updates = new System.Collections.Concurrent.ConcurrentQueue<MaintenanceProgress>();
+    var progress = new Progress<MaintenanceProgress>(updates.Enqueue);
+    using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(4));
+    ExecutionStepResult? result = null;
+    try
+    {
+        result = await new SafeRuleExecutor().ExecuteAsync(servicingRule, OperationMode.Live, safety, servicingRecovery,
+            timeout.Token, progress);
+    }
+    catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+    {
+    }
+    var payload = new
+    {
+        build = os.BuildNumber,
+        elevated = os.IsElevated,
+        timedOut = timeout.IsCancellationRequested,
+        result,
+        percentages = updates.Select(update => update.Percent).OfType<double>().Order().ToArray(),
+        estimatedRemaining = updates.Any(update => update.EstimatedRemaining is { TotalSeconds: > 0 })
+    };
+    await File.WriteAllTextAsync(@"C:\CoreRefineResults\servicing-smoke.json", JsonSerializer.Serialize(payload));
     return;
 }
 
@@ -106,9 +143,20 @@ Require(pendingRestore.TransferState == QuarantineTransferState.RestorePending &
 
 await RegistryValidation.RunAsync(root);
 await TempRuleValidation.RunAsync(root);
+var purgeSource = Path.Combine(root, "disposable-purge-fixture.tmp");
+await File.WriteAllTextAsync(purgeSource, "temporary file");
+var purgeEntry = await upgradedService.QuarantineFileAsync(Guid.NewGuid(), rule, purgeSource)
+    ?? throw new InvalidOperationException("Could not quarantine the purge fixture.");
+await File.WriteAllTextAsync(purgeSource, "replacement data");
+Require(await upgradedService.DeleteQuarantinedFileAsync(purgeEntry) &&
+        !File.Exists(purgeEntry.QuarantinePath) && await File.ReadAllTextAsync(purgeSource) == "replacement data",
+    "Quarantine deletion touched the original location or kept the disposable copy.");
+var purgeRecord = (await upgradedStore.GetOperationQuarantineEntriesAsync(purgeEntry.OperationId)).Single();
+Require(purgeRecord.TransferState == QuarantineTransferState.Purged, "Quarantine deletion was not recorded.");
+
 var suiteSummary = await RuleSuiteValidation.RunAllAsync(root);
 await InterruptedTransferValidation.RunAsync(root);
-Console.WriteLine($"Quarantine, forced child termination, registry rollback, and rule suite passed in {stopwatch.ElapsedMilliseconds} ms. {suiteSummary}");
+Console.WriteLine($"Quarantine, permanent deletion, forced child termination, registry rollback, and rule suite passed in {stopwatch.ElapsedMilliseconds} ms. {suiteSummary}");
 
 async Task ExecuteSqlAsync(string sql)
 {

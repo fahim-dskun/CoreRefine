@@ -417,8 +417,8 @@ public sealed class SqliteOperationHistoryStore : IOperationHistoryStore
             SELECT id, operation_id, rule_id, original_path, quarantine_path, volume_root, size_bytes,
                    quarantined_utc, same_volume, restored, restored_utc, transfer_state
             FROM quarantine_manifest
-            WHERE $operationId IS NULL OR operation_id = $operationId
-            ORDER BY (transfer_state <> 'Complete') DESC, quarantined_utc DESC
+            WHERE ($operationId IS NULL AND transfer_state <> 'Purged') OR operation_id = $operationId
+            ORDER BY (transfer_state NOT IN ('Complete', 'Purged')) DESC, quarantined_utc DESC
             LIMIT $limit;
             """;
         cmd.Parameters.AddWithValue("$operationId", (object?)operationId?.ToString("D") ?? DBNull.Value);

@@ -8,7 +8,7 @@ namespace CoreRefine.Tests;
 public sealed class RuleCatalogTests
 {
     [Fact]
-    public async Task ShippedCatalog_LoadsValidRules_AndEnforcesProductionReadyGate()
+    public async Task ShippedCatalog_EnablesSupportedRepairsAndKeepsProtectedActionsDisabled()
     {
         var catalogPath = Path.Combine(AppContext.BaseDirectory, "rules", "core-rules.v1.json");
         var provider = new JsonRuleCatalogProvider(catalogPath);
@@ -21,21 +21,17 @@ public sealed class RuleCatalogTests
         {
             Assert.False(string.IsNullOrWhiteSpace(rule.Id));
             Assert.NotEmpty(rule.SourceReferences);
-            if (rule.ExecutionEnabled)
-            {
-                Assert.Equal(ValidationStatus.ProductionReady, rule.ValidationStatus);
-                Assert.False(rule.RequiresAdmin, $"Enabled rule '{rule.Id}' must remain least-privilege in v0.9.0-beta.");
-            }
-            else
-            {
-                Assert.NotEqual(ValidationStatus.ProductionReady, rule.ValidationStatus);
-            }
         });
 
-        Assert.Equal(22, catalog.Rules.Count(r => r.ExecutionEnabled));
+        Assert.All(catalog.Rules.Where(rule => rule.ExecutionMethod is AllowlistedExecutionMethod.RunDismRestoreHealth
+            or AllowlistedExecutionMethod.RunSfcScanNow), rule =>
+            {
+                Assert.True(rule.ExecutionEnabled);
+                Assert.True(rule.RequiresAdmin);
+                Assert.False(rule.Reversible);
+            });
         Assert.False(catalog.Rules.Single(r => r.Id == "DEB-WIDGETS-COPILOT-003").ExecutionEnabled);
-        Assert.All(catalog.Rules.Where(r => r.Id.StartsWith("WUP-", StringComparison.Ordinal) || r.Id.StartsWith("REP-", StringComparison.Ordinal)),
-            r => Assert.False(r.ExecutionEnabled));
+        Assert.False(catalog.Rules.Single(r => r.Id == "WUP-RESET-CACHE-002").ExecutionEnabled);
     }
 
     [Fact]

@@ -1,19 +1,22 @@
-# CoreRefine Rule Validation Matrix
+# CoreRefine rule availability and validation
 
+<<<<<<< HEAD
 > **Version:** `0.9.0-beta` • **Catalog:** `2026.12.3` (`schemaVersion: 1.1`, 49 rules: **22 enabled / ProductionReady**, **27 inspection or preview only**)
 > **Safety Policy:** No rule is promoted to `ProductionReady` (`executionEnabled: true`) unless its execution handler, verification step, and recovery/rollback procedure have been verified inside an isolated Windows Sandbox or VM environment without weakening system security protections.
+=======
+Catalog 2026.12.4 has 48 entries. Each rule records its source, scope, Windows feature requirements, expected effects, and recovery steps in the [catalog](../rules/core-rules.v1.json). Recorded test builds describe evidence. A supported feature can run on a compatible Windows 10 or 11 installation without a matching test build.
+>>>>>>> origin/main
 
-**Sandbox validation summary (`Windows 11 24H2 build 26100.0`):**
-
-The four new developers' cache and diagnostic-folder candidates are inspection only. No live eligibility was added in this cycle.
-
-| Candidate | Scope | Why it stays inspection only |
+| Area | Available in CoreRefine | Evidence and limits |
 |---|---|---|
-| `CLN-DEV-NUGET-PLUGIN-019` | NuGet plugin cache | Plugin and offline restore behavior after cleanup has not been checked |
-| `CLN-DEV-JETBRAINS-LOG-020` | JetBrains log subfolders | Logs and thread dumps can be needed for active support cases |
-| `CLN-DEV-ANDROID-LOG-021` | Android Studio log subfolders | IDE releases and custom system paths can vary |
-| `CLN-DEV-DOCKER-LOG-022` | Docker Desktop host log folder | Logs can be needed for active startup and networking investigations |
+| Temporary files, crash dumps, browser caches, launchers, communication apps, developer caches, shader caches, and named log folders | 20 cleanup actions move eligible files into quarantine. Windows Temp requires administrator access. | Guest fixtures check age, protected files, and restore. Windows Temp uses a disposable directory with the same live rule and guards. Shader caches can cause stutter when rebuilt. NuGet plugins can require reauthentication. |
+| Game Mode, capture, Start, taskbar search, privacy, recommendations, and Storage Sense | 12 catalog actions write exact current-user settings. Registry Diagnostics can remove eligible named values and records an Undo entry. | Guest write, readback, and undo cover the catalog targets. A separate synthetic test verifies stale-review refusal, deletion, and restore. |
+| System disk and component store | Read-only CHKDSK and DISM analysis. System Repair can also run DISM repair and SFC with administrator access. | CHKDSK ran in the guest. DISM can require an update source or more time. Windows output reports findings and repair results. |
+| DNS and Store | DNS flush uses the Windows resolver utility and requires administrator access. Store cache reset uses the Windows Store utility where present. | Real resolver repopulation and Store cache rebuild require representative installations. |
+| Service, device policy, classic context menu, thumbnails, and Delivery Optimization | Run targeted checks. Use Windows Settings for the supported controls. | Taskbar and Widgets changes go through Windows Settings because Windows protected the direct registry write. |
+| Media and package caches, Windows Update cache reset, Winsock, and packaged-app removal | Scans and Windows handoffs cover the relevant areas. | Broader cleanup or automatic reset needs validated offline recovery, persistent servicing state, or app dependency checks. |
 
+<<<<<<< HEAD
 `CLN-NOTES-OBSIDIAN-023` covers Obsidian's `Cache` and `Code Cache` folders with execution disabled. `ObsidianCacheRuleTests` builds a disposable copy of the `%APPDATA%\obsidian` layout and checks that only the two cache folders match, that files changed in the last 72 hours and a running app are skipped, and that `obsidian.json`, IndexedDB, Local Storage, the downloaded `*.asar` package and vault files stay byte-identical. A test-only promotion of the rule quarantines just the aged cache files and restores them. Cache rebuild in a real Obsidian install and offline behavior for remote images in notes have not been checked.
 
 All 22 execution-enabled catalog entries now specify build `26100` as their live validation scope. The **Supported Windows** column describes intended diagnostics and review compatibility. Live execution outside build 26100 is blocked, including on later builds. Registry evidence covers write, readback and undo. It does not establish every Windows UI effect. Cache tests use synthetic paths and contents. They do not establish compatibility with every installed app release.
@@ -68,3 +71,6 @@ All 22 execution-enabled catalog entries now specify build `26100` as their live
 | `REP-NET-WINSOCK-006` | Microsoft Learn | Win 10 19045+, Win 11 | `ResetWinsockCatalog` | Moderate | LSP driver reinstall | Reboot and network-provider recovery untested | No (`Disabled`) |
 | `REP-DISK-CHKDSK-SCAN-007` | Microsoft Learn | Win 10 19045+, Win 11 | `ReadOnlyInspection` | Low | Online scan | Online scan permissions and output untested | No (`Disabled`) |
 | `REG-TARGETED-AUDIT-001` | Microsoft Learn | Win 10 19045+, Win 11 | `ReadOnlyInspection` | Moderate | Snapshot restore | Read-only HKLM WU policy probe | No (`Disabled`) |
+=======
+See the [safety model](SAFETY_MODEL.md), [research log](RESEARCH.md), and [test procedures and results](SANDBOX_VALIDATION.md).
+>>>>>>> origin/main

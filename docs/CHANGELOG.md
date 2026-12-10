@@ -9,6 +9,12 @@
 
 ## 0.9.0-beta
 
+- Removed exact tested-build checks and repeated build notices. Routine actions start from the explicit selection.
+- Added DISM and SFC with progress, elapsed time, estimates when available, and displayed Windows output. Added uninstall-safe targeted registry value removal with Recovery undo.
+- Added more scoped cleaners and application and system icons to the maintenance and startup lists.
+- Added permanent deletion for selected quarantine copies. Recovery keeps the deletion record and protects the file's original location.
+- Let previously validated, reversible user-level actions run on newer compatible Windows builds after a compatibility warning. Added evidence to previews and Windows Settings shortcuts for applicable manual operations.
+- Restricted system utilities to fixed commands and arguments and added a read-only system-volume diagnostic handler.
 - Added a guided scan, review, confirmation, apply, verification, and undo flow. Selections persist across relevant views and profiles during a session.
 - Expanded the rule catalog to 48 entries. Twenty-two user-scope rules passed isolated execution and undo checks on build 26100. The other rules remain inspection or preview only.
 - Added application filters, installer-reported size and date, supported Windows Settings links, and task-oriented maintenance profiles.

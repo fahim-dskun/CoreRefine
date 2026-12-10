@@ -1,3 +1,4 @@
+using CoreRefine.Core;
 using CoreRefine.Core.Models;
 using CoreRefine.Core.Safety;
 using Microsoft.Win32;
@@ -28,7 +29,8 @@ public sealed class RegistryDiagnosticsService
                     rule.Description,
                     rule.PotentialSideEffects,
                     rule.RecoveryProcedure,
-                    os.IsManagedDevice);
+                    os.IsManagedDevice,
+                    rule);
             }
         }
 
@@ -49,7 +51,8 @@ public sealed class RegistryDiagnosticsService
         string purpose,
         string sideEffects,
         string recovery,
-        bool isManaged)
+        bool isManaged,
+        DiagnosticRule source)
     {
         var probe = WindowsRegistryProbe.ProbeValue(id, hive, subKey, valueName, isManaged);
         bool isProtected = ProtectedPaths.IsProtectedRegistryKey(hive, subKey) ||
@@ -69,9 +72,49 @@ public sealed class RegistryDiagnosticsService
             Purpose = purpose,
             SideEffects = sideEffects,
             RecoveryProcedure = recovery,
-            IsProtectedOrManaged = isProtected
+            IsProtectedOrManaged = isProtected,
+            RemovalRuleId = !isManaged && !isProtected && probe.Exists &&
+                IsRemovableTarget(source, hive, valueName, probe.ValueKind) ? source.Id : null
         });
     }
+
+    public DiagnosticRule? CreateRemovalRule(RegistryDiagnosticFinding finding, IReadOnlyList<DiagnosticRule> rules)
+    {
+        var source = rules.FirstOrDefault(rule => rule.Id == finding.RemovalRuleId);
+        if (source is null || !finding.Exists || finding.CurrentValue is null ||
+            !IsRemovableTarget(source, finding.Hive, finding.ValueName, finding.ValueKind))
+            return null;
+
+        var target = DryRunBackupCoordinator.ResolveRegistryTargets(source).FirstOrDefault(entry =>
+            string.Equals(entry.Hive, finding.Hive, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(entry.SubKey, finding.SubKey, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(entry.ValueName, finding.ValueName, StringComparison.OrdinalIgnoreCase));
+        if (target is null || ProtectedPaths.IsProtectedRegistryKey(target.Hive, target.SubKey))
+            return null;
+
+        return source with
+        {
+            Id = source.Id + "-REMOVE-VALUE",
+            Title = $"Remove {target.ValueName}",
+            Category = RuleCategory.Debloat,
+            ExecutionMethod = AllowlistedExecutionMethod.DeleteRegistryValue,
+            TargetSpec = new RuleTargetSpec
+            {
+                RegistryTargets = [target with
+                {
+                    ValueKind = finding.ValueKind!,
+                    ExpectedCurrentValue = finding.CurrentValue
+                }]
+            }
+        };
+    }
+
+    private static bool IsRemovableTarget(DiagnosticRule source, string hive, string valueName, string? kind) =>
+        source.ExecutionEnabled && source.Reversible && !source.RequiresAdmin &&
+        source.ExecutionMethod is AllowlistedExecutionMethod.SetRegistryDword or AllowlistedExecutionMethod.SetRegistryString &&
+        (hive.Equals("HKEY_CURRENT_USER", StringComparison.OrdinalIgnoreCase) ||
+         hive.Equals("HKCU", StringComparison.OrdinalIgnoreCase)) &&
+        valueName is not ("" or "(Default)") && kind is "DWord" or "String";
 
     private static void AuditOrphanedUninstallEntries(List<RegistryDiagnosticFinding> findings)
     {

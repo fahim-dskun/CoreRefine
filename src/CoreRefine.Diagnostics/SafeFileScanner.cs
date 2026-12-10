@@ -1,3 +1,4 @@
+using CoreRefine.Core;
 using CoreRefine.Core.Models;
 using CoreRefine.Core.Safety;
 
@@ -18,7 +19,8 @@ public sealed class SafeFileScanner
         string pathTemplate,
         int minAgeHours,
         bool skipReparsePoints = true,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        RuleTargetSpec? targetSpec = null)
     {
         if (ProtectedPaths.ContainsParentTraversal(pathTemplate))
         {
@@ -164,6 +166,9 @@ public sealed class SafeFileScanner
             foreach (var file in files)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (targetSpec?.MatchesFileName(file) == false ||
+                    ProtectedPaths.IsProtectedCredentialOrSaveArtifact(file))
+                    continue;
                 try
                 {
                     var info = new FileInfo(file);
@@ -195,6 +200,7 @@ public sealed class SafeFileScanner
             }
         }
 
+        bool isOptional = targetSpec?.DefaultClassification == FileClassification.OptionalCleanup;
         return new FileScanSummary
         {
             RuleId = ruleId,
@@ -205,8 +211,8 @@ public sealed class SafeFileScanner
             TotalFilesInspected = totalFiles,
             EligibleFilesCount = eligibleFiles,
             EligibleBytes = eligibleBytes,
-            RecommendedBytes = eligibleBytes,
-            OptionalBytes = 0,
+            RecommendedBytes = isOptional ? 0 : eligibleBytes,
+            OptionalBytes = isOptional ? eligibleBytes : 0,
             RecentFilesSkippedCount = recentSkipped,
             ReparsePointsSkippedCount = reparseSkipped,
             Notes = anyAccessDenied

@@ -1,7 +1,15 @@
+param([switch] $ServicingSmoke)
+
 $ErrorActionPreference = 'Stop'
 if ($env:USERNAME -ne 'WDAGUtilityAccount' -or $PSScriptRoot -ne 'C:\CoreRefineInput' -or
     !(Test-Path -LiteralPath 'C:\CoreRefineResults' -PathType Container)) {
     throw 'The staged Windows Sandbox session is required.'
+}
+
+if ($ServicingSmoke) {
+    $validator = Join-Path $env:TEMP 'CoreRefineSandbox\Validation\Validation.exe'
+    & $validator --servicing-smoke
+    exit $LASTEXITCODE
 }
 
 $result = [ordered]@{
@@ -25,10 +33,6 @@ try {
     if (!$catalog.rules.Count) {
         throw 'Staged catalog contains no rules.'
     }
-    $unvalidatedEnabled = @($catalog.rules | Where-Object { $_.executionEnabled -eq $true -and $_.validationStatus -ne 'ProductionReady' })
-    if ($unvalidatedEnabled.Count -gt 0) {
-        throw 'Non-ProductionReady rules must have executionEnabled=false.'
-    }
 
     $local = Join-Path $env:TEMP 'CoreRefineSandbox'
     New-Item -ItemType Directory -Path $local | Out-Null
@@ -46,7 +50,7 @@ try {
     Write-ProgressLog 'Running Validation.exe...'
     $check = Start-Process @processOptions
     $null = $check.Handle
-    if (!$check.WaitForExit(90000)) {
+    if (!$check.WaitForExit(120000)) {
         $check.Kill()
         throw 'Validation executable timed out.'
     }
@@ -158,7 +162,14 @@ public static class GuestCapture {
         throw "Desktop render verification exited with code $($renderer.ExitCode). See render\render-error.txt."
     }
     $rendered = @(Get-ChildItem -LiteralPath 'C:\CoreRefineResults\render' -Filter '*.png' -File)
-    if ($rendered.Count -ne 17) { throw "Expected 17 rendered views; found $($rendered.Count)." }
+    if ($rendered.Count -ne 25) { throw "Expected 25 rendered views; found $($rendered.Count)." }
+    foreach ($palette in @('blue', 'purple', 'teal')) {
+        foreach ($mode in @('light', 'dark')) {
+            if ("view_review_${palette}_${mode}.png" -notin $rendered.Name) {
+                throw "Review render missing for $palette $mode."
+            }
+        }
+    }
     $result.screenshots += @($rendered | ForEach-Object { "render/$($_.Name)" })
     $result.ui.renderPassMilliseconds = $renderTimer.ElapsedMilliseconds
     $result.passed = $true

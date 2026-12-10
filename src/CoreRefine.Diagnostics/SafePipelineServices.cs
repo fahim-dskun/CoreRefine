@@ -104,7 +104,8 @@ public sealed class SafeRuleExecutor(
         OperationMode mode,
         SafetyCheckResult safety,
         RecoverySnapshot recovery,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IProgress<MaintenanceProgress>? progress = null)
     {
         if (!safety.IsAllowedForDryRun)
         {
@@ -132,10 +133,8 @@ public sealed class SafeRuleExecutor(
             };
         }
 
-        // Strict Live Execution Safety Gate:
         if (!safety.IsAllowedForLiveExecution ||
-            !rule.ExecutionEnabled ||
-            rule.ValidationStatus != ValidationStatus.ProductionReady)
+            (!rule.ExecutionEnabled && rule.ExecutionMethod != AllowlistedExecutionMethod.ReadOnlyInspection))
         {
             return new ExecutionStepResult
             {
@@ -179,7 +178,8 @@ public sealed class SafeRuleExecutor(
             case AllowlistedExecutionMethod.FlushDnsCache:
             case AllowlistedExecutionMethod.ResetWinsockCatalog:
             case AllowlistedExecutionMethod.ResetMicrosoftStoreCache:
-                return await ExecuteAllowlistedUtilityAsync(rule, cancellationToken);
+            case AllowlistedExecutionMethod.RunChkdskReadOnly:
+                return await ExecuteAllowlistedUtilityAsync(rule, progress, cancellationToken);
 
             default:
                 return new ExecutionStepResult
@@ -254,6 +254,8 @@ public sealed class SafeRuleExecutor(
             }))
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (rule.TargetSpec?.MatchesFileName(file) == false)
+                    continue;
                 try
                 {
                     if (ProtectedPaths.IsProtectedFilesystemPath(file) ||
@@ -282,7 +284,7 @@ public sealed class SafeRuleExecutor(
                         failedCount++;
                     }
                 }
-                catch
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     failedCount++;
                 }
@@ -327,6 +329,16 @@ public sealed class SafeRuleExecutor(
 
             foreach (var (target, backup) in changes)
             {
+                if (rule.ExecutionMethod == AllowlistedExecutionMethod.DeleteRegistryValue &&
+                    target.ExpectedCurrentValue is { } expected)
+                {
+                    var current = _registryWriter.ReadValue(target.Hive, target.SubKey, target.ValueName);
+                    if (!backup.ExistedBefore || backup.ValueKind != target.ValueKind ||
+                        backup.SerializedValue != expected || !current.Exists ||
+                        current.ValueKind != target.ValueKind || current.Value != expected)
+                        throw new InvalidOperationException("The value changed after review. Refresh Registry Diagnostics and try again.");
+                }
+
                 bool ok = rule.ExecutionMethod switch
                 {
                     AllowlistedExecutionMethod.SetRegistryDword => _registryWriter.SetDword(
@@ -410,38 +422,66 @@ public sealed class SafeRuleExecutor(
 
     private async Task<ExecutionStepResult> ExecuteAllowlistedUtilityAsync(
         DiagnosticRule rule,
+        IProgress<MaintenanceProgress>? progress,
         CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(rule.TargetSpec?.Executable))
+        (string Executable, string[] Arguments) invocation = rule.ExecutionMethod switch
         {
-            return new ExecutionStepResult
-            {
-                RuleId = rule.Id,
-                Mode = OperationMode.Live,
-                Status = OperationStatus.Skipped,
-                Succeeded = false,
-                WasSkipped = true,
-                Summary = "No allowlisted executable configured."
-            };
-        }
+            AllowlistedExecutionMethod.RunDismAnalyzeComponentStore =>
+                ("dism.exe", ["/Online", "/Cleanup-Image", "/AnalyzeComponentStore"]),
+            AllowlistedExecutionMethod.RunDismRestoreHealth =>
+                ("dism.exe", ["/Online", "/Cleanup-Image", "/RestoreHealth"]),
+            AllowlistedExecutionMethod.RunSfcScanNow => ("sfc.exe", ["/scannow"]),
+            AllowlistedExecutionMethod.FlushDnsCache => ("ipconfig.exe", ["/flushdns"]),
+            AllowlistedExecutionMethod.ResetWinsockCatalog => ("netsh.exe", ["winsock", "reset"]),
+            AllowlistedExecutionMethod.ResetMicrosoftStoreCache => ("wsreset.exe", []),
+            AllowlistedExecutionMethod.RunChkdskReadOnly =>
+                ("chkdsk.exe", [Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\')]),
+            _ => throw new InvalidOperationException($"No system utility is configured for {rule.ExecutionMethod}.")
+        };
 
+        progress?.Report(new MaintenanceProgress(rule.Title, null, null));
         var result = await _commandRunner.RunSystemUtilityAsync(
-            rule.TargetSpec.Executable,
-            rule.TargetSpec.Arguments ?? [],
+            invocation.Executable,
+            invocation.Arguments,
             dryRun: false,
-            TimeSpan.FromMinutes(10),
-            cancellationToken);
+            rule.IsServicingAction || rule.ExecutionMethod == AllowlistedExecutionMethod.RunDismAnalyzeComponentStore
+                ? TimeSpan.FromHours(2) : TimeSpan.FromMinutes(20),
+            cancellationToken,
+            (percent, remaining) => progress?.Report(new MaintenanceProgress(rule.Title, percent, remaining)));
+
+        var output = string.IsNullOrWhiteSpace(result.StandardError) ? result.StandardOutput : result.StandardError;
+        output = output.Trim();
+        bool sfc = rule.ExecutionMethod == AllowlistedExecutionMethod.RunSfcScanNow;
+        bool sfcUnresolved = sfc && HasUnresolvedSfcFindings(result.StandardOutput);
+        bool completed = result.Executed && result.ExitCode == 0 && !sfcUnresolved;
+        bool verified = completed && (!rule.IsServicingAction ||
+            sfc && result.StandardOutput.Contains("did not find any integrity violations", StringComparison.OrdinalIgnoreCase));
+        if (output.Length > 2500)
+        {
+            int firstFullLine = output.IndexOf('\n', output.Length - 2500);
+            output = firstFullLine < 0 ? output[^2500..] : output[(firstFullLine + 1)..].TrimStart();
+        }
 
         return new ExecutionStepResult
         {
             RuleId = rule.Id,
             Mode = OperationMode.Live,
-            Status = result.Executed && result.ExitCode == 0 ? OperationStatus.Completed : OperationStatus.PartialFailure,
-            Succeeded = result.Executed && result.ExitCode == 0,
+            Status = completed ? OperationStatus.Completed : OperationStatus.PartialFailure,
+            Succeeded = completed,
             WasSkipped = !result.Executed,
-            Summary = result.BlockedReason ?? $"Executed {rule.TargetSpec.Executable} (exit code {result.ExitCode})."
+            VerificationPassed = verified,
+            VerificationMessage = sfcUnresolved ? "Windows reports that some files could not be repaired." :
+                completed && !verified ? "Windows finished the command. Review its findings and any restart instructions." :
+                verified ? "Windows reported command completion." : null,
+            Summary = result.BlockedReason ?? $"{invocation.Executable} exited with code {result.ExitCode}.\n{output}".TrimEnd()
         };
     }
+
+    internal static bool HasUnresolvedSfcFindings(string output) =>
+        output.Contains("unable to fix some of them", StringComparison.OrdinalIgnoreCase) ||
+        output.Contains("could not perform the requested operation", StringComparison.OrdinalIgnoreCase) ||
+        output.Contains("could not start the repair service", StringComparison.OrdinalIgnoreCase);
 
     public Task<(bool Passed, string Message)> VerifyAsync(
         DiagnosticRule rule,
