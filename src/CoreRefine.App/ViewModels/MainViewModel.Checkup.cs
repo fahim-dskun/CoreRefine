@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.IO;
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -21,6 +23,7 @@ public sealed partial class MainViewModel
     private IReadOnlyList<ServiceDiagnostic> _serviceEvidence = [];
     private readonly Dictionary<string, long> _measuredBytes = new(StringComparer.OrdinalIgnoreCase);
     private bool _restartPendingForUpdates;
+    private BootPerformance _bootPerformance = BootPerformance.Empty;
     private bool _keepAreaHistoryOnRefresh;
     private IReadOnlyList<FileScanSummary> _fileScanEvidence = [];
 
@@ -292,6 +295,13 @@ public sealed partial class MainViewModel
         // 2. Start-up apps: CoreRefine doesn't switch these off itself, so point to Windows Settings.
         var startupApps = StartupEntries.Where(e => e.IsEnabled).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
         int startupCount = startupApps.Count;
+        var boot = _bootPerformance;
+        string startupNote = boot.NeedsAdministrator
+            ? "Windows only shows how much each app slows start-up to administrators. Restart CoreRefine as administrator to see it."
+            : boot.LastBootTime is { } last
+                ? $"Your last start-up took {last.TotalSeconds:0} seconds, measured by Windows." +
+                  (boot.DelaysByFileName.Count == 0 ? " Windows didn't flag any app as slowing it down in the last 30 days." : "")
+                : string.Empty;
         var startupArea = new CheckupArea
         {
             Key = "Startup",
@@ -306,10 +316,18 @@ public sealed partial class MainViewModel
             },
             SettingsSection = "Startup",
             SettingsLabel = "Choose start-up apps in Windows Settings",
-            LinesTitle = "Apps that open when you sign in"
+            LinesTitle = "Apps that open when you sign in",
+            StartupNote = startupNote,
+            OfferAdministrator = boot.NeedsAdministrator
         };
-        foreach (var app in startupApps)
-            startupArea.Lines.Add(new CheckupLine(app.Name, PlainLanguage.Publisher(app.Name, app.Publisher)));
+        var memory = RunningMemoryByProcessName();
+        var rows = startupApps.Select(app => BuildStartupRow(app, boot, memory))
+            .OrderByDescending(r => r.BootDelay ?? TimeSpan.Zero)
+            .ThenBy(r => r.Suggestion == StartupSuggestion.FineToTurnOff ? 0 : r.Suggestion == StartupSuggestion.YourChoice ? 1 : 2)
+            .ThenByDescending(r => r.MemoryBytes ?? 0)
+            .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase);
+        foreach (var row in rows)
+            startupArea.StartupApps.Add(row);
         AddArea(startupArea, []);
 
         // 3. Ads & suggestions: only settings that are not already the way we'd set them.
@@ -393,6 +411,54 @@ public sealed partial class MainViewModel
             SelectedCheckupArea = CheckupAreas.FirstOrDefault(a => a.Key == open.Key);
             RefreshAreaHistory();
         }
+    }
+
+    private static StartupAppRow BuildStartupRow(StartupEntryInfo app, BootPerformance boot, IReadOnlyDictionary<string, long> memory)
+    {
+        string name = app.Name;
+        string publisher = PlainLanguage.Publisher(app.Name, app.Publisher);
+        string? exe = app.ExecutablePath;
+        if (exe is { Length: > 0 } && File.Exists(exe) && !exe.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var info = FileVersionInfo.GetVersionInfo(exe);
+                // Prefer the program's own name when the start-up entry is a code like "GoogleChromeAutoLaunch_0963…".
+                if (!string.IsNullOrWhiteSpace(info.FileDescription) && LooksLikeCode(name))
+                    name = info.FileDescription.Trim();
+                if (!string.IsNullOrWhiteSpace(info.CompanyName))
+                    publisher = PlainLanguage.Publisher(name, info.CompanyName.Trim());
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        string fileName = Path.GetFileName(exe ?? string.Empty);
+        TimeSpan? delay = fileName.Length > 0 && boot.DelaysByFileName.TryGetValue(fileName, out var d) ? d.Delay : null;
+        long? bytes = fileName.Length > 0 && memory.TryGetValue(Path.GetFileNameWithoutExtension(fileName), out var m) ? m : null;
+        var (suggestion, reason) = StartupInsights.Suggest(app.Name, exe, publisher);
+        return new StartupAppRow(name, publisher, exe, suggestion, reason, delay, bytes, app.SourceLocation);
+    }
+
+    private static bool LooksLikeCode(string name) =>
+        name.Contains('_') || name.Count(char.IsDigit) >= 4 || (name.Contains('.') && !name.Contains(' '));
+
+    /// <summary>Memory each running program uses now, added up across its processes.</summary>
+    private static Dictionary<string, long> RunningMemoryByProcessName()
+    {
+        var result = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        foreach (var process in Process.GetProcesses())
+        {
+            using (process)
+            {
+                try
+                {
+                    result[process.ProcessName] = result.GetValueOrDefault(process.ProcessName) + process.WorkingSet64;
+                }
+                catch (InvalidOperationException) { }
+            }
+        }
+        return result;
     }
 
     private void AddArea(CheckupArea area, IEnumerable<CheckupItem> items)

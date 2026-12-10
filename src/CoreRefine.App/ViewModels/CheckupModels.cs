@@ -30,6 +30,11 @@ public sealed partial class CheckupArea : ObservableObject
 
     /// <summary>Everything the check looked at in this area, so the page can show its working.</summary>
     public string LinesTitle { get; init; } = "What we checked";
+    public ObservableCollection<StartupAppRow> StartupApps { get; } = [];
+    public bool HasStartupApps => StartupApps.Count > 0;
+    public string StartupNote { get; init; } = string.Empty;
+    public bool HasStartupNote => StartupNote.Length > 0;
+    public bool OfferAdministrator { get; init; }
     public ObservableCollection<CheckupLine> Lines { get; } = [];
     public bool HasLines => Lines.Count > 0;
 
@@ -41,6 +46,35 @@ public sealed partial class CheckupArea : ObservableObject
         OnPropertyChanged(nameof(FixText));
         OnPropertyChanged(nameof(HasChecked));
     }
+}
+
+/// <summary>An app that opens at sign-in, with what we measured about it and a labelled suggestion.</summary>
+public sealed record StartupAppRow(
+    string Name,
+    string Publisher,
+    string? ExecutablePath,
+    StartupSuggestion Suggestion,
+    string Reason,
+    TimeSpan? BootDelay,
+    long? MemoryBytes,
+    string StartsFrom)
+{
+    public string SuggestionText => Suggestion switch
+    {
+        StartupSuggestion.Keep => "Keep",
+        StartupSuggestion.FineToTurnOff => "Fine to turn off",
+        _ => "Your choice"
+    };
+    public bool IsKeep => Suggestion == StartupSuggestion.Keep;
+    public bool IsFineToTurnOff => Suggestion == StartupSuggestion.FineToTurnOff;
+    public bool HasPublisher => Publisher.Length > 0;
+    public bool HasBootDelay => BootDelay is not null;
+    public string BootDelayText => BootDelay is { } d
+        ? d.TotalSeconds >= 1 ? $"Slowed start-up by {d.TotalSeconds:0.#} s" : $"Slowed start-up by {d.TotalMilliseconds:0} ms"
+        : string.Empty;
+    public string MemoryText => MemoryBytes is { } bytes ? $"Using {DefaultIssueDetector.FormatBytes(bytes)} of memory now" : "Not running right now";
+    public string AccessibleName =>
+        $"{Name}{(HasPublisher ? ", " + Publisher : "")}. {(HasBootDelay ? BootDelayText + ". " : "")}{MemoryText}. Suggestion: {SuggestionText}. {Reason}";
 }
 
 /// <summary>One plain line of evidence, such as a folder that was scanned or an app that starts with Windows.</summary>

@@ -1000,6 +1000,7 @@ public sealed partial class MainViewModel : ObservableObject
                 var debloatRecover = _debloaterRecoveryService.AnalyzePotentialDebloaterBreakages(report.Evidence.Os);
                 var regAudit = _registryService.RunTargetedAudit(catalog.Rules, report.Evidence.Os);
                 var startups = new StartupManagerProbe().CollectStartupEntries();
+                var bootPerformance = StartupInsights.ReadBootPerformance();
                 var wizardPlans = _wizardService.BuildEvidenceBasedPlans(wu, gaming, debloatRecover);
 
                 System.Windows.Application.Current?.Dispatcher.Invoke(() =>
@@ -1012,6 +1013,7 @@ public sealed partial class MainViewModel : ObservableObject
                         ? $"Pending Reboot: {string.Join(", ", wu.PendingRebootReasons)}"
                         : "No pending system restart markers detected.";
                     _restartPendingForUpdates = wu.PendingRebootDetected;
+                    _bootPerformance = bootPerformance;
                     WuPauseStateDisplay = wu.UpdatesPaused
                         ? wu.PauseExpiryDescription ?? "Updates paused"
                         : "Windows Updates active (not paused).";

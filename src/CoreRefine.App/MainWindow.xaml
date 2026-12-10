@@ -101,6 +101,9 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="StartupAppItem" TargetType="ContentPresenter">
+            <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}" />
+        </Style>
         <Style TargetType="ListView">
             <Setter Property="Background" Value="{DynamicResource M3.SurfaceContainer}" />
             <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
@@ -639,6 +642,83 @@
                         <Border Style="{StaticResource M3.Card}" Margin="0,0,0,24" Visibility="{Binding ShowAreaNothingToFix, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="Nothing here needs fixing right now." Style="{StaticResource M3.Text.Body}" />
                         </Border>
+
+                        <!-- Start-up apps: icon, real name, what Windows measured, and a labelled suggestion -->
+                        <StackPanel Margin="0,0,0,24" Visibility="{Binding SelectedCheckupArea.HasStartupApps, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding SelectedCheckupArea.LinesTitle}" Style="{StaticResource M3.Text.Title}" />
+                            <TextBlock Text="Slowest first. Boot times come from Windows' own measurements. Keep / Fine to turn off is our suggestion, with the reason."
+                                       Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,2,0,10" />
+                            <Border Style="{StaticResource M3.Card.Outlined}" Padding="16,12" Margin="0,0,0,10"
+                                    Visibility="{Binding SelectedCheckupArea.HasStartupNote, Converter={StaticResource BoolToVis}}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:SymbolIcon Symbol="Timer24" FontSize="20" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource M3.OnSurfaceVariant}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedCheckupArea.StartupNote}" Style="{StaticResource M3.Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                    <ui:Button Grid.Column="2" Content="Restart as administrator" Style="{StaticResource M3.Button.Tonal}" Margin="16,0,0,0"
+                                               Visibility="{Binding SelectedCheckupArea.OfferAdministrator, Converter={StaticResource BoolToVis}}"
+                                               Command="{Binding RestartAsAdministratorCommand}" />
+                                </Grid>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding SelectedCheckupArea.StartupApps}" ItemContainerStyle="{StaticResource StartupAppItem}" AutomationProperties.Name="Apps that open when you sign in">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource M3.Card}" Padding="16,14" Margin="0,0,0,8">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource M3.SurfaceContainerHigh}" VerticalAlignment="Top">
+                                                    <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource M3.StartupIcon}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                                                    <TextBlock Style="{StaticResource M3.Text.TitleSmall}" TextWrapping="Wrap">
+                                                        <Run Text="{Binding Name, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Publisher}" Style="{StaticResource M3.Text.Caption}"
+                                                               Visibility="{Binding HasPublisher, Converter={StaticResource BoolToVis}}" />
+                                                    <WrapPanel Margin="0,8,0,4">
+                                                        <Border Style="{StaticResource M3.Tag.Accent}" Visibility="{Binding HasBootDelay, Converter={StaticResource BoolToVis}}">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <ui:SymbolIcon Symbol="Timer16" FontSize="14" Margin="0,0,6,0" />
+                                                                <TextBlock Text="{Binding BootDelayText}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Border Style="{StaticResource M3.Tag}">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <ui:SymbolIcon Symbol="Memory16" FontSize="14" Margin="0,0,6,0" />
+                                                                <TextBlock Text="{Binding MemoryText}" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </WrapPanel>
+                                                    <TextBlock Text="{Binding Reason}" Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <Border x:Name="SuggestionPill" Grid.Column="2" Style="{StaticResource M3.Tag}" Margin="16,0,0,0" VerticalAlignment="Top">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <ui:SymbolIcon x:Name="SuggestionIcon" Symbol="QuestionCircle16" FontSize="14" Margin="0,0,6,0" />
+                                                        <TextBlock Text="{Binding SuggestionText}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsKeep}" Value="True">
+                                                <Setter TargetName="SuggestionIcon" Property="Symbol" Value="ShieldCheckmark16" />
+                                                <Setter TargetName="SuggestionPill" Property="Style" Value="{StaticResource M3.Tag.Accent}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsFineToTurnOff}" Value="True">
+                                                <Setter TargetName="SuggestionIcon" Property="Symbol" Value="Power20" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
 
                         <!-- Everything the check looked at -->
                         <StackPanel Margin="0,0,0,24" Visibility="{Binding SelectedCheckupArea.HasLines, Converter={StaticResource BoolToVis}}">
