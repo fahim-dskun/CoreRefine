@@ -124,6 +124,13 @@ public partial class App : Application
                 window.UpdateLayout();
                 RenderElementToPng(window, Path.Combine(outputDir, $"checkup_{sec.ToLowerInvariant()}_{mode.ToLowerInvariant()}.png"));
             }
+            foreach (var area in vm.CheckupAreas.ToArray())
+            {
+                vm.OpenCheckupAreaCommand.Execute(area);
+                await Task.Delay(180);
+                window.UpdateLayout();
+                RenderElementToPng(window, Path.Combine(outputDir, $"area_{area.Key.ToLowerInvariant()}_{mode.ToLowerInvariant()}.png"));
+            }
         }
         vm.SelectedTheme = "Light";
 

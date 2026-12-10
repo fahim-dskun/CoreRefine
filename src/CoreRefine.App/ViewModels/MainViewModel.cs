@@ -1083,6 +1083,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var q in quarantine)
             QuarantineEntries.Add(q);
         HasQuarantinedCopies = QuarantineEntries.Any(entry => entry.CanRestore);
+        OnHistoryRefreshed();
     }
 
     private void ApplyReportToView(PipelineRunReport report)

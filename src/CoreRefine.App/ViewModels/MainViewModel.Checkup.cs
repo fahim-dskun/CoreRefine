@@ -21,6 +21,23 @@ public sealed partial class MainViewModel
     private IReadOnlyList<ServiceDiagnostic> _serviceEvidence = [];
     private readonly Dictionary<string, long> _measuredBytes = new(StringComparer.OrdinalIgnoreCase);
     private bool _restartPendingForUpdates;
+    private bool _keepAreaHistoryOnRefresh;
+    private IReadOnlyList<FileScanSummary> _fileScanEvidence = [];
+
+    /// <summary>Called after history is reloaded so an open area page shows the latest changes.</summary>
+    private void OnHistoryRefreshed()
+    {
+        if (IsAreaSection && !_keepAreaHistoryOnRefresh)
+            RefreshAreaHistory();
+        else if (IsAreaSection)
+        {
+            AreaSafeFolder.Clear();
+            if (SelectedCheckupArea is { Key: "Leftovers" } area)
+                foreach (var entry in QuarantineEntries.Where(e => e.CanRestore && area.RuleIds.Contains(e.RuleId)))
+                    AreaSafeFolder.Add(new SafeFolderRow(entry));
+            OnPropertyChanged(nameof(HasAreaSafeFolder));
+        }
+    }
 
     public ObservableCollection<CheckupArea> CheckupAreas { get; } = [];
     public ObservableCollection<CheckupItem> CheckupItems { get; } = [];
@@ -53,7 +70,7 @@ public sealed partial class MainViewModel
     public bool CanFixCheckup => !IsBusy && CheckedItemCount > 0;
 
     /// <summary>The everyday screens speak for themselves, so the technical status line is hidden there.</summary>
-    public bool ShowStatusBanner => !(IsHomeSection || IsResultsSection || IsDetailsSection || IsDoneSection);
+    public bool ShowStatusBanner => !(IsHomeSection || IsResultsSection || IsDetailsSection || IsDoneSection || IsAreaSection);
 
     private void NotifyCheckupSections()
     {
@@ -61,6 +78,61 @@ public sealed partial class MainViewModel
         OnPropertyChanged(nameof(IsResultsSection));
         OnPropertyChanged(nameof(IsDetailsSection));
         OnPropertyChanged(nameof(IsDoneSection));
+        OnPropertyChanged(nameof(IsAreaSection));
+    }
+
+    // ----- One area's page: what was found, where, and what CoreRefine changed before -----
+
+    [ObservableProperty] private CheckupArea? _selectedCheckupArea;
+    public bool IsAreaSection => SelectedSection == "Area";
+    public ObservableCollection<CheckupOutcome> AreaHistory { get; } = [];
+    public ObservableCollection<SafeFolderRow> AreaSafeFolder { get; } = [];
+    public bool HasAreaHistory => AreaHistory.Count > 0;
+    public bool HasAreaSafeFolder => AreaSafeFolder.Count > 0;
+    public bool ShowAreaSafeFolderSection => SelectedCheckupArea?.Key == "Leftovers";
+    public bool HasAreaItems => SelectedCheckupArea?.HasItems == true;
+    public bool ShowAreaNothingToFix => SelectedCheckupArea is { HasItems: false, HasSettingsShortcut: false };
+
+    [RelayCommand]
+    private void OpenCheckupArea(CheckupArea? area)
+    {
+        if (area is null)
+            return;
+        SelectedCheckupArea = area;
+        RefreshAreaHistory();
+        SelectedSection = "Area";
+    }
+
+    partial void OnSelectedCheckupAreaChanged(CheckupArea? value)
+    {
+        OnPropertyChanged(nameof(ShowAreaSafeFolderSection));
+        OnPropertyChanged(nameof(HasAreaItems));
+        OnPropertyChanged(nameof(ShowAreaNothingToFix));
+    }
+
+    private void RefreshAreaHistory()
+    {
+        AreaHistory.Clear();
+        AreaSafeFolder.Clear();
+        if (SelectedCheckupArea is { } area)
+        {
+            foreach (var row in OperationHistory
+                         .Where(r => r.Mode == OperationMode.Live && area.RuleIds.Contains(r.RuleId))
+                         .OrderByDescending(r => r.TimestampUtc)
+                         .Take(30))
+            {
+                string title = _maintenanceOptions.TryGetValue(row.RuleId, out var option) ? PlainLanguage.Title(option) : row.RuleTitle;
+                string when = row.TimestampUtc.ToLocalTime().ToString("d MMM yyyy, HH:mm");
+                bool ok = row.Record.Succeeded && row.Status is OperationStatus.Completed or OperationStatus.PartialFailure;
+                AreaHistory.Add(new CheckupOutcome(title, ok ? $"Changed on {when}." : $"Tried on {when}, but it didn't finish.", ok, ok ? row : null));
+            }
+
+            if (area.Key == "Leftovers")
+                foreach (var entry in QuarantineEntries.Where(e => e.CanRestore && area.RuleIds.Contains(e.RuleId)))
+                    AreaSafeFolder.Add(new SafeFolderRow(entry));
+        }
+        OnPropertyChanged(nameof(HasAreaHistory));
+        OnPropertyChanged(nameof(HasAreaSafeFolder));
     }
 
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(CanFixCheckup));
@@ -84,12 +156,12 @@ public sealed partial class MainViewModel
     private void ShowCheckupDetails() => SelectedSection = "Details";
 
     [RelayCommand]
-    private async Task FixCheckupAsync()
+    private async Task FixCheckupAsync(CheckupArea? onlyArea)
     {
-        if (!CanFixCheckup)
+        var chosen = (onlyArea?.Items.Where(i => i.IsChecked) ?? CheckedCheckupItems).ToArray();
+        if (IsBusy || chosen.Length == 0)
             return;
 
-        var chosen = CheckedCheckupItems.ToArray();
         foreach (var option in _maintenanceOptions.Values)
             option.IsSelected = false;
         foreach (var item in chosen)
@@ -144,11 +216,16 @@ public sealed partial class MainViewModel
         try
         {
             var (succeeded, message) = await _recoveryService.UndoOperationAsync(row.Record);
-            int index = CheckupOutcomes.IndexOf(outcome);
-            if (index >= 0)
-                CheckupOutcomes[index] = succeeded
-                    ? outcome with { Result = "Put back the way it was.", History = null, WasUndone = true }
-                    : outcome with { Result = $"Couldn't put this back. {message}" };
+            _keepAreaHistoryOnRefresh = true;
+            var updated = succeeded
+                ? outcome with { Result = "Put back the way it was.", History = null, WasUndone = true }
+                : outcome with { Result = $"Couldn't put this back. {message}" };
+            foreach (var list in new[] { CheckupOutcomes, AreaHistory })
+            {
+                int index = list.IndexOf(outcome);
+                if (index >= 0)
+                    list[index] = updated;
+            }
             StatusBanner = message;
             await RefreshHistoryCollectionsAsync();
         }
@@ -158,6 +235,7 @@ public sealed partial class MainViewModel
         }
         finally
         {
+            _keepAreaHistoryOnRefresh = false;
             IsBusy = false;
         }
     }
@@ -166,6 +244,7 @@ public sealed partial class MainViewModel
     {
         _registryProbes = report.Evidence.RegistryProbes;
         _serviceEvidence = report.Evidence.Services;
+        _fileScanEvidence = report.Evidence.FileScans;
         _measuredBytes.Clear();
         foreach (var scan in report.Evidence.FileScans)
             _measuredBytes[scan.RuleId] = _measuredBytes.GetValueOrDefault(scan.RuleId) + scan.RecommendedBytes;
@@ -185,24 +264,37 @@ public sealed partial class MainViewModel
                      o.Rule.ExecutionMethod != nameof(AllowlistedExecutionMethod.ReadOnlyInspection)))
         {
             long bytes = _measuredBytes.GetValueOrDefault(option.Rule.Id);
-            if (bytes > 0)
-                leftovers.Add(new CheckupItem(option, bytes));
+            if (bytes <= 0)
+                continue;
+            var locations = _fileScanEvidence
+                .Where(f => f.RuleId.Equals(option.Rule.Id, StringComparison.OrdinalIgnoreCase) && f.RecommendedBytes > 0)
+                .OrderByDescending(f => f.RecommendedBytes)
+                .Select(f => new CheckupLine(f.ResolvedPath,
+                    $"{f.EligibleFilesCount:N0} old files · {DefaultIssueDetector.FormatBytes(f.RecommendedBytes)}" +
+                    (f.RecentFilesSkippedCount > 0 ? $" · {f.RecentFilesSkippedCount:N0} recent files left alone" : "")))
+                .ToList();
+            leftovers.Add(new CheckupItem(option, bytes) { Locations = locations });
         }
         long leftoverBytes = leftovers.Sum(i => i.MeasuredBytes);
-        AddArea(new CheckupArea
+        var leftoverArea = new CheckupArea
         {
+            Key = "Leftovers",
             Title = "Leftover files",
             Icon = SymbolRegular.Broom24,
             NeedsLook = leftoverBytes >= LeftoverFilesWorthALookBytes,
             Summary = leftoverBytes > 0
                 ? $"{DefaultIssueDetector.FormatBytes(leftoverBytes)} of files apps and Windows no longer need."
-                : "No old leftover files found."
-        }, leftovers.OrderByDescending(i => i.MeasuredBytes));
+                : "No old leftover files found.",
+            RuleIds = _loadedRules.Where(r => r.Category == RuleCategory.Cleaner).Select(r => r.Id).ToHashSet(StringComparer.OrdinalIgnoreCase)
+        };
+        AddArea(leftoverArea, leftovers.OrderByDescending(i => i.MeasuredBytes));
 
         // 2. Start-up apps: CoreRefine doesn't switch these off itself, so point to Windows Settings.
-        int startupCount = StartupEntries.Count(e => e.IsEnabled);
-        AddArea(new CheckupArea
+        var startupApps = StartupEntries.Where(e => e.IsEnabled).OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase).ToList();
+        int startupCount = startupApps.Count;
+        var startupArea = new CheckupArea
         {
+            Key = "Startup",
             Title = "Start-up speed",
             Icon = SymbolRegular.Flash24,
             NeedsLook = startupCount >= StartupAppsWorthALook,
@@ -213,17 +305,29 @@ public sealed partial class MainViewModel
                 _ => $"{startupCount} apps open by themselves when you sign in. Turning off ones you don't need helps your PC start faster."
             },
             SettingsSection = "Startup",
-            SettingsLabel = "Choose start-up apps"
-        }, []);
+            SettingsLabel = "Choose start-up apps in Windows Settings",
+            LinesTitle = "Apps that open when you sign in"
+        };
+        foreach (var app in startupApps)
+            startupArea.Lines.Add(new CheckupLine(app.Name, PlainLanguage.Publisher(app.Name, app.Publisher)));
+        AddArea(startupArea, []);
 
         // 3. Ads & suggestions: only settings that are not already the way we'd set them.
-        var ads = _maintenanceOptions.Values
+        var adsOptions = _maintenanceOptions.Values
             .Where(o => PlainLanguage.AdsAndSuggestionRules.Contains(o.Rule.Id) && o.Rule.IsLiveExecutionEnabled)
-            .Where(o => _loadedRules.FirstOrDefault(r => r.Id == o.Rule.Id) is { } rule && RegistryTargetState.NeedsChange(rule, _registryProbes))
-            .Select(o => new CheckupItem(o, 0))
             .ToList();
-        AddArea(new CheckupArea
+        var ads = new List<CheckupItem>();
+        var alreadyOff = new List<CheckupLine>();
+        foreach (var option in adsOptions)
         {
+            if (_loadedRules.FirstOrDefault(r => r.Id == option.Rule.Id) is { } rule && RegistryTargetState.NeedsChange(rule, _registryProbes))
+                ads.Add(new CheckupItem(option, 0));
+            else
+                alreadyOff.Add(new CheckupLine(PlainLanguage.Title(option), "Already done on this PC"));
+        }
+        var adsArea = new CheckupArea
+        {
+            Key = "Ads",
             Title = "Ads & suggestions",
             Icon = SymbolRegular.Megaphone24,
             NeedsLook = ads.Count > 0,
@@ -232,8 +336,13 @@ public sealed partial class MainViewModel
                 0 => "Windows ads and suggestions are already turned off.",
                 1 => "1 Windows setting shows you ads or suggestions.",
                 _ => $"{ads.Count} Windows settings show you ads or suggestions."
-            }
-        }, ads);
+            },
+            RuleIds = PlainLanguage.AdsAndSuggestionRules,
+            LinesTitle = "Already turned off"
+        };
+        foreach (var line in alreadyOff)
+            adsArea.Lines.Add(line);
+        AddArea(adsArea, ads);
 
         // 4. Windows health: things Windows itself reports. Fixed in Windows, not by CoreRefine.
         var updateServices = _loadedRules
@@ -249,15 +358,20 @@ public sealed partial class MainViewModel
             healthNotes.Add("Windows needs a restart to finish installing updates.");
         if (interruptedOperations > 0)
             healthNotes.Add("A change CoreRefine was making didn't finish. Open Undo & history to check it.");
-        AddArea(new CheckupArea
+        var healthArea = new CheckupArea
         {
+            Key = "Health",
             Title = "Windows health",
             Icon = SymbolRegular.HeartPulse24,
             NeedsLook = healthNotes.Count > 0,
             Summary = healthNotes.Count == 0 ? "Windows Update is on and nothing is waiting for a restart." : string.Join(" ", healthNotes),
             SettingsSection = healthNotes.Count > 0 ? "Update" : null,
             SettingsLabel = "Open Windows Update"
-        }, []);
+        };
+        healthArea.Lines.Add(new CheckupLine("Windows Update", updatesTurnedOff ? "Part of it is switched off" : "Switched on"));
+        healthArea.Lines.Add(new CheckupLine("Restart to finish updates", _restartPendingForUpdates ? "Needed" : "Not needed"));
+        healthArea.Lines.Add(new CheckupLine("Unfinished CoreRefine changes", interruptedOperations == 0 ? "None" : interruptedOperations.ToString()));
+        AddArea(healthArea, []);
 
         int good = CheckupAreas.Count(a => !a.NeedsLook);
         int look = CheckupAreas.Count - good;
@@ -274,6 +388,11 @@ public sealed partial class MainViewModel
             : "We only looked. Nothing needs fixing right now.";
         HasCheckup = true;
         UpdateCheckedItems();
+        if (SelectedCheckupArea is { } open)
+        {
+            SelectedCheckupArea = CheckupAreas.FirstOrDefault(a => a.Key == open.Key);
+            RefreshAreaHistory();
+        }
     }
 
     private void AddArea(CheckupArea area, IEnumerable<CheckupItem> items)
@@ -298,6 +417,8 @@ public sealed partial class MainViewModel
         CheckedCheckupItems.Clear();
         foreach (var item in CheckupItems.Where(i => i.IsChecked))
             CheckedCheckupItems.Add(item);
+        foreach (var area in CheckupAreas)
+            area.CheckedCount = area.Items.Count(i => i.IsChecked);
         OnPropertyChanged(nameof(CheckedItemCount));
         OnPropertyChanged(nameof(FixButtonText));
         OnPropertyChanged(nameof(CheckedSummary));

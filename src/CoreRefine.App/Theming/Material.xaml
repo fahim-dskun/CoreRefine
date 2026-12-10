@@ -197,6 +197,43 @@
         <Setter Property="TextElement.Foreground" Value="{DynamicResource M3.OnSecondaryContainer}" />
     </Style>
 
+    <!-- A whole card that opens something. Don't put other buttons inside it. -->
+    <Style x:Key="M3.Card.Button" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource M3.SurfaceContainer}" />
+        <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource M3.FocusVisual}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid SnapsToDevicePixels="True">
+                        <Border x:Name="Bg" CornerRadius="{DynamicResource M3.Shape.Medium}" Background="{TemplateBinding Background}"
+                                BorderThickness="1" BorderBrush="Transparent" />
+                        <Border x:Name="State" CornerRadius="{DynamicResource M3.Shape.Medium}" Background="Transparent" />
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.HoverOverlay}" />
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource M3.OutlineVariant}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="State" Property="Background" Value="{DynamicResource M3.PressedOverlay}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource M3.FocusRing}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- ===== Buttons (work on Button and ui:Button) ===== -->
     <Style x:Key="M3.Button.Base" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource M3.FontFamily}" />

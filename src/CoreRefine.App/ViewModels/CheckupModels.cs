@@ -8,8 +8,9 @@ using Wpf.Ui.Controls;
 namespace CoreRefine.App.ViewModels;
 
 /// <summary>One area of the PC check-up, such as "Leftover files", written for people who don't know Windows internals.</summary>
-public sealed class CheckupArea
+public sealed partial class CheckupArea : ObservableObject
 {
+    public required string Key { get; init; }
     public required string Title { get; init; }
     public required SymbolRegular Icon { get; init; }
     public required bool NeedsLook { get; init; }
@@ -23,12 +24,43 @@ public sealed class CheckupArea
     public string? SettingsSection { get; init; }
     public string? SettingsLabel { get; init; }
     public bool HasSettingsShortcut => SettingsSection is not null;
+
+    /// <summary>Rules whose past changes belong to this area, for its history list.</summary>
+    public IReadOnlySet<string> RuleIds { get; init; } = new HashSet<string>();
+
+    /// <summary>Everything the check looked at in this area, so the page can show its working.</summary>
+    public string LinesTitle { get; init; } = "What we checked";
+    public ObservableCollection<CheckupLine> Lines { get; } = [];
+    public bool HasLines => Lines.Count > 0;
+
+    [ObservableProperty] private int _checkedCount;
+    public string FixText => CheckedCount switch { 0 => "Nothing chosen", 1 => "Fix 1 item", var n => $"Fix {n} items" };
+    public bool HasChecked => CheckedCount > 0;
+    partial void OnCheckedCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(FixText));
+        OnPropertyChanged(nameof(HasChecked));
+    }
+}
+
+/// <summary>One plain line of evidence, such as a folder that was scanned or an app that starts with Windows.</summary>
+public sealed record CheckupLine(string Title, string Detail);
+
+/// <summary>A file CoreRefine moved to the safe folder, shown so people can see exactly what was removed.</summary>
+public sealed record SafeFolderRow(QuarantineManifestEntry Entry)
+{
+    public string Name => System.IO.Path.GetFileName(Entry.OriginalPath);
+    public string Folder => System.IO.Path.GetDirectoryName(Entry.OriginalPath) ?? Entry.OriginalPath;
+    public string Detail => $"{DefaultIssueDetector.FormatBytes(Entry.SizeBytes)} · moved {Entry.QuarantinedAtUtc.ToLocalTime():d MMM yyyy, HH:mm}";
+    public bool CanRestore => Entry.CanRestore;
 }
 
 /// <summary>A fix the user can tick on the results screen. Wraps the engine's <see cref="MaintenanceOption"/>.</summary>
 public sealed partial class CheckupItem(MaintenanceOption option, long measuredBytes) : ObservableObject
 {
     public MaintenanceOption Option { get; } = option;
+    public IReadOnlyList<CheckupLine> Locations { get; init; } = [];
+    public bool HasLocations => Locations.Count > 0;
     public long MeasuredBytes { get; } = measuredBytes;
     [ObservableProperty] private bool _isChecked = true;
 
@@ -127,6 +159,18 @@ public static class PlainLanguage
         return rule.Reversibility == "Reversible"
             ? "CoreRefine saves what it changes first, so Undo puts it back."
             : "Windows runs a repair. This can't be undone.";
+    }
+
+    /// <summary>The publisher to show next to a start-up app, or a plain note when Windows doesn't record a real one.</summary>
+    public static string Publisher(string name, string? publisher)
+    {
+        if (string.IsNullOrWhiteSpace(publisher) ||
+            publisher.Equals(name, StringComparison.OrdinalIgnoreCase) ||
+            publisher is "Application" or "Startup Shortcut" or "Drivers" ||
+            char.IsDigit(publisher[0]) ||
+            publisher.StartsWith("app-", StringComparison.OrdinalIgnoreCase))
+            return "";
+        return publisher;
     }
 
     public static string Result(ExecutionStepResult result)
