@@ -141,7 +141,7 @@ public sealed class SafetyValidatorTests
     }
 
     [Fact]
-    public void Validate_BlocksLiveExecutionWhenNotProductionReadyOrDisabled()
+    public void Validate_DisabledModificationsStillRequireASupportedAction()
     {
         var rule = CreateRule(
             status: ValidationStatus.DocumentedCandidate,
@@ -152,7 +152,6 @@ public sealed class SafetyValidatorTests
 
         Assert.True(result.IsAllowedForDryRun);
         Assert.False(result.IsAllowedForLiveExecution);
-        Assert.Contains(SafetyOutcome.BlockedNotProductionReady, result.Outcomes);
         Assert.Contains(SafetyOutcome.BlockedExecutionDisabled, result.Outcomes);
     }
 
@@ -173,17 +172,42 @@ public sealed class SafetyValidatorTests
     }
 
     [Theory]
-    [InlineData(19045, false)]
+    [InlineData(19045, true)]
     [InlineData(26100, true)]
-    [InlineData(26200, false)]
-    public void Validate_SeparatesPreviewCompatibilityFromLiveEvidence(int build, bool allowed)
+    [InlineData(26200, true)]
+    [InlineData(26400, false)]
+    public void Validate_UsesFeatureCompatibilityRatherThanTestedBuildList(int build, bool allowed)
     {
-        var rule = CreateRule(status: ValidationStatus.ProductionReady, executionEnabled: true)
-            with { LiveValidatedBuilds = [26100] };
+        var rule = CreateRule(status: ValidationStatus.DocumentedCandidate, executionEnabled: true)
+            with { LiveValidatedBuilds = [26100], WindowsCompatibility = new() { MinBuild = 19045, MaxBuild = 26300 } };
         var result = _validator.Validate(rule, CreateOs() with { BuildNumber = build });
 
-        Assert.True(result.IsAllowedForDryRun);
         Assert.Equal(allowed, result.IsAllowedForLiveExecution);
-        Assert.Equal(!allowed, result.Outcomes.Contains(SafetyOutcome.BlockedUnvalidatedBuild));
+        Assert.Equal(allowed, result.IsAllowedForDryRun);
+    }
+
+    [Fact]
+    public void Validate_AllowsReadOnlyChecksWithoutElevation()
+    {
+        var rule = CreateRule(method: AllowlistedExecutionMethod.ReadOnlyInspection,
+            requiresAdmin: true, executionEnabled: false);
+        Assert.True(_validator.Validate(rule, CreateOs(isElevated: false)).IsAllowedForLiveExecution);
+    }
+
+    [Fact]
+    public void Validate_ManagesUpdateCacheSeparatelyFromWindowsRepairs()
+    {
+        var rule = CreateRule(category: RuleCategory.WindowsUpdate,
+            method: AllowlistedExecutionMethod.ResetWindowsUpdateCache, requiresAdmin: true);
+        var os = CreateOs() with { HasWindowsUpdatePolicyOverride = true };
+        var result = _validator.Validate(rule, os);
+        Assert.False(result.IsAllowedForLiveExecution);
+        Assert.Contains(SafetyOutcome.BlockedManagedDevice, result.Outcomes);
+
+        var repair = CreateRule(category: RuleCategory.SystemRepair,
+            method: AllowlistedExecutionMethod.RunDismRestoreHealth, requiresAdmin: true);
+        Assert.True(_validator.Validate(repair, os).IsAllowedForLiveExecution);
+        Assert.Contains(SafetyOutcome.BlockedRequiresElevation,
+            _validator.Validate(repair, os with { IsElevated = false }).Outcomes);
     }
 }

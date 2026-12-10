@@ -18,8 +18,8 @@ The app composes the modules. The rules, diagnostics, and storage libraries depe
 
 1. Collect read-only evidence and match it against the catalog.
 2. Build recommendations with impact, risk, and recovery details.
-3. Check compatibility, managed policy, rule maturity, and the exact targets.
-4. Preview the plan and obtain explicit confirmation for selected live actions.
+3. Check Windows feature requirements, permissions, device policy, and exact targets.
+4. Run actions explicitly selected by the user. Preview is optional, and Windows servicing has a separate confirmation.
 5. Persist recovery data before writing a setting or moving a file.
 6. Execute the typed, allowlisted operation and verify the result by reading back state.
 7. Record the outcome and expose safe undo or manual review in Recovery.

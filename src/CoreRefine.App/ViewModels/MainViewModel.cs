@@ -8,6 +8,7 @@ using CoreRefine.Core.Interfaces;
 using CoreRefine.Core.Models;
 using CoreRefine.Diagnostics;
 using CoreRefine.App.Theming;
+using Wpf.Ui.Controls;
 
 namespace CoreRefine.App.ViewModels;
 
@@ -63,7 +64,15 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _isAdvancedView;
     [ObservableProperty] private string _selectedProfile = "Recommended";
     [ObservableProperty] private string _selectedDebloatCategory = "All";
-    [ObservableProperty] private string _reviewSummary = "Choose options below to preview or apply validated maintenance changes.";
+    [ObservableProperty] private string _reviewSummary = "Choose the actions you want to run.";
+    [ObservableProperty] private string _registryActionStatus = "";
+    [ObservableProperty] private bool _isMaintenanceRunning;
+    [ObservableProperty] private bool _isRepairProgressIndeterminate = true;
+    [ObservableProperty] private double _repairProgressPercent;
+    [ObservableProperty] private string _repairProgressAction = "";
+    [ObservableProperty] private string _repairProgressEstimate = "";
+    [ObservableProperty] private string _repairProgressElapsed = "";
+    [ObservableProperty] private bool _hasQuarantinedCopies;
 
     public IReadOnlyList<string> MaintenanceProfiles { get; } = ["Recommended", "Gaming", "Minimal Windows", "Custom"];
     public IReadOnlyList<string> DebloatCategories { get; } =
@@ -93,16 +102,18 @@ public sealed partial class MainViewModel : ObservableObject
     public string SelectionLabel => $"Review selected ({SelectedOptions.Count})";
     public bool CanPreviewSelection => !IsBusy && HasPreviewSelection;
     public bool CanApplySelection => !IsBusy && HasLiveApplySelection;
+    public bool ShowAdministratorAction => !IsBusy && SelectedOptions.Any(option => option.Rule.NeedsAdministrator);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotBusy))]
     [NotifyPropertyChangedFor(nameof(CanPreviewSelection))]
     [NotifyPropertyChangedFor(nameof(CanApplySelection))]
+    [NotifyPropertyChangedFor(nameof(ShowAdministratorAction))]
     private bool _isBusy;
 
     public bool IsNotBusy => !IsBusy;
 
-    [ObservableProperty] private string _statusBanner = "Ready. Read-only diagnostics active; only validated rules can modify the system.";
+    [ObservableProperty] private string _statusBanner = "Ready to scan or choose maintenance actions.";
     [ObservableProperty] private string _catalogVersion = "Not loaded";
     [ObservableProperty] private string _osDisplay = "Collecting...";
     [ObservableProperty] private string _privilegeDisplay = "Standard User";
@@ -334,6 +345,7 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(HasLiveApplySelection));
         OnPropertyChanged(nameof(CanPreviewSelection));
         OnPropertyChanged(nameof(CanApplySelection));
+        OnPropertyChanged(nameof(ShowAdministratorAction));
     }
 
     private void OnReviewOptionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
@@ -347,7 +359,7 @@ public sealed partial class MainViewModel : ObservableObject
         int totalSelected = SelectedOptions.Count;
         ReviewSummary = totalSelected == 0
             ? "Choose options below to preview or apply."
-            : $"{totalSelected} option(s) selected ({readySelected} validated for live execution).";
+            : $"{totalSelected} selected. {readySelected} can run on this PC.";
     }
 
     [RelayCommand]
@@ -382,7 +394,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ApplyValidatedSelectionAsync()
+    private async Task ApplySelectionAsync()
     {
         if (IsBusy || !HasLiveApplySelection)
             return;
@@ -394,34 +406,49 @@ public sealed partial class MainViewModel : ObservableObject
         if (eligibleOptions.Length == 0)
             return;
 
-        var detailsLines = eligibleOptions.Select(o =>
-            $"- {o.Title} ({o.Rule.Reversibility}): {o.Rule.Description}\n  Side effects: {o.Rule.SideEffects}\n  Recovery: {o.Rule.RecoveryProcedure}");
-
         int previewOnlyCount = SelectedOptions.Count - eligibleOptions.Length;
-        string prompt =
-            $"CoreRefine will apply {eligibleOptions.Length} validated change(s) to your system:\n\n" +
-            string.Join("\n\n", detailsLines) +
-            $"\n\n{previewOnlyCount} preview-only selection(s) will be skipped. Backups are saved before execution. Continue?";
-
-        var confirmation = System.Windows.MessageBox.Show(
-            System.Windows.Application.Current.MainWindow,
-            prompt,
-            "Confirm validated maintenance changes",
-            System.Windows.MessageBoxButton.YesNo,
-            System.Windows.MessageBoxImage.Question,
-            System.Windows.MessageBoxResult.No);
-
-        if (confirmation != System.Windows.MessageBoxResult.Yes)
+        var approvedIds = eligibleOptions.Select(o => o.Rule.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var selectedRules = _loadedRules.Where(rule => approvedIds.Contains(rule.Id)).ToArray();
+        var repairs = selectedRules.Where(rule => rule.IsServicingAction).Select(rule => rule.Title).ToArray();
+        if (repairs.Length > 0 && System.Windows.MessageBox.Show(
+                System.Windows.Application.Current.MainWindow,
+                $"{string.Join("\n", repairs)}\n\nWindows repair can take several minutes and may require a restart. CoreRefine cannot undo servicing changes.",
+                "Run Windows repair?",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question,
+                System.Windows.MessageBoxResult.No) != System.Windows.MessageBoxResult.Yes)
             return;
 
-        var approvedIds = eligibleOptions.Select(o => o.Rule.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         IsBusy = true;
         PreviewResults.Clear();
-        ReviewSummary = "Backing up current state, applying validated changes, and verifying results...";
+        ReviewSummary = "Running selected actions and checking results...";
+        IsMaintenanceRunning = true;
+        IsRepairProgressIndeterminate = true;
+        RepairProgressPercent = 0;
+        RepairProgressAction = "Preparing selected actions";
+        RepairProgressEstimate = "Waiting for progress from Windows";
+        RepairProgressElapsed = "Elapsed 00:00:00";
+        var elapsed = Stopwatch.StartNew();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        timer.Tick += (_, _) => RepairProgressElapsed = "Elapsed " + elapsed.Elapsed.ToString(@"hh\:mm\:ss");
+        timer.Start();
+        var progress = new Progress<MaintenanceProgress>(update =>
+        {
+            if (!IsMaintenanceRunning)
+                return;
+            RepairProgressAction = update.Action;
+            IsRepairProgressIndeterminate = update.Percent is null;
+            RepairProgressPercent = update.Percent ?? 0;
+            RepairProgressEstimate = update.EstimatedRemaining is TimeSpan remaining
+                ? remaining == TimeSpan.Zero ? "Windows is finishing and reporting the result." :
+                    $"About {Math.Max(1, Math.Ceiling(remaining.TotalMinutes))} min left"
+                : "Estimating time from Windows progress…";
+        });
 
         try
         {
-            var report = await _pipeline.RunAsync(_loadedRules, OperationMode.Live, approvedIds);
+            var report = await Task.Run(() =>
+                _pipeline.RunAsync(_loadedRules, OperationMode.Live, approvedIds, progress: progress));
             ApplyReportToView(report);
             foreach (var result in report.ExecutionResults.Where(result => result.Succeeded && result.VerificationPassed))
                 _maintenanceOptions[result.RuleId].IsSelected = false;
@@ -446,6 +473,58 @@ public sealed partial class MainViewModel : ObservableObject
         {
             ReviewSummary = $"Execution stopped with an error: {ex.Message}";
             StatusBanner = ReviewSummary;
+        }
+        finally
+        {
+            timer.Stop();
+            IsMaintenanceRunning = false;
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void RestartAsAdministrator()
+    {
+        if (IsBusy || Environment.ProcessPath is not { } executable)
+            return;
+        try
+        {
+            using var elevated = Process.Start(new ProcessStartInfo(executable)
+            {
+                UseShellExecute = true,
+                Verb = "runas",
+                WorkingDirectory = AppContext.BaseDirectory
+            });
+            if (elevated is not null)
+                System.Windows.Application.Current.Shutdown();
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            StatusBanner = "Administrator launch was cancelled or denied by Windows.";
+        }
+    }
+
+    [RelayCommand]
+    private async Task RemoveRegistryValueAsync(RegistryDiagnosticFinding? finding)
+    {
+        if (IsBusy || finding is null || _registryService.CreateRemovalRule(finding, _loadedRules) is not { } rule)
+            return;
+        IsBusy = true;
+        try
+        {
+            var report = await Task.Run(() => _pipeline.RunAsync([rule], OperationMode.Live, new HashSet<string> { rule.Id }));
+            var result = report.ExecutionResults.Single();
+            RegistryActionStatus = result.VerificationPassed && result.Succeeded
+                ? $"Removed {finding.ValueName}. Use Recovery to restore it." : result.Summary;
+            var refreshed = await Task.Run(() => _registryService.RunTargetedAudit(_loadedRules, report.Evidence.Os));
+            RegistryFindings.Clear();
+            foreach (var entry in refreshed)
+                RegistryFindings.Add(entry);
+            await RefreshHistoryCollectionsAsync();
+        }
+        catch (Exception ex)
+        {
+            RegistryActionStatus = $"Could not remove the value. {ex.Message}";
         }
         finally
         {
@@ -545,6 +624,8 @@ public sealed partial class MainViewModel : ObservableObject
                 ClassifiedFiles.Add(f);
 
             _allApps = result.Applications;
+            foreach (var option in _maintenanceOptions.Values)
+                option.RelatedApp = FindRelatedApp(option.Rule.Id);
             RefreshFilteredApplications();
 
             StartupEntries.Clear();
@@ -707,9 +788,63 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task DeleteQuarantinedFilesAsync(QuarantineManifestEntry? selected)
+    {
+        if (IsBusy)
+            return;
+
+        IEnumerable<QuarantineManifestEntry> candidates = selected is null
+            ? QuarantineEntries.Where(entry => entry.CanRestore)
+            : selected.CanRestore ? [selected] : [];
+        var files = candidates.ToArray();
+        if (files.Length == 0)
+            return;
+
+        string subject = files.Length == 1 ? Path.GetFileName(files[0].OriginalPath) : $"{files.Length} listed quarantine copies";
+        if (System.Windows.MessageBox.Show(System.Windows.Application.Current.MainWindow,
+                $"Permanently delete {subject}? Recovery cannot restore these copies after deletion.",
+                "Delete from quarantine", System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Warning, System.Windows.MessageBoxResult.No) != System.Windows.MessageBoxResult.Yes)
+            return;
+
+        IsBusy = true;
+        try
+        {
+            var deleted = await Task.Run(async () =>
+            {
+                int count = 0;
+                foreach (var entry in files)
+                {
+                    try
+                    {
+                        if (await _quarantineService.DeleteQuarantinedFileAsync(entry))
+                            count++;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+                    {
+                        // Keep the record available for review, then continue with the other selected copies.
+                    }
+                }
+                return count;
+            });
+            await RefreshHistoryCollectionsAsync();
+            StatusBanner = deleted == files.Length ? $"Deleted {deleted} from quarantine." :
+                $"Deleted {deleted} from quarantine. {files.Length - deleted} need review.";
+        }
+        catch (Exception ex)
+        {
+            StatusBanner = $"Quarantine deletion could not finish. {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
     private async Task ReconcilePendingQuarantineAsync(QuarantineManifestEntry? entry)
     {
-        if (entry is null || entry.TransferState == QuarantineTransferState.Complete || IsBusy)
+        if (entry is not { CanReconcile: true } || IsBusy)
             return;
 
         IsBusy = true;
@@ -773,12 +908,15 @@ public sealed partial class MainViewModel : ObservableObject
             "Startup" => "ms-settings:startupapps",
             "Start" => "ms-settings:personalization-start",
             "Capture" => "ms-settings:gaming-gamedvr",
+            "GameMode" => "ms-settings:gaming-gamemode",
             "Privacy" => "ms-settings:privacy",
             "Update" => "ms-settings:windowsupdate",
             "Taskbar" => "ms-settings:taskbar",
             "Notifications" => "ms-settings:notifications",
             "OptionalFeatures" => "ms-settings:optionalfeatures",
             "Storage" => "ms-settings:storagesense",
+            "StorageSense" => "ms-settings:storagepolicies",
+            "DeliveryOptimization" => "ms-settings:delivery-optimization",
             "Troubleshoot" => "ms-settings:troubleshoot",
             "Package" when CanOpenPackageSettings =>
                 "ms-settings:appsfeatures-app?" + Uri.EscapeDataString(SelectedApplication!.PackageFamilyName!),
@@ -939,6 +1077,7 @@ public sealed partial class MainViewModel : ObservableObject
         QuarantineEntries.Clear();
         foreach (var q in quarantine)
             QuarantineEntries.Add(q);
+        HasQuarantinedCopies = QuarantineEntries.Any(entry => entry.CanRestore);
     }
 
     private void ApplyReportToView(PipelineRunReport report)
@@ -1011,15 +1150,20 @@ public sealed partial class MainViewModel : ObservableObject
                 rec.Rule.ExecutionMethod.ToString(),
                 rec.Rule.RequiresAdmin ? "Admin" : "User",
                 rec.Rule.Reversible ? "Reversible" : "Non-reversible",
-                rec.Rule.ExecutionEnabled && rec.Safety.IsAllowedForLiveExecution,
+                rec.Safety.IsAllowedForLiveExecution,
                 rec.Issue.EvidenceSummary,
                 rec.Safety.Explanation,
                 rec.Rule.PotentialSideEffects,
                 string.Join(", ", rec.Rule.SourceReferences),
                 rec.Rule.Description,
-                rec.Rule.RecoveryProcedure);
+                rec.Rule.RecoveryProcedure,
+                rec.Safety.Outcomes is [SafetyOutcome.BlockedRequiresElevation]);
             AllRecommendations.Add(item);
-            var option = new MaintenanceOption(item) { IsSelected = selectedIds.Contains(item.Id) };
+            var option = new MaintenanceOption(item)
+            {
+                IsSelected = selectedIds.Contains(item.Id),
+                RelatedApp = FindRelatedApp(item.Id)
+            };
             option.PropertyChanged += OnReviewOptionChanged;
             _maintenanceOptions.Add(item.Id, option);
         }
@@ -1028,6 +1172,26 @@ public sealed partial class MainViewModel : ObservableObject
         RefreshFilteredRecommendations();
         RefreshDebloatOptions();
         RefreshReviewOptions();
+    }
+
+    private InstalledApplicationInfo? FindRelatedApp(string ruleId)
+    {
+        string? product = ruleId switch
+        {
+            "CLN-BRW-CHROME-004" => "Google Chrome",
+            "CLN-BRW-EDGE-005" => "Microsoft Edge",
+            "CLN-BRW-BRAVE-006" => "Brave",
+            "CLN-BRW-OPERA-007" => "Opera",
+            "CLN-BRW-FIREFOX-008" => "Mozilla Firefox",
+            "CLN-COM-ZOOM-015" => "Zoom",
+            "CLN-DEV-ANDROID-LOG-021" => "Android Studio",
+            "CLN-DEV-DOCKER-LOG-022" => "Docker Desktop",
+            "CLN-CREATIVE-VFX-017" => "DaVinci Resolve",
+            _ => null
+        };
+        return product is null ? null : _allApps.FirstOrDefault(app =>
+            app.Name.Equals(product, StringComparison.OrdinalIgnoreCase) ||
+            app.Name.StartsWith(product + " ", StringComparison.OrdinalIgnoreCase));
     }
 
     private void RefreshFilteredRecommendations()
@@ -1154,7 +1318,8 @@ public sealed record RecommendationRowViewModel(
     string SideEffects,
     string Sources,
     string Description,
-    string RecoveryProcedure);
+    string RecoveryProcedure,
+    bool NeedsAdministrator);
 
 public sealed record OperationHistoryRowViewModel(OperationHistoryRecord Record)
 {
@@ -1174,14 +1339,37 @@ public sealed partial class MaintenanceOption(RecommendationRowViewModel rule) :
 {
     public RecommendationRowViewModel Rule { get; } = rule;
     [ObservableProperty] private bool _isSelected;
+    [ObservableProperty] private InstalledApplicationInfo? _relatedApp;
 
     public string AvailabilityLabel => Rule.IsLiveExecutionEnabled
-        ? "Ready to apply"
-        : Rule.ExecutionMethod == nameof(AllowlistedExecutionMethod.ReadOnlyInspection)
-            ? "Inspection only"
-            : Rule.ValidationStatus == nameof(ValidationStatus.ProductionReady)
-                ? "Preview only on this PC"
-                : "Preview only";
+        ? Rule.ExecutionMethod == nameof(AllowlistedExecutionMethod.ReadOnlyInspection) ? "Check" : "Ready"
+        : Rule.NeedsAdministrator ? "Requires administrator" : HasSettingsShortcut ? "Use Windows Settings" : "See details";
+
+    public SymbolRegular IconSymbol => Rule.Category switch
+    {
+        RuleCategory.Cleaner => SymbolRegular.Delete24,
+        RuleCategory.SystemRepair => SymbolRegular.Wrench24,
+        RuleCategory.Gaming => SymbolRegular.Games24,
+        _ => SymbolRegular.Window24
+    };
+
+    public bool UsesWindowsMark => Rule.Category is RuleCategory.Debloat or RuleCategory.WindowsUpdate
+        or RuleCategory.Optimize or RuleCategory.Registry;
+
+    public string? SettingsSection => Rule.IsLiveExecutionEnabled ? null : Rule.Id switch
+    {
+        "CLN-TEMP-WIN-002" or "CLN-DX-SHADER-004" or "CLN-DO-CACHE-005" => "Storage",
+        "DEB-WIDGETS-COPILOT-003" or "DEB-TASKBAR-SEARCH-006" => "Taskbar",
+        "DEB-START-RECS-005" => "Start",
+        "GAM-DVR-002" => "Capture",
+        "GAM-MODE-001" => "GameMode",
+        "OPT-STORAGE-SENSE-001" => "StorageSense",
+        "WUP-RESET-CACHE-002" or "REP-DISM-RESTORE-002" or "REP-SFC-SCAN-003" => "Troubleshoot",
+        "REP-STORE-WSRESET-005" => "Apps",
+        _ => null
+    };
+
+    public bool HasSettingsShortcut => SettingsSection is not null;
 
     public string DebloatSubcategory => Rule.Id switch
     {

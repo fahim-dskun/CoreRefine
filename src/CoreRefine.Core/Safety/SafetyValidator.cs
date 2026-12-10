@@ -16,6 +16,7 @@ public sealed class SafetyValidator : ISafetyValidator
 
         var outcomes = new List<SafetyOutcome>();
         var reasons = new List<string>();
+        bool isInspection = rule.ExecutionMethod == AllowlistedExecutionMethod.ReadOnlyInspection;
 
         // 1. OS compatibility check
         bool osCompatible = os.BuildNumber >= rule.WindowsCompatibility.MinBuild &&
@@ -27,12 +28,6 @@ public sealed class SafetyValidator : ISafetyValidator
                 ? $"{rule.WindowsCompatibility.MinBuild} to {maximum}"
                 : $"{rule.WindowsCompatibility.MinBuild} or later";
             reasons.Add($"Requires Windows build {range}. This PC uses build {os.BuildNumber}.");
-        }
-
-        if (rule.LiveValidatedBuilds.Count > 0 && !rule.LiveValidatedBuilds.Contains(os.BuildNumber))
-        {
-            outcomes.Add(SafetyOutcome.BlockedUnvalidatedBuild);
-            reasons.Add($"Live changes are available on tested Windows builds only ({string.Join(", ", rule.LiveValidatedBuilds)}).");
         }
 
         // 2. Protected filesystem target validation (single or multi-path templates)
@@ -92,33 +87,26 @@ public sealed class SafetyValidator : ISafetyValidator
         }
 
         // 4. Managed-device / GPO conflict guard for policy-sensitive rules
-        if ((os.IsManagedDevice && rule.Category is RuleCategory.WindowsUpdate or RuleCategory.Debloat ||
-             os.HasWindowsUpdatePolicyOverride && rule.Category == RuleCategory.WindowsUpdate) &&
-            rule.ExecutionMethod != AllowlistedExecutionMethod.ReadOnlyInspection)
+        bool updateRelated = rule.ExecutionMethod == AllowlistedExecutionMethod.ResetWindowsUpdateCache ||
+                             rule.Category == RuleCategory.WindowsUpdate;
+        if (!isInspection && (os.IsManagedDevice && (updateRelated || rule.Category == RuleCategory.Debloat) ||
+                              os.HasWindowsUpdatePolicyOverride && updateRelated))
         {
             outcomes.Add(SafetyOutcome.BlockedManagedDevice);
             reasons.Add("Device is domain/MDM/policy-managed; policy-sensitive modifications are blocked by default.");
         }
 
         // 5. Elevation check
-        if (rule.RequiresAdmin && !os.IsElevated)
+        if (!isInspection && rule.RequiresAdmin && !os.IsElevated)
         {
             outcomes.Add(SafetyOutcome.BlockedRequiresElevation);
             reasons.Add("Live execution requires Administrator privileges.");
         }
 
-        // 6. Validation maturity gate
-        if (rule.ValidationStatus != ValidationStatus.ProductionReady)
-        {
-            outcomes.Add(SafetyOutcome.BlockedNotProductionReady);
-            reasons.Add($"Rule validation status is '{rule.ValidationStatus}' (only 'ProductionReady' rules may modify the system).");
-        }
-
-        // 7. Explicit rule enablement flag
-        if (!rule.ExecutionEnabled)
+        if (!isInspection && !rule.ExecutionEnabled)
         {
             outcomes.Add(SafetyOutcome.BlockedExecutionDisabled);
-            reasons.Add("System modification is disabled for this rule in the current catalog.");
+            reasons.Add("CoreRefine has no supported action for this item. See the available next steps.");
         }
 
         if (outcomes.Count == 0)
@@ -141,9 +129,7 @@ public sealed class SafetyValidator : ISafetyValidator
             IsAllowedForDryRun = allowedForDryRun,
             IsAllowedForLiveExecution = allowedForLive,
             Outcomes = distinctOutcomes,
-            Explanation = reasons.Count == 0
-                ? "All compatibility, safety, and maturity gates passed."
-                : string.Join(" ", reasons)
+            Explanation = string.Join(" ", reasons)
         };
     }
 }

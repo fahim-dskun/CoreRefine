@@ -102,7 +102,7 @@ public sealed class AdvancedSystemScanner(
                     Reversible = true,
                     PotentialSideEffects = "Read-only scan; files remain untouched.",
                     RecoveryProcedure = "No mutation performed.",
-                    VerificationMethod = "Inspection only",
+                    VerificationMethod = "Compare scanned file counts and sizes.",
                     TargetSpec = new RuleTargetSpec
                     {
                         MinAgeHours = 0,
@@ -380,6 +380,9 @@ public sealed class AdvancedSystemScanner(
 
                         totalFiles++;
                         storageCandidates?.Add(info);
+
+                        if (rule.TargetSpec?.MatchesFileName(filePath) == false)
+                            continue;
 
                         if (info.LastWriteTimeUtc > cutoffUtc)
                         {

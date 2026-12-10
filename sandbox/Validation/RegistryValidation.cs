@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CoreRefine.Core;
+using CoreRefine.Core.Engine;
 using CoreRefine.Core.Interfaces;
 using CoreRefine.Core.Models;
 using CoreRefine.Core.Safety;
@@ -138,6 +139,29 @@ internal static class RegistryValidation
             key.SetValue("First", 10, RegistryValueKind.DWord);
             Check((await recovery.UndoOperationAsync(record)).Succeeded && Equals(key.GetValue("First"), -1),
                 "Undo failed after the tested applied value was restored.");
+
+            var diagnostics = new RegistryDiagnosticsService();
+            var removable = diagnostics.RunTargetedAudit([rule], os).Single(entry => entry.ValueName == "First");
+            Check(removable.CanRemove, "Current-user diagnostic value was not offered for removal.");
+            var removal = diagnostics.CreateRemovalRule(removable, [rule])
+                ?? throw new InvalidOperationException("Missing diagnostic removal action.");
+            var pipeline = new RemediationPipeline(new SystemEvidenceCollector(new SafeFileScanner()),
+                new DefaultIssueDetector(), new SafetyValidator(), new DryRunBackupCoordinator(writer),
+                enabledExecutor, store);
+            var approved = new HashSet<string> { removal.Id };
+
+            key.SetValue("First", 111, RegistryValueKind.DWord);
+            var stale = await pipeline.RunAsync([removal], OperationMode.Live, approved);
+            Check(!stale.ExecutionResults.Single().Succeeded && Equals(key.GetValue("First"), 111),
+                "A changed diagnostic value was removed using stale evidence.");
+            key.SetValue("First", -1, RegistryValueKind.DWord);
+            var deleted = await pipeline.RunAsync([removal], OperationMode.Live, approved);
+            Check(deleted.ExecutionResults.Single().VerificationPassed && key.GetValue("First") is null,
+                "Targeted registry deletion did not remove the reviewed value.");
+            var removalRecord = (await store.GetRecentOperationsAsync(8)).First(entry =>
+                entry.RuleId == removal.Id && entry.Status == OperationStatus.Completed);
+            Check((await recovery.UndoOperationAsync(removalRecord)).Succeeded && Equals(key.GetValue("First"), -1),
+                "Recovery did not restore the deleted value.");
         }
         finally
         {

@@ -8,6 +8,7 @@
     <ProjectReference Include="..\CoreRefine.Core\CoreRefine.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="CoreRefine.Tests" />
     <PackageReference Include="System.Management" Version="10.0.0" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
   </ItemGroup>

@@ -125,12 +125,26 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <ui:InfoBar Grid.Row="0"
-                            Margin="0,0,0,12"
+                <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                    <ui:InfoBar
                             IsOpen="True"
                             IsClosable="False"
                             Severity="Informational"
                             Message="{Binding StatusBanner}" />
+                    <Border Style="{StaticResource M3.Card}" Margin="0,8,0,0"
+                            Visibility="{Binding IsMaintenanceRunning, Converter={StaticResource BoolToVis}}">
+                        <StackPanel AutomationProperties.LiveSetting="Polite">
+                            <TextBlock Text="{Binding RepairProgressAction}" Style="{StaticResource M3.Text.Label}" TextWrapping="Wrap" />
+                            <ProgressBar Style="{StaticResource M3.LinearProgress}" Minimum="0" Maximum="100" Margin="0,6"
+                                         Value="{Binding RepairProgressPercent, Mode=OneWay}" IsIndeterminate="{Binding IsRepairProgressIndeterminate}"
+                                         AutomationProperties.Name="Maintenance progress" />
+                            <WrapPanel>
+                                <TextBlock Text="{Binding RepairProgressEstimate}" Style="{StaticResource M3.Text.BodySecondary}" TextWrapping="Wrap" Margin="0,0,16,0" />
+                                <TextBlock Text="{Binding RepairProgressElapsed}" Style="{StaticResource M3.Text.BodySecondary}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
 
                 <!-- 0. Home (Material 3) -->
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsHomeSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
@@ -686,6 +700,8 @@
                             <ListView.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel Margin="4,6">
+                                        <ContentPresenter DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource M3.StartupIcon}"
+                                                          Margin="0,0,10,0" VerticalAlignment="Center" />
                                         <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="12,4" CornerRadius="8" BorderThickness="1">
                                             <Border.Style>
                                                 <Style TargetType="Border">
@@ -824,7 +840,9 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsRegistrySection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="Targeted Registry Diagnostics" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,4" />
-                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Conservative audit of documented configuration values and orphaned uninstall references." TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Check Windows settings and remove eligible values for your account. Open Recovery to undo a removal." TextWrapping="Wrap" Margin="0,0,0,10" />
+                        <TextBlock Text="{Binding RegistryActionStatus}" TextWrapping="Wrap" Style="{StaticResource M3.Text.BodySecondary}"
+                                   AutomationProperties.LiveSetting="Polite" />
                         <ListView ItemsSource="{Binding RegistryFindings}" Background="Transparent" Padding="0" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Targeted Registry Diagnostics findings">
                             <ListView.ItemContainerStyle>
@@ -849,6 +867,11 @@
                                             <TextBlock FontWeight="SemiBold"><Run Text="[" /><Run Text="{Binding Category, Mode=OneWay}" /><Run Text="] " /><Run Text="{Binding Hive, Mode=OneWay}" /><Run Text="\" /><Run Text="{Binding SubKey, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding ValueName, Mode=OneWay}" /><Run Text=")" /></TextBlock>
                                             <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" Margin="0,4,0,0"><Run Text="Exists: " /><Run Text="{Binding Exists, Mode=OneWay}" /><Run Text=" | Kind: " /><Run Text="{Binding ValueKind, Mode=OneWay}" /><Run Text=" | Current: " /><Run Text="{Binding CurrentValue, Mode=OneWay}" /></TextBlock>
                                             <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding Purpose}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                            <ui:Button Content="Remove value" Style="{StaticResource M3.Button.Outlined}" Margin="0,6,0,0"
+                                                       Visibility="{Binding CanRemove, Converter={StaticResource BoolToVis}}"
+                                                       IsEnabled="{Binding DataContext.IsNotBusy, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       Command="{Binding DataContext.RemoveRegistryValueCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       CommandParameter="{Binding}" />
                                         </StackPanel>
                                     </Border>
                                 </DataTemplate>
@@ -875,6 +898,7 @@
                                 <WrapPanel>
                                     <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Start recommendations" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Start" />
                                     <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Game recording" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Capture" />
+                                    <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Game Mode" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="GameMode" />
                                     <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Privacy settings" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Privacy" />
                                     <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Taskbar and Widgets" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Taskbar" />
                                     <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Notifications" Margin="0,0,8,6" Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Notifications" />
@@ -890,7 +914,8 @@
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <DockPanel>
-                                                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
+                                                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding}" ContentTemplate="{StaticResource M3.MaintenanceChoice}"
+                                                          AutomationProperties.Name="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
                                                 <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="13" VerticalAlignment="Center" />
                                             </DockPanel>
                                             <TextBlock Text="{Binding Explanation}" Margin="0,4,0,0" TextWrapping="Wrap" />
@@ -917,7 +942,7 @@
                     <StackPanel>
                         <StackPanel Margin="0,0,0,12">
                             <TextBlock Text="{Binding RuleDomainTitle}" Style="{StaticResource M3.Text.Display}" />
-                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Inspect detected evidence, side effects, and recovery notes before applying validated changes." TextWrapping="Wrap" Margin="0,4,0,10" />
+                            <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Choose actions, then open Review &amp; Apply to run them." TextWrapping="Wrap" Margin="0,4,0,10" />
                             <WrapPanel>
                                 <ui:TextBox Width="220" Margin="0,0,8,6" PlaceholderText="Search options" Text="{Binding RuleSearchFilter, UpdateSourceTrigger=PropertyChanged}"
                                             AutomationProperties.Name="Search options" />
@@ -925,6 +950,9 @@
                                 <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Open Windows storage settings" Margin="0,0,8,6"
                                            Visibility="{Binding IsCleanerSection, Converter={StaticResource BoolToVis}}"
                                            Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Storage" />
+                                <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Delivery Optimization" Margin="0,0,8,6"
+                                           Visibility="{Binding IsCleanerSection, Converter={StaticResource BoolToVis}}"
+                                           Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="DeliveryOptimization" />
                                 <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Dry-Run All" Margin="0,0,0,6" Command="{Binding RunDryRunSimulationCommand}" IsEnabled="{Binding IsNotBusy}"
                                            Visibility="{Binding IsAdvancedView, Converter={StaticResource BoolToVis}}" />
                             </WrapPanel>
@@ -960,7 +988,8 @@
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,8">
                                         <StackPanel>
                                             <DockPanel>
-                                                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Title}" FontWeight="SemiBold" />
+                                                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding}" ContentTemplate="{StaticResource M3.MaintenanceChoice}"
+                                                          AutomationProperties.Name="{Binding Title}" FontWeight="SemiBold" />
                                                 <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="13" />
                                             </DockPanel>
                                             <TextBlock Text="{Binding Explanation}" Margin="0,6,0,0" TextWrapping="Wrap" />
@@ -986,15 +1015,20 @@
                 <ScrollViewer Grid.Row="1" Visibility="{Binding IsReviewSection, Converter={StaticResource BoolToVis}}" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,0,8,0">
                         <TextBlock Text="Review &amp; Apply Maintenance" Style="{StaticResource M3.Text.Display}" />
-                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Choose maintenance options from any profile or page. All selected items appear below. Preview checks the list before you decide whether to apply eligible changes." Margin="0,4,0,12" TextWrapping="Wrap" />
+                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Choose what to run. Preview is available if you want to check the selection first." Margin="0,4,0,12" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding SelectionLabel}" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
                         <ItemsControl ItemsSource="{Binding SelectedOptions}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,0,8"
                                       AutomationProperties.Name="Selected maintenance options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <WrapPanel Margin="0,0,0,4">
-                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsSelected}" Margin="0,0,10,0" />
-                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" VerticalAlignment="Center" />
+                                        <CheckBox Content="{Binding}" ContentTemplate="{StaticResource M3.MaintenanceChoice}"
+                                                  AutomationProperties.Name="{Binding Title}" IsChecked="{Binding IsSelected}" Margin="0,0,10,0" />
+                                        <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                        <ui:Button Content="Open Windows Settings" Style="{StaticResource M3.Button.Text}"
+                                                   Visibility="{Binding HasSettingsShortcut, Converter={StaticResource BoolToVis}}"
+                                                   Command="{Binding DataContext.OpenWindowsSettingsCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                   CommandParameter="{Binding SettingsSection}" />
                                     </WrapPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -1005,8 +1039,11 @@
                                       AutomationProperties.Name="Maintenance profile" Margin="0,0,8,6" />
                             <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Preview selected" Margin="0,0,8,6"
                                        Command="{Binding PreviewSelectionCommand}" IsEnabled="{Binding CanPreviewSelection}" />
-                            <ui:Button Style="{StaticResource M3.Button.Filled}" Content="Apply validated changes" Margin="0,0,0,6"
-                                       Command="{Binding ApplyValidatedSelectionCommand}" IsEnabled="{Binding CanApplySelection}" />
+                            <ui:Button Style="{StaticResource M3.Button.Filled}" Content="Run selected actions" Margin="0,0,0,6"
+                                       Command="{Binding ApplySelectionCommand}" IsEnabled="{Binding CanApplySelection}" />
+                            <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Restart as administrator" Margin="8,0,0,6"
+                                       Command="{Binding RestartAsAdministratorCommand}"
+                                       Visibility="{Binding ShowAdministratorAction, Converter={StaticResource BoolToVis}}" />
                         </WrapPanel>
                         <TextBlock Text="{Binding ReviewSummary}" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,10" />
 
@@ -1033,7 +1070,8 @@
                                     <Border Padding="12,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
                                         <StackPanel>
                                             <DockPanel>
-                                                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding Title}" FontWeight="SemiBold" />
+                                                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding}" ContentTemplate="{StaticResource M3.MaintenanceChoice}"
+                                                          AutomationProperties.Name="{Binding Title}" FontWeight="SemiBold" />
                                                 <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding AvailabilityLabel}" HorizontalAlignment="Right" FontSize="13" VerticalAlignment="Center" />
                                             </DockPanel>
                                             <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,3,0,4" />
@@ -1085,6 +1123,9 @@
                         </ItemsControl>
 
                         <TextBlock Text="Quarantined &amp; Pending Files" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
+                        <ui:Button Content="Delete listed quarantine copies" Style="{StaticResource M3.Button.Outlined}" Margin="0,0,0,8"
+                                   Command="{Binding DeleteQuarantinedFilesCommand}" IsEnabled="{Binding IsNotBusy}"
+                                   Visibility="{Binding HasQuarantinedCopies, Converter={StaticResource BoolToVis}}" />
                         <ListView ItemsSource="{Binding QuarantineEntries}" MaxHeight="200" Margin="0,0,0,10" VirtualizingStackPanel.IsVirtualizing="True"
                                   AutomationProperties.Name="Quarantined &amp; Pending Files">
                             <ListView.ItemContainerStyle>
@@ -1110,9 +1151,12 @@
                                             <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Restore file" Margin="0,0,8,6"
                                                        Command="{Binding DataContext.RestoreQuarantinedFileCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                        CommandParameter="{Binding}" Visibility="{Binding CanRestore, Converter={StaticResource BoolToVis}}" />
+                                            <ui:Button Style="{StaticResource M3.Button.Text}" Content="Delete permanently" Margin="0,0,8,6"
+                                                       Command="{Binding DataContext.DeleteQuarantinedFilesCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                       CommandParameter="{Binding}" Visibility="{Binding CanRestore, Converter={StaticResource BoolToVis}}" />
                                             <ui:Button Style="{StaticResource M3.Button.Tonal}" Content="Reconcile pending state" Margin="0,0,0,6"
                                                        Command="{Binding DataContext.ReconcilePendingQuarantineCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                       CommandParameter="{Binding}" />
+                                                       CommandParameter="{Binding}" Visibility="{Binding CanReconcile, Converter={StaticResource BoolToVis}}" />
                                         </WrapPanel>
                                         <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13" Margin="0,4,0,0"><Run Text="Size: " /><Run Text="{Binding SizeBytes, Mode=OneWay}" /><Run Text=" B | Same Volume: " /><Run Text="{Binding SameVolumeAsOriginal, Mode=OneWay}" /></TextBlock>
                                     </StackPanel>
@@ -1249,7 +1293,7 @@
                                 <TextBlock Text="Local SQLite storage only (zero telemetry)" />
                                 <TextBlock Text="Cloud placeholders, hard links, reparse points, and security controls protected" />
                                 <TextBlock Text="ECDSA P-256 signature verification designed for external rule catalog updates" />
-                                <TextBlock Text="Only individually validated rules may modify the system; unvalidated rules stay preview-only" />
+                                <TextBlock Text="Windows permissions and device policies apply to maintenance actions." />
                             </StackPanel>
                         </Border>
                     </StackPanel>

@@ -19,6 +19,9 @@ public sealed record SafetyCheckResult
     public required string Explanation { get; init; }
 }
 
+public sealed record MaintenanceProgress(
+    string Action, double? Percent, TimeSpan? EstimatedRemaining);
+
 public sealed record RepairRecommendation
 {
     public required DiagnosticRule Rule { get; init; }
@@ -151,6 +154,8 @@ public sealed record RegistryDiagnosticFinding
     public required string SideEffects { get; init; }
     public required string RecoveryProcedure { get; init; }
     public required bool IsProtectedOrManaged { get; init; }
+    public string? RemovalRuleId { get; init; }
+    public bool CanRemove => RemovalRuleId is not null;
 }
 
 public sealed record SystemConfigurationSnapshot

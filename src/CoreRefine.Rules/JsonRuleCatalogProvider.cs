@@ -88,6 +88,10 @@ public sealed class JsonRuleCatalogProvider : IRuleCatalogProvider
             if (rule.LiveValidatedBuilds.Any(build => build < rule.WindowsCompatibility.MinBuild ||
                 build > rule.WindowsCompatibility.MaxBuild))
                 throw new InvalidDataException($"Rule '{rule.Id}' declares a live build outside its compatibility range.");
+
+            if (rule.TargetSpec?.AllowedFileExtensions.Any(extension =>
+                extension.Length < 2 || extension[0] != '.' || !extension.Skip(1).All(char.IsAsciiLetterOrDigit)) == true)
+                throw new InvalidDataException($"Rule '{rule.Id}' has an invalid allowed file extension.");
         }
     }
 }

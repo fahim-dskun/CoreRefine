@@ -49,7 +49,8 @@ public sealed class SafeFileScannerTests : IDisposable
         SeedAgedAndRecentFiles(_tempSandbox);
 
         var summary = new SafeFileScanner().ScanDirectory(
-            "TEST-SPLIT", "Sandbox Cache", _tempSandbox, minAgeHours: 48, defaultClassification: classification);
+            "TEST-SPLIT", "Sandbox Cache", _tempSandbox, minAgeHours: 48,
+            targetSpec: new RuleTargetSpec { DefaultClassification = classification });
 
         Assert.Equal(2048, summary.EligibleBytes);
         Assert.Equal(routine ? 2048 : 0, summary.RecommendedBytes);
@@ -109,6 +110,24 @@ public sealed class SafeFileScannerTests : IDisposable
         Assert.True(summary.AccessDenied);
         Assert.Equal(0, summary.TotalFilesInspected);
         Assert.Contains("protected", summary.Notes, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void ScanDirectory_CountsOnlyEligibleLogFilesAsOptional()
+    {
+        File.WriteAllBytes(Path.Combine(_tempSandbox, "older.LOG"), new byte[200]);
+        File.WriteAllBytes(Path.Combine(_tempSandbox, "unrelated.json"), new byte[50]);
+        var target = new RuleTargetSpec
+        {
+            AllowedFileExtensions = [".log"],
+            DefaultClassification = FileClassification.OptionalCleanup
+        };
+        var summary = new SafeFileScanner().ScanDirectory(
+            "TEST-LOG", "Logs", _tempSandbox, minAgeHours: 0, targetSpec: target);
+
+        Assert.Equal(1, summary.EligibleFilesCount);
+        Assert.Equal(200, summary.OptionalBytes);
+        Assert.Equal(0, summary.RecommendedBytes);
     }
 
     private static void SeedAgedAndRecentFiles(string directory)

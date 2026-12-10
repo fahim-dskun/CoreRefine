@@ -22,8 +22,8 @@ public sealed class SafeFileScanner
         string pathTemplate,
         int minAgeHours,
         bool skipReparsePoints = true,
-        FileClassification defaultClassification = FileClassification.OptionalCleanup,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        RuleTargetSpec? targetSpec = null)
     {
         if (ProtectedPaths.ContainsParentTraversal(pathTemplate))
         {
@@ -169,6 +169,9 @@ public sealed class SafeFileScanner
             foreach (var file in files)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (targetSpec?.MatchesFileName(file) == false ||
+                    ProtectedPaths.IsProtectedCredentialOrSaveArtifact(file))
+                    continue;
                 try
                 {
                     var info = new FileInfo(file);
@@ -200,8 +203,10 @@ public sealed class SafeFileScanner
             }
         }
 
-        // Split the same way as the full scan: only rules whose files are selected by default
-        // count toward routine cleanup; everything else is optional.
+        // Split the same way as the full scan: only classifications whose files are selected by
+        // default count toward routine cleanup. Everything else is optional, including a scan
+        // without a rule classification.
+        var defaultClassification = targetSpec?.DefaultClassification ?? FileClassification.OptionalCleanup;
         bool routine = FileClassifier.IsSelectedByDefault(defaultClassification);
 
         return new FileScanSummary
