@@ -31,6 +31,28 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+        <!-- Screen readers name an ItemsControl row after its container; without a name they read the object type. -->
+        <Style x:Key="MaintenanceOptionItem" TargetType="ContentPresenter">
+            <Setter Property="AutomationProperties.Name">
+                <Setter.Value>
+                    <MultiBinding StringFormat="{}{0}, {1}">
+                        <Binding Path="Title" />
+                        <Binding Path="AvailabilityLabel" />
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RecommendationItem" TargetType="ContentPresenter">
+            <Setter Property="AutomationProperties.Name">
+                <Setter.Value>
+                    <MultiBinding StringFormat="{}{0} ({1}). {2}">
+                        <Binding Path="Title" />
+                        <Binding Path="Id" />
+                        <Binding Path="EvidenceSummary" />
+                    </MultiBinding>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style TargetType="ListView">
             <Setter Property="Background" Value="{DynamicResource M3.SurfaceContainer}" />
             <Setter Property="Foreground" Value="{DynamicResource M3.OnSurface}" />
@@ -261,6 +283,20 @@
 
                         <TextBlock Text="Fixed Volumes" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,8" />
                         <ItemsControl ItemsSource="{Binding Drives}" AutomationProperties.Name="Fixed Volumes">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}Drive {0}, {1} free of {2}, {3}">
+                                                <Binding Path="RootPath" />
+                                                <Binding Path="FreeFormatted" />
+                                                <Binding Path="TotalFormatted" />
+                                                <Binding Path="UsedPercentText" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
@@ -285,6 +321,19 @@
 
                         <TextBlock Text="Core Servicing &amp; Security Services" Style="{StaticResource M3.Text.Title}" Margin="0,12,0,8" />
                         <ItemsControl ItemsSource="{Binding Services}" AutomationProperties.Name="Core Servicing &amp; Security Services">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}, {1}, start mode {2}">
+                                                <Binding Path="DisplayName" />
+                                                <Binding Path="Status" />
+                                                <Binding Path="StartMode" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
@@ -359,6 +408,22 @@
                         <TextBlock Text="Detected Cache &amp; Temporary Locations" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,8" />
                         <ItemsControl ItemsSource="{Binding FileScans}" Margin="0,0,0,12"
                                       AutomationProperties.Name="Detected Cache &amp; Temporary Locations">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}, {1}. {2} files, routine {3}, optional {4}. {5}">
+                                                <Binding Path="Label" />
+                                                <Binding Path="ResolvedPath" />
+                                                <Binding Path="EligibleFilesCount" />
+                                                <Binding Path="RoutineSizeFormatted" />
+                                                <Binding Path="OptionalSizeFormatted" />
+                                                <Binding Path="StatusNote" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
@@ -607,6 +672,18 @@
                         <TextBlock Text="Duplicate Candidates (Symmetric: User Chooses Copy to Retain)" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
                         <ItemsControl ItemsSource="{Binding DuplicateGroups}"
                                       AutomationProperties.Name="Duplicate Candidates">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0} identical copies, {1} bytes could be saved">
+                                                <Binding Path="Files.Count" />
+                                                <Binding Path="PotentialSavingsBytes" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
@@ -614,6 +691,19 @@
                                             <TextBlock FontWeight="SemiBold"><Run Text="SHA-256: " /><Run Text="{Binding Sha256Hash, Mode=OneWay}" /><Run Text=" | Potential Savings: " /><Run Text="{Binding PotentialSavingsBytes, Mode=OneWay}" /><Run Text=" B" /></TextBlock>
                                             <ItemsControl ItemsSource="{Binding Files}" Margin="0,4,0,0"
                                                           AutomationProperties.Name="Duplicate file copies">
+                                                <ItemsControl.ItemContainerStyle>
+                                                    <Style TargetType="ContentPresenter">
+                                                        <Setter Property="AutomationProperties.Name">
+                                                            <Setter.Value>
+                                                                <MultiBinding StringFormat="{}Candidate {0}: {1}, modified {2}">
+                                                                    <Binding Path="CandidateIndex" />
+                                                                    <Binding Path="FullPath" />
+                                                                    <Binding Path="LastModifiedUtc" />
+                                                                </MultiBinding>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </ItemsControl.ItemContainerStyle>
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" FontSize="13"><Run Text="Candidate #" /><Run Text="{Binding CandidateIndex, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding FullPath, Mode=OneWay}" /><Run Text=" | Modified: " /><Run Text="{Binding LastModifiedUtc, Mode=OneWay}" /></TextBlock>
@@ -639,7 +729,7 @@
                                 <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="{Binding GamingOverlayWarning}" Margin="0,6,0,0" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
-                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}"
+                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}" ItemContainerStyle="{StaticResource RecommendationItem}"
                                       AutomationProperties.Name="Gaming recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -751,7 +841,7 @@
                             </ListView.ItemTemplate>
                         </ListView>
 
-                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}"
+                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}" ItemContainerStyle="{StaticResource RecommendationItem}"
                                       AutomationProperties.Name="Startup apps recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -804,7 +894,7 @@
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
-                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}"
+                        <ItemsControl ItemsSource="{Binding FilteredRecommendations}" ItemContainerStyle="{StaticResource RecommendationItem}"
                                       AutomationProperties.Name="Windows Update recommendations">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -883,7 +973,7 @@
                             </Expander>
                         </StackPanel>
 
-                        <ItemsControl ItemsSource="{Binding DebloatOptions}" IsEnabled="{Binding IsNotBusy}"
+                        <ItemsControl ItemsSource="{Binding DebloatOptions}" ItemContainerStyle="{StaticResource MaintenanceOptionItem}" IsEnabled="{Binding IsNotBusy}"
                                       AutomationProperties.Name="Declutter Windows options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -938,6 +1028,18 @@
                                        Command="{Binding OpenWindowsSettingsCommand}" CommandParameter="Troubleshoot" />
                             <ItemsControl ItemsSource="{Binding WizardPlans}"
                                           AutomationProperties.Name="Recommended Troubleshooting Plans">
+                                <ItemsControl.ItemContainerStyle>
+                                    <Style TargetType="ContentPresenter">
+                                        <Setter Property="AutomationProperties.Name">
+                                            <Setter.Value>
+                                                <MultiBinding StringFormat="{}{0}. {1}">
+                                                    <Binding Path="ProblemTitle" />
+                                                    <Binding Path="ExpectedOutcome" />
+                                                </MultiBinding>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ItemsControl.ItemContainerStyle>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
@@ -953,7 +1055,7 @@
                             </ItemsControl>
                         </StackPanel>
 
-                        <ItemsControl ItemsSource="{Binding BrowseOptions}" IsEnabled="{Binding IsNotBusy}"
+                        <ItemsControl ItemsSource="{Binding BrowseOptions}" ItemContainerStyle="{StaticResource MaintenanceOptionItem}" IsEnabled="{Binding IsNotBusy}"
                                       AutomationProperties.Name="{Binding RuleDomainTitle}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -988,7 +1090,7 @@
                         <TextBlock Text="Review &amp; Apply Maintenance" Style="{StaticResource M3.Text.Display}" />
                         <TextBlock Foreground="{DynamicResource M3.OnSurfaceVariant}" Text="Choose maintenance options from any profile or page. All selected items appear below. Preview checks the list before you decide whether to apply eligible changes." Margin="0,4,0,12" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding SelectionLabel}" Style="{StaticResource M3.Text.Title}" Margin="0,0,0,6" />
-                        <ItemsControl ItemsSource="{Binding SelectedOptions}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,0,8"
+                        <ItemsControl ItemsSource="{Binding SelectedOptions}" ItemContainerStyle="{StaticResource MaintenanceOptionItem}" IsEnabled="{Binding IsNotBusy}" Margin="0,0,0,8"
                                       AutomationProperties.Name="Selected maintenance options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -1012,6 +1114,20 @@
 
                         <ItemsControl ItemsSource="{Binding PreviewResults}" Margin="0,0,0,10"
                                       AutomationProperties.Name="Preview results">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}, {1} {2}. {3}">
+                                                <Binding Path="RuleId" />
+                                                <Binding Path="Mode" />
+                                                <Binding Path="Status" />
+                                                <Binding Path="Summary" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
@@ -1026,7 +1142,7 @@
                         </ItemsControl>
 
                         <TextBlock Text="Browse profile options" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
-                        <ItemsControl ItemsSource="{Binding ReviewOptions}" IsEnabled="{Binding IsNotBusy}"
+                        <ItemsControl ItemsSource="{Binding ReviewOptions}" ItemContainerStyle="{StaticResource MaintenanceOptionItem}" IsEnabled="{Binding IsNotBusy}"
                                       AutomationProperties.Name="Browse profile options">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -1071,6 +1187,19 @@
                         <TextBlock Text="Detected Debloater / Policy Breakage Findings" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
                         <ItemsControl ItemsSource="{Binding DebloaterFindings}" Margin="0,0,0,10"
                                       AutomationProperties.Name="Detected Debloater / Policy Breakage Findings">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0} ({1}): {2}">
+                                                <Binding Path="Title" />
+                                                <Binding Path="Category" />
+                                                <Binding Path="CurrentState" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">
@@ -1123,6 +1252,18 @@
                         <TextBlock Text="Configuration Snapshots" Style="{StaticResource M3.Text.Title}" Margin="0,4,0,6" />
                         <ItemsControl ItemsSource="{Binding Snapshots}" Margin="0,0,0,10"
                                       AutomationProperties.Name="Configuration Snapshots">
+                            <ItemsControl.ItemContainerStyle>
+                                <Style TargetType="ContentPresenter">
+                                    <Setter Property="AutomationProperties.Name">
+                                        <Setter.Value>
+                                            <MultiBinding StringFormat="{}{0}, created {1}">
+                                                <Binding Path="Label" />
+                                                <Binding Path="CreatedAtUtc" />
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ItemsControl.ItemContainerStyle>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Border Style="{StaticResource M3.Card}" Margin="0,0,0,6">

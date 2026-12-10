@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Xunit;
 
@@ -7,6 +8,7 @@ public sealed class AccessibilityXamlTests
 {
     private static readonly XNamespace WpfNs = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
     private static readonly XNamespace UiNs = "http://schemas.lepo.co/wpfui/2022/xaml";
+    private static readonly XNamespace XamlNs = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     private static XDocument LoadMainWindowXaml()
     {
@@ -79,6 +81,39 @@ public sealed class AccessibilityXamlTests
     }
 
     [Fact]
+    public void AllItemsControlsDefineReadableItemAutomationNames()
+    {
+        // An ItemsControl row has no name of its own, so screen readers fall back to the bound
+        // object's ToString(), such as "FileScanRowViewModel { RuleId = ... }". Each list must name
+        // its ContentPresenter rows, inline or through a keyed style.
+        var doc = LoadMainWindowXaml();
+        var sharedStyleKeys = doc.Descendants(WpfNs + "Style")
+            .Where(style => style.Attribute(XamlNs + "Key") is not null && NamesContentPresenterRows(style))
+            .Select(style => style.Attribute(XamlNs + "Key")!.Value)
+            .ToHashSet(StringComparer.Ordinal);
+        var itemsControls = doc.Descendants(WpfNs + "ItemsControl").ToList();
+        Assert.NotEmpty(itemsControls);
+
+        var missing = new List<string>();
+        foreach (var itemsControl in itemsControls)
+        {
+            bool inlineName = itemsControl
+                .Elements(WpfNs + "ItemsControl.ItemContainerStyle")
+                .Elements(WpfNs + "Style")
+                .Any(NamesContentPresenterRows);
+            var sharedStyle = Regex.Match(
+                itemsControl.Attribute("ItemContainerStyle")?.Value ?? string.Empty,
+                @"^\{StaticResource\s+(?<key>[^\s}]+)\}$");
+            bool sharedName = sharedStyle.Success && sharedStyleKeys.Contains(sharedStyle.Groups["key"].Value);
+
+            if (!inlineName && !sharedName)
+                missing.Add(itemsControl.Attribute("AutomationProperties.Name")?.Value ?? itemsControl.Attribute("ItemsSource")?.Value ?? "ItemsControl");
+        }
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
     public void ItemsControlsAreNotTabStopsByDefault()
     {
         var doc = LoadMainWindowXaml();
@@ -113,6 +148,11 @@ public sealed class AccessibilityXamlTests
         Assert.True(elements.IndexOf(homeButton) < elements.IndexOf(advancedViewCheckBox),
             "Sidebar navigation buttons should precede the bottom 'Advanced view' check box in logical/tab order.");
     }
+
+    private static bool NamesContentPresenterRows(XElement style) =>
+        string.Equals(style.Attribute("TargetType")?.Value, "ContentPresenter", StringComparison.Ordinal) &&
+        style.Elements(WpfNs + "Setter").Any(setter =>
+            string.Equals(setter.Attribute("Property")?.Value, "AutomationProperties.Name", StringComparison.Ordinal));
 
     [Fact]
     public void MinimumWindowSizeFits200PercentScalingOn1080p()

@@ -22,7 +22,7 @@ App icon loading lives in [`src/CoreRefine.App/Icons/AppIconLoader.cs`](../src/C
 5. **Minimum text size is 13 px.** Body text is 15 px.
 6. **Keep WCAG 2.0 AA.** Pair every background role with its matching "On" role, never another one (see the table below). Text needs 4.5:1 contrast; this is only guaranteed for those pairs.
 7. **Never use color alone to carry meaning.** Status needs a word too ("Off", "Starts at sign-in", "Preview only"), not just a green or red dot.
-8. **Every interactive element is reachable and named.** Keep keyboard focus working (the styles already show `M3.FocusVisual`). Give `TextBox`, `ComboBox`, `ListView`, `ItemsControl` and `ProgressBar` an `AutomationProperties.Name`; [`AccessibilityXamlTests`](../tests/CoreRefine.Tests/AccessibilityXamlTests.cs) enforces this. Icon-only buttons need a name too.
+8. **Every interactive element is reachable and named.** Keep keyboard focus working (the styles already show `M3.FocusVisual`). Give `TextBox`, `ComboBox`, `ListView`, `ItemsControl` and `ProgressBar` an `AutomationProperties.Name`; [`AccessibilityXamlTests`](../tests/CoreRefine.Tests/AccessibilityXamlTests.cs) enforces this. List rows need a readable name too, or screen readers read the bound object's type: set `AutomationProperties.Name` in the list's `ItemContainerStyle`, targeting `ListViewItem` for a `ListView` and `ContentPresenter` for an `ItemsControl`. Icon-only buttons need a name too.
 9. **Write plain language.** Short sentences, sentence case for headings and buttons ("Open install folder", not "Open Install Folder"). Say what will happen and that changes are reviewed before they are applied.
 10. **Check all themes before you open a PR** (see [Verifying a UI change](#verifying-a-ui-change)).
 
