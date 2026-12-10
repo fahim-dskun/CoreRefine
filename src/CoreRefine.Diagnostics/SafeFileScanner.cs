@@ -6,6 +6,9 @@ namespace CoreRefine.Diagnostics;
 
 public sealed class SafeFileScanner
 {
+    internal const string OptionalCleanupNote =
+        "Optional / troubleshooting cleanup only (excluded from routine Quick Scan totals).";
+
     private readonly TimeProvider _timeProvider;
 
     public SafeFileScanner(TimeProvider? timeProvider = null)
@@ -200,7 +203,12 @@ public sealed class SafeFileScanner
             }
         }
 
-        bool isOptional = targetSpec?.DefaultClassification == FileClassification.OptionalCleanup;
+        // Split the same way as the full scan: only classifications whose files are selected by
+        // default count toward routine cleanup. Everything else is optional, including a scan
+        // without a rule classification.
+        var defaultClassification = targetSpec?.DefaultClassification ?? FileClassification.OptionalCleanup;
+        bool routine = FileClassifier.IsSelectedByDefault(defaultClassification);
+
         return new FileScanSummary
         {
             RuleId = ruleId,
@@ -211,13 +219,14 @@ public sealed class SafeFileScanner
             TotalFilesInspected = totalFiles,
             EligibleFilesCount = eligibleFiles,
             EligibleBytes = eligibleBytes,
-            RecommendedBytes = isOptional ? 0 : eligibleBytes,
-            OptionalBytes = isOptional ? eligibleBytes : 0,
+            RecommendedBytes = routine ? eligibleBytes : 0,
+            OptionalBytes = routine ? 0 : eligibleBytes,
+            DefaultClassification = defaultClassification,
             RecentFilesSkippedCount = recentSkipped,
             ReparsePointsSkippedCount = reparseSkipped,
             Notes = anyAccessDenied
                 ? "Partial scan: some restricted subfolders required elevation and were skipped."
-                : null
+                : routine ? null : OptionalCleanupNote
         };
     }
 

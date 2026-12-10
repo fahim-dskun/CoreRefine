@@ -4,6 +4,13 @@ namespace CoreRefine.Core.Safety;
 
 public static class FileClassifier
 {
+    /// <summary>
+    /// True when files of this classification count toward routine cleanup and are selected by default.
+    /// Every other classification is optional and is never auto-selected.
+    /// </summary>
+    public static bool IsSelectedByDefault(FileClassification classification) =>
+        classification is FileClassification.VerifiedDisposable or FileClassification.RegenerableCache;
+
     public static ClassifiedFileItem Classify(
         string ruleId,
         string fullPath,
@@ -68,7 +75,7 @@ public static class FileClassifier
         }
 
         // Potentially valuable, potential leftovers, and unknown files are NEVER auto-selected.
-        bool autoSelect = ruleDefaultClassification is FileClassification.VerifiedDisposable or FileClassification.RegenerableCache;
+        bool autoSelect = IsSelectedByDefault(ruleDefaultClassification);
 
         return new ClassifiedFileItem
         {
