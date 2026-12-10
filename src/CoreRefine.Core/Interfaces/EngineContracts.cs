@@ -46,7 +46,8 @@ public interface IRuleExecutor
         OperationMode mode,
         SafetyCheckResult safety,
         RecoverySnapshot recovery,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        IProgress<MaintenanceProgress>? progress = null);
 
     Task<(bool Passed, string Message)> VerifyAsync(
         DiagnosticRule rule,
@@ -92,7 +93,8 @@ public interface IRemediationPipeline
         IReadOnlyList<DiagnosticRule> rules,
         OperationMode mode,
         IReadOnlySet<string>? approvedRuleIds = null,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        IProgress<MaintenanceProgress>? progress = null);
 }
 
 public interface IAdvancedScanner
@@ -113,6 +115,10 @@ public interface IQuarantineService
         CancellationToken cancellationToken = default);
 
     Task<bool> RestoreFileAsync(
+        QuarantineManifestEntry entry,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteQuarantinedFileAsync(
         QuarantineManifestEntry entry,
         CancellationToken cancellationToken = default);
 

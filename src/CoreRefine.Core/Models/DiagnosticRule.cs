@@ -31,6 +31,9 @@ public sealed record DiagnosticRule
     public required string VerificationMethod { get; init; }
     public IReadOnlyList<string> Prerequisites { get; init; } = [];
     public RuleTargetSpec? TargetSpec { get; init; }
+
+    public bool IsServicingAction => ExecutionMethod is AllowlistedExecutionMethod.RunDismRestoreHealth
+        or AllowlistedExecutionMethod.RunSfcScanNow or AllowlistedExecutionMethod.ResetWindowsUpdateCache;
 }
 
 public sealed record WindowsCompatibility
@@ -49,6 +52,10 @@ public sealed record RuleTargetSpec
     public FileClassification? DefaultClassification { get; init; }
     public string? AssociatedApp { get; init; }
     public IReadOnlyList<string>? ProcessLockNames { get; init; }
+    public IReadOnlyList<string> AllowedFileExtensions { get; init; } = [];
+
+    public bool MatchesFileName(string path) => AllowedFileExtensions.Count == 0 ||
+        AllowedFileExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
 
     public string? RegistryHive { get; init; }
     public string? RegistrySubKey { get; init; }
@@ -71,4 +78,5 @@ public sealed record RegistryTargetEntry
     public string ValueKind { get; init; } = "DWord";
     public int? DesiredDword { get; init; }
     public string? DesiredString { get; init; }
+    public string? ExpectedCurrentValue { get; init; }
 }

@@ -1,3 +1,4 @@
+using CoreRefine.Core.Models;
 using CoreRefine.Diagnostics;
 using CoreRefine.Storage;
 using Microsoft.Data.Sqlite;
@@ -59,6 +60,27 @@ public sealed class QuarantineServiceTests : IDisposable
         var entry = await quarantine.QuarantineFileAsync(Guid.NewGuid(), "TEST", protectedFile);
         Assert.Null(entry);
         Assert.True(File.Exists(protectedFile));
+    }
+
+    [Fact]
+    public async Task DeleteQuarantinedFileAsync_DeletesOnlyRecordedCopy()
+    {
+        var store = new SqliteOperationHistoryStore(_dbPath);
+        var service = new QuarantineService(store, _quarantineDir);
+        var original = Path.Combine(_sandbox, "fixture.tmp");
+        await File.WriteAllTextAsync(original, "disposable");
+        var entry = await service.QuarantineFileAsync(Guid.NewGuid(), "TEST", original);
+        Assert.NotNull(entry);
+        await File.WriteAllTextAsync(original, "replacement");
+
+        Assert.False(await service.DeleteQuarantinedFileAsync(entry with { QuarantinePath = original }));
+        Assert.True(await service.DeleteQuarantinedFileAsync(entry));
+        Assert.False(File.Exists(entry.QuarantinePath));
+        Assert.Equal("replacement", await File.ReadAllTextAsync(original));
+        Assert.Empty(await store.GetQuarantineEntriesAsync());
+        var manifest = Assert.Single(await store.GetOperationQuarantineEntriesAsync(entry.OperationId));
+        Assert.Equal(QuarantineTransferState.Purged, manifest.TransferState);
+        Assert.False(await service.RestoreFileAsync(manifest));
     }
 
     public void Dispose()

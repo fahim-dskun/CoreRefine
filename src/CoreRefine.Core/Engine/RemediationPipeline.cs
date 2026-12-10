@@ -16,7 +16,8 @@ public sealed class RemediationPipeline(
         IReadOnlyList<DiagnosticRule> rules,
         OperationMode mode,
         IReadOnlySet<string>? approvedRuleIds = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IProgress<MaintenanceProgress>? progress = null)
     {
         var runId = Guid.NewGuid();
         var startedAt = DateTimeOffset.UtcNow;
@@ -44,7 +45,7 @@ public sealed class RemediationPipeline(
                 };
 
             var actionSummary = safety.IsAllowedForLiveExecution
-                ? $"Eligible for user-approved execution ({rule.ExecutionMethod})."
+                ? "Ready to run."
                 : $"Dry-run / inspection only: {safety.Explanation}";
 
             recommendations.Add(new RepairRecommendation
@@ -60,12 +61,28 @@ public sealed class RemediationPipeline(
         var results = new List<ExecutionStepResult>();
         if (approvedRuleIds is not null && approvedRuleIds.Count > 0)
         {
-            foreach (var recommendation in recommendations)
-            {
-                if (!approvedRuleIds.Contains(recommendation.Rule.Id))
-                    continue;
+            var selected = recommendations.Where(item => approvedRuleIds.Contains(item.Rule.Id)).ToArray();
+            var imageRepair = mode == OperationMode.Live ? selected.FirstOrDefault(item =>
+                item.Rule.ExecutionMethod == AllowlistedExecutionMethod.RunDismRestoreHealth) : null;
 
+            foreach (var recommendation in selected.OrderBy(item =>
+                         imageRepair is not null && item.Rule.ExecutionMethod == AllowlistedExecutionMethod.RunSfcScanNow))
+            {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (imageRepair is not null && recommendation.Rule.ExecutionMethod == AllowlistedExecutionMethod.RunSfcScanNow &&
+                    !results.Any(step => step.RuleId == imageRepair.Rule.Id && step.Succeeded))
+                {
+                    results.Add(new ExecutionStepResult
+                    {
+                        RuleId = recommendation.Rule.Id,
+                        Mode = mode,
+                        Status = OperationStatus.Skipped,
+                        Succeeded = false,
+                        WasSkipped = true,
+                        Summary = "System File Checker was skipped because the selected DISM repair did not complete."
+                    });
+                    continue;
+                }
                 var operationId = Guid.NewGuid();
 
                 // Stage 6: Backup & recovery preparation
@@ -116,7 +133,28 @@ public sealed class RemediationPipeline(
                         mode,
                         recommendation.Safety,
                         recovery,
-                        cancellationToken);
+                        cancellationToken,
+                        progress);
+
+                    if (mode == OperationMode.DryRun && executionResult.Status == OperationStatus.Planned)
+                    {
+                        executionResult = executionResult with
+                        {
+                            Summary = string.Join("\n", new[] { recommendation.Issue.EvidenceSummary, recommendation.Safety.Explanation }
+                                .Where(message => !string.IsNullOrWhiteSpace(message)))
+                        };
+                    }
+
+                    if (mode == OperationMode.Live && recommendation.Rule.ExecutionMethod == AllowlistedExecutionMethod.ReadOnlyInspection &&
+                        executionResult.Succeeded)
+                    {
+                        executionResult = executionResult with
+                        {
+                            Summary = recommendation.Issue.EvidenceSummary,
+                            VerificationPassed = true,
+                            VerificationMessage = "Current system state checked."
+                        };
+                    }
 
                     // Stage 8: Post-execution verification
                     if (executionResult.Succeeded && !executionResult.WasSkipped &&

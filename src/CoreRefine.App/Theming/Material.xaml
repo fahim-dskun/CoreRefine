@@ -31,6 +31,46 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
+    <DataTemplate x:Key="M3.MaintenanceChoice">
+        <StackPanel Orientation="Horizontal">
+            <Grid Width="24" Height="24" Margin="0,0,6,0">
+                <Grid x:Name="FallbackIcon" Width="18" Height="18" Visibility="Collapsed">
+                    <ui:SymbolIcon x:Name="SystemIcon" Symbol="{Binding IconSymbol}" FontSize="18"
+                                   Foreground="{DynamicResource M3.OnSurfaceVariant}" />
+                    <UniformGrid x:Name="WindowsMark" Rows="2" Columns="2" Visibility="Collapsed">
+                        <Border Background="{DynamicResource M3.OnSurfaceVariant}" Margin="1" />
+                        <Border Background="{DynamicResource M3.OnSurfaceVariant}" Margin="1" />
+                        <Border Background="{DynamicResource M3.OnSurfaceVariant}" Margin="1" />
+                        <Border Background="{DynamicResource M3.OnSurfaceVariant}" Margin="1" />
+                    </UniformGrid>
+                </Grid>
+                <Image x:Name="AppImage" Width="21" Height="21" icons:AppIcon.App="{Binding RelatedApp}" />
+            </Grid>
+            <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="AppImage" Property="Source" Value="{x:Null}">
+                <Setter TargetName="FallbackIcon" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <DataTrigger Binding="{Binding UsesWindowsMark}" Value="True">
+                <Setter TargetName="WindowsMark" Property="Visibility" Value="Visible" />
+                <Setter TargetName="SystemIcon" Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate x:Key="M3.StartupIcon">
+        <Grid Width="28" Height="28">
+            <ui:SymbolIcon x:Name="Fallback" Symbol="Apps24" FontSize="20" Visibility="Collapsed" Foreground="{DynamicResource M3.OnSurfaceVariant}" />
+            <Image x:Name="StartupImage" Width="25" Height="25" icons:AppIcon.Executable="{Binding ExecutablePath}" />
+        </Grid>
+        <DataTemplate.Triggers>
+            <Trigger SourceName="StartupImage" Property="Source" Value="{x:Null}">
+                <Setter TargetName="Fallback" Property="Visibility" Value="Visible" />
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
     <!-- Default values so the designer and early startup render before the manager runs. -->
     <SolidColorBrush x:Key="M3.Primary" Color="#A8C8FF" />
     <SolidColorBrush x:Key="M3.OnPrimary" Color="#05305F" />

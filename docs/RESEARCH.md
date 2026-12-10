@@ -36,7 +36,7 @@ Research across Microsoft Learn, SuperUser, ElevenForum, and Reddit identified w
 
 ## Rule research by area
 
-Definitions and promotion criteria are in the [safety model](SAFETY_MODEL.md#execution-gates).
+The tables below preserve the original research and its findings at the time. The [rule validation matrix](RULE_VALIDATION_MATRIX.md) records current availability. Definitions and promotion criteria are in the [safety model](SAFETY_MODEL.md#execution-gates).
 
 ### Cleaning & Storage Rules
 
@@ -60,7 +60,7 @@ Definitions and promotion criteria are in the [safety model](SAFETY_MODEL.md#exe
 | Rule ID | Title | Windows Support | Sources | Limitations & Side Effects | Implementation Status | Validation Result |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `DEB-SEARCH-BING-001` | Disable Start Menu Web/Bing Search Suggestions | Win 10 19045+, Win 11 22H2+ | Microsoft Learn (Explorer Policy), Win11Debloat | Policy key `HKCU\Software\Policies\Microsoft\Windows\Explorer\DisableSearchBoxSuggestions`. Requires Explorer restart or sign-out. May be overridden by MDM/GPO on managed PCs. | CommunitySupportedCandidate (read-only probe active) | Read-only check verified |
-| `DEB-CTX-CLASSIC-002` | Classic File Explorer Context Menu | Win 11 22H2+ only | ElevenForum, Win11Debloat, r/Windows11 | HKCU CLSID `{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32` empty `(Default)` string. Win11-only; requires Explorer restart. | CommunitySupportedCandidate (read-only probe active) | Read-only check verified |
+| `DEB-CTX-CLASSIC-004` | Classic File Explorer Context Menu | Win 11 22H2+ only | ElevenForum, Win11Debloat, r/Windows11 | HKCU CLSID `{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32` empty `(Default)` string. Win11-only; requires Explorer restart. | CommunitySupportedCandidate (read-only probe active) | Read-only check verified |
 
 ### Windows Update & System Repair Rules
 
@@ -104,3 +104,20 @@ The new inspection candidates use documented default folders for the [NuGet plug
 Profile previews use individual choices and leave all options unselected on entry. Applications are shown as inventory, with Windows Settings handling supported repair and uninstall choices. This follows the usefulness of distinguishing optional apps from system dependencies in [O&O AppBuster's app categories](https://manuals.oo-software.com/ooappbuster/en/docs/features/overview/) and uses the documented [Windows Settings URI](https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings#apps).
 
 The first interface pass groups maintenance tasks around what the user wants to do and exposes technical tools in Advanced view. The Declutter Windows page presents individual options, their effects and expandable safety details. The separation between task groups and individually reviewable choices draws on [WinUtil](https://github.com/ChrisTitusTech/winutil) and [Win11Debloat](https://github.com/Raphire/Win11Debloat). This pass adds no execution handlers or external scripts.
+
+## Current implementation and remaining evidence
+
+| Research area | Available now | Outstanding work |
+|---|---|---|
+| User temp and crash dumps | Recoverable quarantine for old files. Preview shows counts and exclusions. | Check additional application profiles and cross-volume restore. |
+| Windows temp, DirectX shaders, and Delivery Optimization | Quarantine older Windows Temp files with administrator access or optional shader-cache files. Open Windows Storage settings for Delivery Optimization and other items Windows exposes. [Windows Settings reference](https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings) | Direct elevated cleanup, vendor shader regeneration, and servicing cache recovery. |
+| Browsers, launchers, and communications apps | Scoped recoverable cache cleanup where enabled. Zoom can quarantine aged .log files. | Check actual app releases, signed-in state, and offline behavior. |
+| Developer, media, and creative tools | Developer caches and NuGet plugin data can be quarantined. JetBrains, Android Studio, Docker Desktop, and DaVinci Resolve can quarantine aged .log files. Other media and creative caches stay available for inspection. | Preserve offline dependencies, Office add-ins, Spotify downloads, and creative settings before any broader automation. |
+| Game Mode, Capture, Start, and privacy | Selected reversible user settings can run with the stated build evidence. Game Mode, Capture, Taskbar and Widgets, and Storage Sense have Windows Settings shortcuts. | Measure visible behavior, login/restart requirements, and performance. Windows rejected the direct Widgets write. |
+| Classic Explorer context menu | Inspect the exact registry target. File Explorer exposes **Show more options** for the full menu. | Treat the Explorer registry override as an inspection candidate. [File Explorer guidance](https://support.microsoft.com/en-us/windows/experience/fileexplorer/file-explorer-in-windows) |
+| Windows Update service audit and targeted registry inspection | Read-only probes show service health and managed policy evidence. Use Windows Update or Windows troubleshooters for next steps. | Cache reset needs a service and folder transaction, rollback verification, real update history, and post-restart testing. |
+| Disk and component store | CHKDSK offers a read-only system-volume check. System Repair runs DISM and SFC with administrator access and shows progress. | DISM analysis took longer than the earlier isolated test allowed. Confirm repair outcomes with a repair source and restart where needed. [Microsoft CHKDSK documentation](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk) |
+| DNS, Winsock, and Store | Run DNS flush or Store cache reset where supported. Use Windows troubleshooters for connectivity and Installed apps for repair and reinstall. | Verify DNS repopulation, Winsock provider recovery after restart, and Store relaunch and cache rebuild on a persistent system. |
+| Packaged app management | Inspect app scope, framework/resource flags, dependencies, and repair and reinstall paths. Open Windows Settings for eligible apps. | Validate actual removal and reinstallation with disposable profiles and working Store or deployment state. |
+
+The tweaks under **Excluded tweaks** remain excluded from implementation.

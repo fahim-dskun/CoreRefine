@@ -54,7 +54,8 @@ public sealed class SystemEvidenceCollector(SafeFileScanner fileScanner) : ISyst
                         expanded,
                         rule.TargetSpec?.MinAgeHours ?? 48,
                         rule.TargetSpec?.SkipReparsePoints ?? true,
-                        cancellationToken);
+                        cancellationToken,
+                        rule.TargetSpec);
 
                     fileScans.Add(scan);
                 }

@@ -34,6 +34,15 @@ public static class AppIconLoader
         return Cache.GetOrAdd(key, _ => Task.Run(() => LoadAsync(app)));
     }
 
+    public static Task<ImageSource?> GetExecutableAsync(string path)
+    {
+        if (!Path.IsPathFullyQualified(path) || path.StartsWith(@"\\", StringComparison.Ordinal) ||
+            !string.Equals(Path.GetExtension(path), ".exe", StringComparison.OrdinalIgnoreCase))
+            return Task.FromResult<ImageSource?>(null);
+
+        return Cache.GetOrAdd("startup|" + path, _ => Task.Run(() => LoadFrom(path, 0)));
+    }
+
     private static async Task<ImageSource?> LoadAsync(InstalledApplicationInfo app)
     {
         await Gate.WaitAsync().ConfigureAwait(false);
@@ -140,6 +149,26 @@ public static class AppIconLoader
 /// </summary>
 public static class AppIcon
 {
+    public static readonly DependencyProperty ExecutableProperty = DependencyProperty.RegisterAttached(
+        "Executable", typeof(string), typeof(AppIcon), new PropertyMetadata(null, OnExecutableChanged));
+
+    public static string? GetExecutable(DependencyObject d) => (string?)d.GetValue(ExecutableProperty);
+    public static void SetExecutable(DependencyObject d, string? value) => d.SetValue(ExecutableProperty, value);
+
+    private static async void OnExecutableChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not Image image)
+            return;
+
+        image.Source = null;
+        if (e.NewValue is not string path)
+            return;
+
+        var source = await AppIconLoader.GetExecutableAsync(path);
+        if (string.Equals(GetExecutable(image), path, StringComparison.Ordinal))
+            image.Source = source;
+    }
+
     public static readonly DependencyProperty AppProperty = DependencyProperty.RegisterAttached(
         "App", typeof(InstalledApplicationInfo), typeof(AppIcon), new PropertyMetadata(null, OnAppChanged));
 

@@ -19,7 +19,17 @@ internal static class RuleSuiteValidation
         "CLN-BRW-FIREFOX-008",
         "CLN-GAM-LAUNCHERS-009",
         "CLN-COM-APPS-010",
-        "CLN-GAM-RIOT-013"
+        "CLN-GAM-RIOT-013",
+        "CLN-COM-ZOOM-015",
+        "CLN-DEV-JETBRAINS-LOG-020",
+        "CLN-DEV-ANDROID-LOG-021",
+        "CLN-DEV-DOCKER-LOG-022",
+        "CLN-TEMP-WIN-002",
+        "CLN-DEV-TOOLS-011",
+        "CLN-DX-SHADER-004",
+        "CLN-DX-INTEL-014",
+        "CLN-DEV-NUGET-PLUGIN-019",
+        "CLN-CREATIVE-VFX-017"
     ];
 
     private static readonly string[] ValidatableRegistryRuleIds =
@@ -113,6 +123,15 @@ internal static class RuleSuiteValidation
             foreach (var id in ValidatableCleaningRuleIds)
             {
                 var baseRule = catalog.Rules.Single(r => r.Id == id);
+                if (id == "CLN-TEMP-WIN-002")
+                {
+                    Require(baseRule.RequiresAdmin && baseRule.TargetSpec?.PathTemplate == @"%SystemRoot%\Temp",
+                        "Windows Temp cleanup must stay scoped to Windows Temp and require elevation.");
+                    baseRule = baseRule with
+                    {
+                        TargetSpec = baseRule.TargetSpec! with { PathTemplate = Path.Combine(guestLocal, "SystemTempFixture") }
+                    };
+                }
 
                 // Seed a Firefox wildcard profile folder for CLN-BRW-FIREFOX-008 and Chrome/Edge profile folders
                 if (id == "CLN-BRW-FIREFOX-008")
@@ -123,9 +142,15 @@ internal static class RuleSuiteValidation
                     Directory.CreateDirectory(Path.Combine(guestLocal, "Microsoft", "Edge", "User Data", "Default", "Cache"));
                 if (id == "CLN-BRW-BRAVE-006")
                     Directory.CreateDirectory(Path.Combine(guestLocal, "BraveSoftware", "Brave-Browser", "User Data", "Default", "Cache"));
+                if (id == "CLN-DEV-JETBRAINS-LOG-020")
+                    Directory.CreateDirectory(Path.Combine(guestLocal, "JetBrains", "SandboxIDE", "log"));
+                if (id == "CLN-DEV-ANDROID-LOG-021")
+                    Directory.CreateDirectory(Path.Combine(guestLocal, "Google", "AndroidStudioSandbox", "log"));
 
                 var expandedTargets = RulePathExpander.Expand(baseRule);
-                var seededFiles = new List<(string Aged, string Recent, string Cred)>();
+                bool filtersExtensions = baseRule.TargetSpec?.AllowedFileExtensions.Count > 0;
+                string extension = filtersExtensions ? ".LOG" : ".tmp";
+                var seededFiles = new List<(string Aged, string Recent, string Cred, string? Other)>();
 
                 foreach (var targetDir in expandedTargets)
                 {
@@ -134,19 +159,24 @@ internal static class RuleSuiteValidation
                         continue;
 
                     Directory.CreateDirectory(targetDir);
-                    var aged = Path.Combine(targetDir, $"aged_{Guid.NewGuid():N}.tmp");
-                    var recent = Path.Combine(targetDir, $"recent_{Guid.NewGuid():N}.tmp");
+                    var aged = Path.Combine(targetDir, $"aged_{Guid.NewGuid():N}{extension}");
+                    var recent = Path.Combine(targetDir, $"recent_{Guid.NewGuid():N}{extension}");
                     var cred = Path.Combine(targetDir, "Login Data");
+                    var other = filtersExtensions ? Path.Combine(targetDir, $"state_{Guid.NewGuid():N}.json") : null;
 
                     await File.WriteAllTextAsync(aged, "disposable cache payload");
                     await File.WriteAllTextAsync(recent, "active session payload");
                     await File.WriteAllTextAsync(cred, "protected credential");
                     File.SetLastWriteTimeUtc(aged, DateTime.UtcNow.AddDays(-10));
-                    seededFiles.Add((aged, recent, cred));
+                    if (other is not null)
+                    {
+                        await File.WriteAllTextAsync(other, "unrelated app state");
+                        File.SetLastWriteTimeUtc(other, DateTime.UtcNow.AddDays(-10));
+                    }
+                    seededFiles.Add((aged, recent, cred, other));
                 }
 
-                if (seededFiles.Count == 0)
-                    continue;
+                Require(seededFiles.Count > 0, $"No fixtures were created for {id}.");
 
                 var candidate = baseRule with
                 {
@@ -162,19 +192,21 @@ internal static class RuleSuiteValidation
                     continue;
                 }
 
-                foreach (var (aged, recent, cred) in seededFiles)
+                foreach (var (aged, recent, cred, other) in seededFiles)
                 {
                     Require(!File.Exists(aged), $"Aged file was not quarantined for {id}: {aged}");
                     Require(File.Exists(recent), $"Recent file was unexpectedly moved for {id}: {recent}");
                     Require(File.Exists(cred), $"Protected credential was unexpectedly moved for {id}: {cred}");
+                    Require(other is null || File.Exists(other), $"An unrelated file was moved for {id}: {other}");
                 }
 
                 var opRecord = (await store.GetRecentOperationsAsync(10)).First(o => o.RuleId == id && o.Mode == OperationMode.Live);
                 var (undone, undoMsg) = await recoveryService.UndoOperationAsync(opRecord);
                 Require(undone, $"Quarantine undo failed for {id}: {undoMsg}");
 
-                foreach (var (aged, _, _) in seededFiles)
-                    Require(File.Exists(aged), $"Aged file was not restored by Undo for {id}: {aged}");
+                foreach (var (aged, _, _, _) in seededFiles)
+                    Require(File.Exists(aged) && await File.ReadAllTextAsync(aged) == "disposable cache payload",
+                        $"Original bytes were not restored by Undo for {id}: {aged}");
 
                 cleanValidated++;
                 passedCleaning.Add(id);
@@ -211,7 +243,15 @@ internal static class RuleSuiteValidation
             "ReconcilePendingEntryAsync failed to preserve both colliding files.");
 
         Require(blockedCleaning.Count == 0, $"One or more cleaning rules failed: {string.Join(" ; ", blockedCleaning)}");
-        return $"PassedRegistry({passedRegistry.Count}): [{string.Join(",", passedRegistry)}]; ExpectedUcpdGuard({ucpdBlockedRegistry.Count}): [{string.Join(",", ucpdBlockedRegistry)}]; PassedCleaning({cleanValidated}): [{string.Join(",", passedCleaning)}]; CollisionReconciliation(OK).";
+        const string diskRuleId = "REP-DISK-CHKDSK-SCAN-007";
+        var diskRule = catalog.Rules.Single(rule => rule.Id == diskRuleId);
+        using var diskTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+        var diskRun = await pipeline.RunAsync([diskRule], OperationMode.Live,
+            new HashSet<string> { diskRuleId }, diskTimeout.Token);
+        var diskResult = diskRun.ExecutionResults.Single();
+        Require(diskResult.VerificationPassed, $"Read-only disk check failed: {diskResult.Summary}");
+
+        return $"PassedRegistry({passedRegistry.Count}): [{string.Join(",", passedRegistry)}]; ExpectedUcpdGuard({ucpdBlockedRegistry.Count}): [{string.Join(",", ucpdBlockedRegistry)}]; PassedCleaning({cleanValidated}): [{string.Join(",", passedCleaning)}]; CollisionReconciliation(OK); Diagnostics: {diskRuleId}=passed";
     }
 
     private static void Require(bool condition, string message)

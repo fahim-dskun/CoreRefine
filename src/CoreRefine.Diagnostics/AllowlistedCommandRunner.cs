@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace CoreRefine.Diagnostics;
 
@@ -18,35 +20,52 @@ public sealed record AllowlistedCommandResult(
 public sealed class AllowlistedCommandRunner
 {
     private static readonly SemaphoreSlim ServicingLock = new(1, 1);
+    private static readonly Regex Percentage = new(@"(?<![\d.,])(?<value>\d{1,3}(?:[.,]\d+)?)\s*%",
+        RegexOptions.CultureInvariant);
 
-    private static readonly HashSet<string> AllowedSystemExecutables = new(StringComparer.OrdinalIgnoreCase)
+    internal static double? ReadPercent(string output)
     {
-        "dism.exe",
-        "sfc.exe",
-        "ipconfig.exe",
-        "netsh.exe",
-        "wsreset.exe"
-    };
+        var match = Percentage.Match(output.Replace("\0", ""));
+        if (!match.Success || !double.TryParse(match.Groups["value"].Value.Replace(',', '.'),
+                NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double percent) ||
+            percent is < 0 or > 100)
+            return null;
+        return percent;
+    }
 
-    public static bool IsAllowedExecutable(string executableName) =>
-        AllowedSystemExecutables.Contains(Path.GetFileName(executableName.Trim()));
+    private static bool IsAllowedInvocation(string fileName, IReadOnlyList<string> arguments) =>
+        fileName.ToLowerInvariant() switch
+        {
+            "dism.exe" => Matches(arguments, "/Online", "/Cleanup-Image", "/AnalyzeComponentStore") ||
+                          Matches(arguments, "/Online", "/Cleanup-Image", "/RestoreHealth"),
+            "sfc.exe" => Matches(arguments, "/scannow"),
+            "ipconfig.exe" => Matches(arguments, "/flushdns"),
+            "netsh.exe" => Matches(arguments, "winsock", "reset"),
+            "wsreset.exe" => arguments.Count == 0,
+            "chkdsk.exe" => Matches(arguments, Path.GetPathRoot(Environment.SystemDirectory)!.TrimEnd('\\')),
+            _ => false
+        };
+
+    private static bool Matches(IReadOnlyList<string> arguments, params string[] expected) =>
+        arguments.SequenceEqual(expected, StringComparer.OrdinalIgnoreCase);
 
     public async Task<AllowlistedCommandResult> RunSystemUtilityAsync(
         string executableName,
         IReadOnlyList<string> arguments,
         bool dryRun,
         TimeSpan timeout,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        Action<double, TimeSpan?>? reportProgress = null)
     {
-        var fileName = Path.GetFileName(executableName.Trim());
-        if (!IsAllowedExecutable(fileName))
+        var fileName = executableName.Trim();
+        if (!IsAllowedInvocation(fileName, arguments))
         {
             return new AllowlistedCommandResult(
                 false,
                 -1,
                 string.Empty,
                 string.Empty,
-                $"Executable '{executableName}' is not in the System32 allowlist.");
+                "This executable and argument combination is outside the System32 allowlist.");
         }
 
         string fullExePath = Path.Combine(Environment.SystemDirectory, fileName);
@@ -97,8 +116,31 @@ public sealed class AllowlistedCommandRunner
             var stdout = new StringBuilder();
             var stderr = new StringBuilder();
 
-            process.OutputDataReceived += (_, e) => { if (e.Data is not null) stdout.AppendLine(e.Data); };
-            process.ErrorDataReceived += (_, e) => { if (e.Data is not null) stderr.AppendLine(e.Data); };
+            var timer = Stopwatch.StartNew();
+            double lastPercent = -1;
+            process.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data is not { } line)
+                    return;
+                line = line.Replace("\0", "");
+                lock (stdout)
+                    stdout.AppendLine(line);
+                if (reportProgress is null || ReadPercent(line) is not double percent || percent <= lastPercent)
+                    return;
+                lastPercent = percent;
+                var elapsed = timer.Elapsed.TotalSeconds;
+                TimeSpan? remaining = percent >= 100 ? TimeSpan.Zero :
+                    percent >= 5 && elapsed >= 5 ? TimeSpan.FromSeconds(elapsed * (100 - percent) / percent) : null;
+                reportProgress(percent, remaining);
+            };
+            process.ErrorDataReceived += (_, e) =>
+            {
+                if (e.Data is { } line)
+                {
+                    lock (stderr)
+                        stderr.AppendLine(line.Replace("\0", ""));
+                }
+            };
 
             process.Start();
             process.BeginOutputReadLine();
@@ -114,7 +156,11 @@ public sealed class AllowlistedCommandRunner
             catch (OperationCanceledException)
             {
                 try { process.Kill(entireProcessTree: true); } catch { }
-                return new AllowlistedCommandResult(false, -1, stdout.ToString(), stderr.ToString(), "Command cancelled or timed out.");
+                cancellationToken.ThrowIfCancellationRequested();
+                lock (stdout)
+                lock (stderr)
+                    return new AllowlistedCommandResult(true, -1, stdout.ToString(), stderr.ToString(),
+                        "Windows did not finish in time. Check its servicing logs before retrying.");
             }
 
             return new AllowlistedCommandResult(true, process.ExitCode, stdout.ToString(), stderr.ToString());

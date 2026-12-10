@@ -50,7 +50,8 @@ public enum AllowlistedExecutionMethod
     ResetWinsockCatalog,
     ResetMicrosoftStoreCache,
     ReRegisterAppXPackage,
-    CreateSystemRestorePoint
+    CreateSystemRestorePoint,
+    RunChkdskReadOnly
 }
 
 public enum SafetyOutcome

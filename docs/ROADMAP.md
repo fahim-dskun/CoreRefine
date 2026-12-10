@@ -1,6 +1,6 @@
 # Development roadmap
 
-CoreRefine is in beta. Use the [validation summary](HYBRID_VALIDATION.md) for current evidence and file a focused issue for each task. Tasks marked **Maintainer review** touch system state, safety boundaries, or recovery and need isolated evidence before any eligibility change.
+CoreRefine is in beta. Use the [validation summary](SANDBOX_VALIDATION.md) for current evidence and file a focused issue for each task. Tasks marked **Maintainer review** touch system state, safety boundaries, or recovery and need isolated evidence before any eligibility change.
 
 | Area | Next task | Review |
 |---|---|---|

@@ -13,7 +13,6 @@ using CoreRefine.Diagnostics;
 using CoreRefine.Rules;
 using CoreRefine.Storage;
 using Microsoft.Extensions.DependencyInjection;
-using Wpf.Ui.Appearance;
 
 namespace CoreRefine.App;
 
@@ -26,7 +25,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         var services = new ServiceCollection();
-        var renderOutput = e.Args.Length == 2 && string.Equals(e.Args[0], "--verify-render", StringComparison.OrdinalIgnoreCase)
+        var renderOutput = e.Args.Length >= 2 && string.Equals(e.Args[0], "--verify-render", StringComparison.OrdinalIgnoreCase)
             ? Path.GetFullPath(e.Args[1]) : null;
 
         // Material 3 palette + light/dark mode, restored from the user's last choice.
@@ -36,6 +35,13 @@ public partial class App : Application
         _serviceProvider = services.BuildServiceProvider();
 
         var mainWindow = _serviceProvider.GetRequiredService<MainWindow>();
+        if (renderOutput is not null && e.Args is [_, _, "--position", var x, var y] &&
+            int.TryParse(x, out int left) && int.TryParse(y, out int top))
+        {
+            mainWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+            mainWindow.Left = left;
+            mainWindow.Top = top;
+        }
         mainWindow.Show();
 
         if (renderOutput is not null)
@@ -129,12 +135,40 @@ public partial class App : Application
         await Task.Delay(250);
         window.UpdateLayout();
         RenderElementToPng(window, Path.Combine(outputDir, "view_review_light.png"));
+        foreach (var palette in MaterialPalettes.All)
+        {
+            vm.SelectedPalette = palette.Id;
+            foreach (var mode in new[] { "Light", "Dark" })
+            {
+                vm.SelectedTheme = mode;
+                await window.Dispatcher.InvokeAsync(window.UpdateLayout, System.Windows.Threading.DispatcherPriority.Render);
+                RenderElementToPng(window, Path.Combine(outputDir, $"view_review_{palette.Id.ToLowerInvariant()}_{mode.ToLowerInvariant()}.png"));
+            }
+        }
+        vm.SelectSectionCommand.Execute("SystemRepair");
+        vm.RepairProgressAction = "Repair Windows system files";
+        vm.RepairProgressPercent = 62;
+        vm.IsRepairProgressIndeterminate = false;
+        vm.RepairProgressEstimate = "About 4 min left";
+        vm.RepairProgressElapsed = "Elapsed 00:02:03";
+        vm.IsMaintenanceRunning = true;
+        foreach (var mode in new[] { "Light", "Dark" })
+        {
+            vm.SelectedTheme = mode;
+            await window.Dispatcher.InvokeAsync(window.UpdateLayout, System.Windows.Threading.DispatcherPriority.Render);
+            RenderElementToPng(window, Path.Combine(outputDir, $"view_repair_progress_{mode.ToLowerInvariant()}.png"));
+        }
+        vm.IsMaintenanceRunning = false;
+        var topLeft = window.PointToScreen(new Point(0, 0));
         await File.WriteAllTextAsync(Path.Combine(outputDir, "render-checks.json"), JsonSerializer.Serialize(new
         {
             windowDpi = dpi.PixelsPerInchX,
+            windowLeft = topLeft.X,
+            windowTop = topLeft.Y,
             quickScanWallMilliseconds = scan.ElapsedMilliseconds,
             quickScan,
             liveEligible = vm.AllRecommendations.Count(item => item.IsLiveExecutionEnabled),
+            canRunSelected = vm.CanApplySelection,
             preservedCrossPageSelection = true,
             individualPreviewPassed = true
         }, new JsonSerializerOptions { WriteIndented = true }));
@@ -145,9 +179,7 @@ public partial class App : Application
         int width = Math.Max(1, (int)Math.Ceiling(element.ActualWidth));
         int height = Math.Max(1, (int)Math.Ceiling(element.ActualHeight));
 
-        // FluentWindow Mica backdrop is drawn by DWM behind the visual tree, so composite theme backdrop for legible PNGs.
-        bool isDark = ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Dark;
-        var backdropBrush = new SolidColorBrush(isDark ? Color.FromRgb(28, 30, 34) : Color.FromRgb(245, 246, 248));
+        var backdropBrush = (Brush)Current.FindResource("M3.Surface");
 
         var dv = new DrawingVisual();
         using (var dc = dv.RenderOpen())

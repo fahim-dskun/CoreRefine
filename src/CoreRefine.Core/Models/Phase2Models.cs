@@ -299,7 +299,9 @@ public enum QuarantineTransferState
 {
     Complete,
     QuarantinePending,
-    RestorePending
+    RestorePending,
+    PurgePending,
+    Purged
 }
 
 public sealed record QuarantineManifestEntry
@@ -317,11 +319,15 @@ public sealed record QuarantineManifestEntry
     public DateTimeOffset? RestoredAtUtc { get; init; }
     public QuarantineTransferState TransferState { get; init; }
     public bool CanRestore => !Restored && TransferState == QuarantineTransferState.Complete;
+    public bool CanReconcile => TransferState is QuarantineTransferState.QuarantinePending
+        or QuarantineTransferState.RestorePending or QuarantineTransferState.PurgePending;
     public string RecoveryStatus => TransferState switch
     {
         QuarantineTransferState.Complete => Restored ? "Restored" : "Quarantined",
         QuarantineTransferState.QuarantinePending => "Quarantine pending • review both paths",
         QuarantineTransferState.RestorePending => "Restore pending • review both paths",
+        QuarantineTransferState.PurgePending => "Deletion interrupted • review quarantine",
+        QuarantineTransferState.Purged => "Deleted",
         _ => "Unknown transfer state • review both paths"
     };
 }
