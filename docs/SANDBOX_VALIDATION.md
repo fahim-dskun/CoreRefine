@@ -24,6 +24,11 @@ The maintenance update expanded the guest cleaning suite to 20 rules. It checks 
 
 A wider UI Automation pass from the contributor update checked accessible labels and focus order across 15 pages and inspected 125%, 150%, and 200% logical viewport constraints. Narrator at those actual display scaling settings remains a separate test.
 
+Fixed-fixture Release performance benchmarks (`PerformanceBenchmarkTests`) compared `SafeFileScanner`, `ScanMode.Quick`, and `ScanMode.Custom` (with and without SHA-256 duplicate analysis) across identical target boundaries (3 warm runs each):
+- **Small fixture (200 files, 10 dirs)**: `SafeFileScanner` 4 ms median (3–5 ms); Quick Scan 154 ms median (119–165 ms); Custom Scan without duplicates 3,621 ms median (3,573–3,695 ms); Custom Scan with SHA-256 duplicates 3,625 ms median (3,529–3,981 ms).
+- **Large fixture (2,000 files, 40 dirs)**: `SafeFileScanner` 29 ms median (28–30 ms); Quick Scan 154 ms median (151–181 ms); Custom Scan without duplicates 3,620 ms median (3,583–3,635 ms); Custom Scan with SHA-256 duplicates 3,589 ms median (3,558–3,619 ms).
+- Pure directory traversal scaled linearly (4 ms to 29 ms), while Quick Scan was dominated by ~150 ms of app/startup inventory and Custom Scan carried ~3.45 s of fixed host overhead (broken-shortcut and leftover scans) independent of fixture size.
+
 ## Remaining checks
 
 - Verify servicing with Windows Update or an approved repair source and check outcomes after restart on a persistent test machine.

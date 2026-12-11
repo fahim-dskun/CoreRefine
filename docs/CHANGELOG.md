@@ -8,6 +8,9 @@
 - Gave the rows of all 16 `ItemsControl` lists readable screen-reader names, such as Smart Scan locations, maintenance options, recommendations, drives and services. Narrator previously read them as the bound object, for example `FileScanRowViewModel { RuleId = ... }` or `CoreRefine.App.ViewModels.MaintenanceOption`. `AccessibilityXamlTests` now checks every `ItemsControl`.
 - Improved Applications inventory with install/package scope (`Current user`, `All users (machine)`, `Provisioned (all users)`), authoritative `AppxManifest.xml` framework/resource and forward/reverse dependency graph parsing, `InboxApplications`/`SystemApps` non-removable detection, repair/reinstall path summaries, scope/dependent filters, and explicit gated-removal notices (PR #4).
 - Added the `CLN-NOTES-OBSIDIAN-023` candidate for Obsidian's `Cache` and `Code Cache` folders, with execution disabled, and a disposable fixture test for exact matching, recent files, a running app, excluded user data and restore. Catalog `2026.12.5` has 49 rules.
+- Added Material 3 theming with three switchable light/dark color palettes, restyled pages, application icons, and [UI_GUIDELINES.md](UI_GUIDELINES.md) (PR #5).
+- Made default PC care easier to understand with a guided Check-up view and drill-down pages, startup app insights (icon, real name, measured impact, suggestion), and toggling startup apps on/off from CoreRefine with undo (PR #9).
+- Added fixed small (200-file) and large (2,000-file) Quick vs. Custom scan performance benchmarks with identical measurement boundaries (`PerformanceBenchmarkTests`) and recorded the Release timing baseline in [SANDBOX_VALIDATION.md](SANDBOX_VALIDATION.md).
 
 ## 0.9.0-beta
 
