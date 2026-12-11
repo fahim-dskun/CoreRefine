@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "catalogVersion": "2026.12.5",
+  "catalogVersion": "2026.12.6",
   "generatedBy": "DSKUN.DEV CoreRefine Research",
   "rules": [
     {
@@ -1476,6 +1476,44 @@
         "associatedApp": "Obsidian",
         "processLockNames": [
           "Obsidian"
+        ]
+      }
+    },
+    {
+      "id": "CLN-NOTES-NOTION-024",
+      "version": "1.0.0",
+      "title": "Notion Desktop web and code cache (Preserves offline DB & sign-in)",
+      "category": "Cleaner",
+      "description": "Estimate Notion Desktop's Chromium web cache and JavaScript code cache in %APPDATA%\\Notion. Offline SQLite workspace data (notion.db), signed-in session state, cookies, and settings stay outside the target.",
+      "detectionCriteria": "Read file metadata in %APPDATA%\\Notion\\Cache and %APPDATA%\\Notion\\Code Cache only. Skip files changed in the last 72 hours, redirected folders, and credential or profile files.",
+      "sourceReferences": [
+        "https://www.notion.com/help/reset-notion",
+        "https://www.electronjs.org/docs/latest/api/app#appgetpathname",
+        "https://www.chromium.org/developers/design-documents/network-stack/disk-cache/"
+      ],
+      "windowsCompatibility": {
+        "minBuild": 19045
+      },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "QuarantineClassifiedFiles",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Notion Desktop downloads cached web assets again and recompiles JavaScript on next launch. Startup and first page load can be slower until assets are cached again. Offline workspace data (notion.db), notionAssetCache-v2, Preferences, Local State, IndexedDB, Local Storage, Session Storage, and Network\\Cookies stay outside the target.",
+      "recoveryProcedure": "Restore from Quarantine. Notion Desktop rebuilds both caches on its next start.",
+      "verificationMethod": "Compare Cache and Code Cache byte counts before and after, and confirm notion.db, Preferences, IndexedDB, Local Storage, and Network\\Cookies are unchanged.",
+      "targetSpec": {
+        "pathTemplates": [
+          "%APPDATA%\\Notion\\Cache",
+          "%APPDATA%\\Notion\\Code Cache"
+        ],
+        "minAgeHours": 72,
+        "skipReparsePoints": true,
+        "defaultClassification": "OptionalCleanup",
+        "associatedApp": "Notion Desktop",
+        "processLockNames": [
+          "Notion"
         ]
       }
     }

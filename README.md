@@ -4,7 +4,7 @@
 
 CoreRefine is a Windows desktop app for inspecting storage, startup apps, installed software, and system settings. Run a Quick, Deep, or Custom scan, preview individual maintenance actions, and recover supported changes from the Recovery page.
 
-**v0.9.0-beta** has 49 catalog entries for Windows 10 and 11. You can run supported maintenance actions after selecting them. Windows repairs request administrator access and display progress in CoreRefine. Features that depend on a particular Windows version still check for that feature. [Compatibility and limitations](docs/COMPATIBILITY.md)
+**v0.9.0-beta** has 50 catalog entries for Windows 10 and 11. You can run supported maintenance actions after selecting them. Windows repairs request administrator access and display progress in CoreRefine. Features that depend on a particular Windows version still check for that feature. [Compatibility and limitations](docs/COMPATIBILITY.md)
 
 ![CoreRefine Home in Windows Sandbox](docs/screenshots/home.png)
 
