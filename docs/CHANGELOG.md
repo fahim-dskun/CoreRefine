@@ -11,6 +11,7 @@
 - Added Material 3 theming with three switchable light/dark color palettes, restyled pages, application icons, and [UI_GUIDELINES.md](UI_GUIDELINES.md) (PR #5).
 - Made default PC care easier to understand with a guided Check-up view and drill-down pages, startup app insights (icon, real name, measured impact, suggestion), and toggling startup apps on/off from CoreRefine with undo (PR #9).
 - Added fixed small (200-file) and large (2,000-file) Quick vs. Custom scan performance benchmarks with identical measurement boundaries (`PerformanceBenchmarkTests`) and recorded the Release timing baseline in [SANDBOX_VALIDATION.md](SANDBOX_VALIDATION.md).
+- Added the `CLN-NOTES-NOTION-024` candidate for Notion Desktop's `Cache` and `Code Cache` folders (`%APPDATA%\Notion`), with execution disabled, and a disposable fixture test (`NotionCacheRuleTests`) covering exact matching, 72-hour age and running-app gates, excluded offline/session user data, and quarantine restore. Catalog `2026.12.6` has 50 rules.
 
 ## 0.9.0-beta
 

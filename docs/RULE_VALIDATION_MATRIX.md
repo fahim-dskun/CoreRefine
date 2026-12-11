@@ -1,6 +1,6 @@
 # CoreRefine rule availability and validation
 
-Catalog 2026.12.5 has 49 entries. Each rule records its source, scope, Windows feature requirements, expected effects, and recovery steps in the [catalog](../rules/core-rules.v1.json). Recorded test builds describe evidence. A supported feature can run on a compatible Windows 10 or 11 installation without a matching test build.
+Catalog 2026.12.6 has 50 entries. Each rule records its source, scope, Windows feature requirements, expected effects, and recovery steps in the [catalog](../rules/core-rules.v1.json). Recorded test builds describe evidence. A supported feature can run on a compatible Windows 10 or 11 installation without a matching test build.
 
 | Area | Available in CoreRefine | Evidence and limits |
 |---|---|---|
@@ -12,5 +12,7 @@ Catalog 2026.12.5 has 49 entries. Each rule records its source, scope, Windows f
 | Media and package caches, Windows Update cache reset, Winsock, and packaged-app removal | Scans and Windows handoffs cover the relevant areas. | Broader cleanup or automatic reset needs validated offline recovery, persistent servicing state, or app dependency checks. |
 
 `CLN-NOTES-OBSIDIAN-023` covers only Obsidian's `Cache` and `Code Cache` folders and remains execution-disabled. `ObsidianCacheRuleTests` uses a disposable `%APPDATA%\obsidian` fixture to verify exact matching, the 72-hour age and running-app gates, excluded user data, and quarantine restore. A real-install cache rebuild and the offline behavior of remote images in notes have not been checked.
+
+`CLN-NOTES-NOTION-024` covers only Notion Desktop's `Cache` and `Code Cache` folders and remains execution-disabled. `NotionCacheRuleTests` uses a disposable `%APPDATA%\Notion` fixture to verify exact matching, the 72-hour age and running-app gates, preservation of `notion.db`, `notionAssetCache-v2`, `Preferences`, `IndexedDB`, `Local Storage`, `Session Storage`, and `Network\Cookies`, and quarantine restore. Real-install cache rebuild and offline page reload behavior have not been checked.
 
 See the [safety model](SAFETY_MODEL.md), [research log](RESEARCH.md), and [test procedures and results](SANDBOX_VALIDATION.md).
