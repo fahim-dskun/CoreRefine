@@ -12,7 +12,7 @@ CoreRefine is in beta. Use the [validation summary](SANDBOX_VALIDATION.md) for c
 | Windows Update and repair | Capture before/after servicing state and restart behavior for one existing repair plan on a persistent test system. | Maintainer review |
 | Recovery and reliability | Test quarantine and restore across two disposable volumes, including interruption and destination conflicts. | Maintainer review |
 | Compatibility | Record startup, scan, and preview results on Windows 10 22H2 or native Windows ARM64, using the current compatibility gates. | Good first task with suitable hardware |
-| Performance | Compare Quick and Custom scan timing on fixed small and large fixtures with the same measurement boundaries. | Good first task |
+| Performance | **Completed**: fixed small (200-file) and large (2,000-file) Quick vs. Custom scan benchmarks with identical measurement boundaries added to `PerformanceBenchmarkTests` and recorded in [SANDBOX_VALIDATION.md](SANDBOX_VALIDATION.md). Next optional optimization: skip host-wide shortcut/leftover sweeps during targeted Custom folder scans (~3.45 s fixed overhead). | Completed |
 | Packaging | Compare private CI outputs for both runtime modes and document file contents, checksums, and runtime prerequisites. | Good first task |
 
 See the [feature comparison](FEATURE_COMPARISON.md) for research gaps and the [changelog](CHANGELOG.md) for completed milestones.
