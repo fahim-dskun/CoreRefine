@@ -97,6 +97,17 @@ public sealed class DefaultIssueDetector : IIssueDetector
                         EvidenceSummary = $"{stateText} Differs from optional configuration target ({desired})."
                     });
                 }
+                else if (rule.TargetSpec?.DesiredString is string desiredString &&
+                         (!reg.Exists || !string.Equals(reg.CurrentValue, desiredString, StringComparison.Ordinal)))
+                {
+                    issues.Add(new DetectedIssue
+                    {
+                        RuleId = rule.Id,
+                        Title = rule.Title,
+                        Category = rule.Category,
+                        EvidenceSummary = $"{stateText} Differs from optional configuration target ({desiredString})."
+                    });
+                }
                 continue;
             }
 

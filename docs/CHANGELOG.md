@@ -13,6 +13,7 @@
 - Added fixed small (200-file) and large (2,000-file) Quick vs. Custom scan performance benchmarks with identical measurement boundaries (`PerformanceBenchmarkTests`) and recorded the Release timing baseline in [SANDBOX_VALIDATION.md](SANDBOX_VALIDATION.md).
 - Added the `CLN-NOTES-NOTION-024` candidate for Notion Desktop's `Cache` and `Code Cache` folders (`%APPDATA%\Notion`), with execution disabled, and a disposable fixture test (`NotionCacheRuleTests`) covering exact matching, 72-hour age and running-app gates, excluded offline/session user data, and quarantine restore. Catalog `2026.12.6` has 50 rules.
 - Documented the `framework-dependent` vs. `self-contained` portable package comparison (file counts, unpacked/ZIP sizes, required contents, runtime prerequisites, and SHA-256 checksum verification) in [COMPATIBILITY.md](COMPATIBILITY.md).
+- Added 12 safe, reversible HKCU WinUtil-style tweak candidates to Declutter Windows (End Task on taskbar, Show Hidden Files, Launch to This PC, Left-align Taskbar, Hide Task View, Disable Aero Shake, Disable Feedback prompts, Disable Lock Screen tips, Disable Windows tips, Dark Mode, Disable Transparency Effects, and Disable Sticky Keys 5x Shift prompt) as preview-only `DocumentedCandidate` rules with automated validation and in-memory rollback tests (`WinUtilTweaksPackTests`). Catalog `2026.12.7` has 62 rules.
 
 ## 0.9.0-beta
 

@@ -1371,8 +1371,11 @@ public sealed partial class MaintenanceOption(RecommendationRowViewModel rule) :
     public string? SettingsSection => Rule.IsLiveExecutionEnabled ? null : Rule.Id switch
     {
         "CLN-TEMP-WIN-002" or "CLN-DX-SHADER-004" or "CLN-DO-CACHE-005" => "Storage",
-        "DEB-WIDGETS-COPILOT-003" or "DEB-TASKBAR-SEARCH-006" => "Taskbar",
+        "DEB-WIDGETS-COPILOT-003" or "DEB-TASKBAR-SEARCH-006"
+            or "DEB-TASKBAR-ALIGN-011" or "DEB-TASKBAR-TASKVIEW-012" => "Taskbar",
         "DEB-START-RECS-005" => "Start",
+        "DEB-TIPS-SUGGESTIONS-015" => "Notifications",
+        "PRI-FEEDBACK-FREQ-004" => "Privacy",
         "GAM-DVR-002" => "Capture",
         "GAM-MODE-001" => "GameMode",
         "OPT-STORAGE-SENSE-001" => "StorageSense",
@@ -1385,9 +1388,14 @@ public sealed partial class MaintenanceOption(RecommendationRowViewModel rule) :
 
     public string DebloatSubcategory => Rule.Id switch
     {
-        "DEB-CONTENT-SILENT-002" or "DEB-START-RECS-005" or "DEB-SEARCH-BING-001" => "Windows Recommendations",
-        "PRI-ADVERTISING-ID-001" or "PRI-TAILORED-EXP-002" or "PRI-APP-TRACKING-003" => "Privacy",
-        "DEB-WIDGETS-COPILOT-003" or "DEB-TASKBAR-SEARCH-006" or "DEB-EXPLORER-EXT-007" or "DEB-CTX-CLASSIC-004" => "Start Menu and Taskbar",
+        "DEB-CONTENT-SILENT-002" or "DEB-START-RECS-005" or "DEB-SEARCH-BING-001"
+            or "DEB-LOCKSCREEN-TIPS-014" or "DEB-TIPS-SUGGESTIONS-015" => "Windows Recommendations",
+        "PRI-ADVERTISING-ID-001" or "PRI-TAILORED-EXP-002" or "PRI-APP-TRACKING-003"
+            or "PRI-FEEDBACK-FREQ-004" => "Privacy",
+        "DEB-WIDGETS-COPILOT-003" or "DEB-TASKBAR-SEARCH-006" or "DEB-EXPLORER-EXT-007"
+            or "DEB-CTX-CLASSIC-004" or "DEB-TASKBAR-ENDTASK-008" or "DEB-EXPLORER-HIDDEN-009"
+            or "DEB-EXPLORER-THISPC-010" or "DEB-TASKBAR-ALIGN-011" or "DEB-TASKBAR-TASKVIEW-012"
+            or "DEB-EXPLORER-SHAKE-013" => "Start Menu and Taskbar",
         "REG-BG-APPS-AUDIT-002" => "Background Activity",
         "GAM-MODE-001" or "GAM-DVR-002" => "Gaming",
         _ => "Advanced Settings"
@@ -1402,9 +1410,21 @@ public sealed partial class MaintenanceOption(RecommendationRowViewModel rule) :
         "DEB-START-RECS-005" => "Hide Start menu app and tip recommendations",
         "DEB-TASKBAR-SEARCH-006" => "Use compact search icon on taskbar",
         "DEB-EXPLORER-EXT-007" => "Show file name extensions in File Explorer",
+        "DEB-TASKBAR-ENDTASK-008" => "Add End Task to taskbar right-click menu",
+        "DEB-EXPLORER-HIDDEN-009" => "Show hidden files and folders in File Explorer",
+        "DEB-EXPLORER-THISPC-010" => "Open File Explorer to This PC",
+        "DEB-TASKBAR-ALIGN-011" => "Align Windows 11 taskbar to the left",
+        "DEB-TASKBAR-TASKVIEW-012" => "Hide Task View button on taskbar",
+        "DEB-EXPLORER-SHAKE-013" => "Disable title bar window shake (Aero Shake)",
+        "DEB-LOCKSCREEN-TIPS-014" => "Disable lock screen tips and fun facts",
+        "DEB-TIPS-SUGGESTIONS-015" => "Disable Windows tips and notification suggestions",
         "PRI-ADVERTISING-ID-001" => "Disable Windows Advertising ID",
         "PRI-TAILORED-EXP-002" => "Disable tailored diagnostic tips and ads",
         "PRI-APP-TRACKING-003" => "Disable Start menu app launch tracking",
+        "PRI-FEEDBACK-FREQ-004" => "Disable Windows feedback prompts",
+        "OPT-UI-DARKMODE-002" => "Enable Dark Mode for Windows and apps",
+        "OPT-UI-TRANSPARENCY-003" => "Disable Windows transparency effects",
+        "OPT-INPUT-STICKYKEYS-004" => "Disable Sticky Keys 5x Shift prompt",
         "GAM-MODE-001" => "Enable Windows Game Mode",
         "GAM-DVR-002" => "Disable background game clip recording",
         _ => Rule.Title
@@ -1419,9 +1439,21 @@ public sealed partial class MaintenanceOption(RecommendationRowViewModel rule) :
         "DEB-START-RECS-005" => "Hides recommended promotional items inside the Windows 11 Start menu.",
         "DEB-TASKBAR-SEARCH-006" => "Switches the wide taskbar search box to a compact icon.",
         "DEB-EXPLORER-EXT-007" => "Shows full file extensions (like .txt and .exe) in File Explorer.",
+        "DEB-TASKBAR-ENDTASK-008" => "Adds an End Task action to taskbar right-click menus on Windows 11.",
+        "DEB-EXPLORER-HIDDEN-009" => "Displays hidden files and folders such as AppData in File Explorer.",
+        "DEB-EXPLORER-THISPC-010" => "Opens new File Explorer windows to This PC instead of Home.",
+        "DEB-TASKBAR-ALIGN-011" => "Aligns the Start button and taskbar icons to the left on Windows 11.",
+        "DEB-TASKBAR-TASKVIEW-012" => "Hides the Task View icon on the taskbar while keeping Win+Tab active.",
+        "DEB-EXPLORER-SHAKE-013" => "Prevents shaking a window title bar from minimizing other open windows.",
+        "DEB-LOCKSCREEN-TIPS-014" => "Turns off promotional tips and fun facts on the Windows lock screen.",
+        "DEB-TIPS-SUGGESTIONS-015" => "Stops Windows from showing tip notifications while you use your PC.",
         "PRI-ADVERTISING-ID-001" => "Prevents apps from reading a persistent per-user advertising identifier.",
         "PRI-TAILORED-EXP-002" => "Stops Microsoft from using diagnostic data for personalized tips and ads.",
         "PRI-APP-TRACKING-003" => "Stops Windows from tracking app launches for Start recommendations.",
+        "PRI-FEEDBACK-FREQ-004" => "Stops periodic Windows feedback popups while keeping Feedback Hub available.",
+        "OPT-UI-DARKMODE-002" => "Switches Windows shell and theme-aware apps to Dark Mode.",
+        "OPT-UI-TRANSPARENCY-003" => "Turns off translucent window effects to reduce visual composition overhead.",
+        "OPT-INPUT-STICKYKEYS-004" => "Disables the 5x Shift Sticky Keys prompt without disabling Accessibility settings.",
         "GAM-MODE-001" => "Prioritizes system scheduling while running games.",
         "GAM-DVR-002" => "Disables background video capture without removing Xbox Game Bar.",
         _ => Rule.SideEffects
