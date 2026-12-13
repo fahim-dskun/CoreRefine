@@ -24,3 +24,31 @@ dotnet publish src/CoreRefine.App/CoreRefine.App.csproj -c Release -r win-x64 --
 Keep the executable, DLLs, and `rules/` directory together. The framework-dependent version requires the .NET 10 Desktop Runtime. Both ZIP formats can be staged by the private repository's [manual packaging workflow](../.github/workflows/release-prep.yml).
 
 For a verified x64 distribution, complete [Windows Sandbox validation](SANDBOX_VALIDATION.md), then pass the successful `sandbox-<id>` directory name to `sandbox/Package-Portable.ps1 -ValidatedRun <sandbox-folder-name>`. That script checks both ZIPs and writes `artifacts/portable/latest.json`, the executables, and SHA-256 sums. These beta ZIPs are unsigned. Installer distribution and signing are tracked in the [roadmap](ROADMAP.md).
+
+### Runtime mode comparison (`win-x64`)
+
+Baseline comparison staged with the exact `release-prep.yml` commands (`-c Release -r win-x64 -p:PublishSingleFile=false`, commit `a9055ee`, .NET 10 SDK):
+
+| Metric | `framework-dependent` | `self-contained` |
+|---|---|---|
+| Files staged | 28 files | 423 files |
+| Unpacked size | 10.24 MB | 149.42 MB |
+| ZIP size | 4.35 MB | 66.30 MB |
+| `runtimeconfig.json` | `"frameworks"`: `Microsoft.NETCore.App` 10.0.0, `Microsoft.WindowsDesktop.App` 10.0.0 | `"includedFrameworks"`: `Microsoft.NETCore.App` 10.0.10, `Microsoft.WindowsDesktop.App` 10.0.10 |
+| Runtime prerequisite | Windows 10/11 + [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0) | Windows 10/11 only (no pre-installed .NET runtime needed) |
+
+**Required contents in both ZIPs**:
+- `CoreRefine.App.exe`, `CoreRefine.App.dll`, `CoreRefine.Core.dll`, `CoreRefine.Diagnostics.dll`, `CoreRefine.Rules.dll`, `CoreRefine.Storage.dll`
+- `rules/core-rules.v1.json` (must stay alongside the executable; `release-prep.yml` fails if missing)
+- Bundled SQLite libraries (`e_sqlite3.dll`, `Microsoft.Data.Sqlite.dll`, `SQLitePCLRaw.batteries_v2.dll`, `SQLitePCLRaw.core.dll`, `SQLitePCLRaw.provider.e_sqlite3.dll`)
+- `CoreRefine.App.deps.json`, `CoreRefine.App.runtimeconfig.json`, `LICENSE`, and `THIRD_PARTY_NOTICES.md`
+- `self-contained` additionally bundles the .NET 10 CLR, WPF native/managed assemblies, and satellite culture directories.
+
+**Checksum verification**:
+Each staged ZIP in `release-prep.yml` and `sandbox/Package-Portable.ps1` is paired with an ASCII `<archive>.zip.sha256` file (`<SHA256>  <filename>`). Because ZIP entry timestamps vary per build, compare each downloaded ZIP against its matching `.sha256` file from the same CI run:
+
+```powershell
+$expected = (Get-Content .\CoreRefine-win-x64-framework-dependent.zip.sha256).Split(' ')[0]
+$actual = (Get-FileHash .\CoreRefine-win-x64-framework-dependent.zip -Algorithm SHA256).Hash
+$actual -eq $expected
+```
