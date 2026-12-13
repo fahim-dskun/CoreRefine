@@ -1,6 +1,6 @@
 # CoreRefine rule availability and validation
 
-Catalog 2026.12.6 has 50 entries. Each rule records its source, scope, Windows feature requirements, expected effects, and recovery steps in the [catalog](../rules/core-rules.v1.json). Recorded test builds describe evidence. A supported feature can run on a compatible Windows 10 or 11 installation without a matching test build.
+Catalog 2026.12.7 has 62 entries. Each rule records its source, scope, Windows feature requirements, expected effects, and recovery steps in the [catalog](../rules/core-rules.v1.json). Recorded test builds describe evidence. A supported feature can run on a compatible Windows 10 or 11 installation without a matching test build.
 
 | Area | Available in CoreRefine | Evidence and limits |
 |---|---|---|

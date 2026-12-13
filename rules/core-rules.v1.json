@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "catalogVersion": "2026.12.6",
+  "catalogVersion": "2026.12.7",
   "generatedBy": "DSKUN.DEV CoreRefine Research",
   "rules": [
     {
@@ -1515,6 +1515,367 @@
         "processLockNames": [
           "Notion"
         ]
+      }
+    },
+    {
+      "id": "DEB-TASKBAR-ENDTASK-008",
+      "version": "1.0.0",
+      "title": "Enable End Task in Taskbar Right-Click Menu (Windows 11)",
+      "category": "Debloat",
+      "description": "Sets TaskbarEndTask=1 under Explorer\\Advanced\\TaskbarDeveloperSettings so right-clicking a taskbar app shows an End Task option without opening Task Manager.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings\\TaskbarEndTask.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://learn.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development"
+      ],
+      "windowsCompatibility": { "minBuild": 22621, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Adds an End Task entry to taskbar right-click menus; force-ending an app discards unsaved work in that app.",
+      "recoveryProcedure": "Restore TaskbarEndTask snapshot from SQLite or turn off End Task in Windows Settings > System > For developers.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\TaskbarDeveloperSettings\\TaskbarEndTask equals 1.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+        "registryValueName": "TaskbarEndTask",
+        "desiredDword": 1
+      }
+    },
+    {
+      "id": "DEB-EXPLORER-HIDDEN-009",
+      "version": "1.0.0",
+      "title": "Show Hidden Files and Folders in File Explorer",
+      "category": "Debloat",
+      "description": "Sets Explorer\\Advanced\\Hidden=1 so File Explorer displays hidden user files and folders such as AppData.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\Hidden.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://support.microsoft.com/en-us/windows/view-hidden-files-and-folders-in-windows-97fbc472-c603-9d90-91d0-1166d1d9f4b5"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Displays hidden files and folders in File Explorer; protected operating system files remain hidden.",
+      "recoveryProcedure": "Restore Hidden snapshot from SQLite or toggle Show > Hidden items in File Explorer.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\Hidden equals 1.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "Hidden",
+        "desiredDword": 1
+      }
+    },
+    {
+      "id": "DEB-EXPLORER-THISPC-010",
+      "version": "1.0.0",
+      "title": "Open File Explorer to This PC",
+      "category": "Debloat",
+      "description": "Sets Explorer\\Advanced\\LaunchTo=1 so opening File Explorer lands on This PC instead of Home / Quick Access.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\LaunchTo.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Changes the default landing page of new File Explorer windows to This PC; Home remains accessible in the sidebar.",
+      "recoveryProcedure": "Restore LaunchTo snapshot from SQLite or change Folder Options > Open File Explorer to.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\LaunchTo equals 1.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "LaunchTo",
+        "desiredDword": 1
+      }
+    },
+    {
+      "id": "DEB-TASKBAR-ALIGN-011",
+      "version": "1.0.0",
+      "title": "Align Windows 11 Taskbar to the Left",
+      "category": "Debloat",
+      "description": "Sets Explorer\\Advanced\\TaskbarAl=0 so Windows 11 taskbar icons align to the left edge.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarAl.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 22000, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Moves the Start button and pinned taskbar icons from center to left.",
+      "recoveryProcedure": "Restore TaskbarAl snapshot from SQLite or change Taskbar alignment in Windows Settings.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\TaskbarAl equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "TaskbarAl",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "DEB-TASKBAR-TASKVIEW-012",
+      "version": "1.0.0",
+      "title": "Hide Task View Button on Taskbar",
+      "category": "Debloat",
+      "description": "Sets Explorer\\Advanced\\ShowTaskViewButton=0 to hide the Task View button on the taskbar while keeping Win+Tab active.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\ShowTaskViewButton.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Hides the Task View taskbar icon; Win+Tab and virtual desktops continue working normally.",
+      "recoveryProcedure": "Restore ShowTaskViewButton snapshot from SQLite or re-enable Task View in Taskbar settings.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\ShowTaskViewButton equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "ShowTaskViewButton",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "DEB-EXPLORER-SHAKE-013",
+      "version": "1.0.0",
+      "title": "Disable Title Bar Window Shake (Aero Shake)",
+      "category": "Debloat",
+      "description": "Sets Explorer\\Advanced\\DisallowShaking=1 so shaking a window title bar does not minimize other open windows.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\DisallowShaking.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://www.elevenforum.com/"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Turns off the title bar window-shake gesture; manual minimize and Win+Home shortcuts remain unaffected.",
+      "recoveryProcedure": "Restore DisallowShaking snapshot from SQLite or re-enable Title bar window shake in Multitasking settings.",
+      "verificationMethod": "Verify HKCU Explorer\\Advanced\\DisallowShaking equals 1.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "registryValueName": "DisallowShaking",
+        "desiredDword": 1
+      }
+    },
+    {
+      "id": "PRI-FEEDBACK-FREQ-004",
+      "version": "1.0.0",
+      "title": "Disable Windows Feedback Frequency Prompts",
+      "category": "Debloat",
+      "description": "Sets Siuf\\Rules\\NumberOfSIUFInPeriod=0 so Windows stops asking for periodic feedback prompts.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Siuf\\Rules\\NumberOfSIUFInPeriod.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Turns off automatic Windows feedback popups; manual Feedback Hub submission still works.",
+      "recoveryProcedure": "Restore NumberOfSIUFInPeriod snapshot from SQLite or adjust Feedback frequency in Privacy settings.",
+      "verificationMethod": "Verify HKCU Software\\Microsoft\\Siuf\\Rules\\NumberOfSIUFInPeriod equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Siuf\\Rules",
+        "registryValueName": "NumberOfSIUFInPeriod",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "DEB-LOCKSCREEN-TIPS-014",
+      "version": "1.0.0",
+      "title": "Disable Lock Screen Tips and Fun Facts",
+      "category": "Debloat",
+      "description": "Sets RotatingLockScreenOverlayEnabled=0 and SubscribedContent-338387Enabled=0 so Windows stops showing promotional tips and fun facts on the lock screen.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager lock screen overlay values.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Hides lock screen tips and promotional overlays; lock screen background and sign-in behavior are unchanged.",
+      "recoveryProcedure": "Restore ContentDeliveryManager lock screen values from SQLite.",
+      "verificationMethod": "Verify RotatingLockScreenOverlayEnabled and SubscribedContent-338387Enabled equal 0.",
+      "targetSpec": {
+        "registryTargets": [
+          {
+            "hive": "HKEY_CURRENT_USER",
+            "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+            "valueName": "RotatingLockScreenOverlayEnabled",
+            "valueKind": "DWord",
+            "desiredDword": 0
+          },
+          {
+            "hive": "HKEY_CURRENT_USER",
+            "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+            "valueName": "SubscribedContent-338387Enabled",
+            "valueKind": "DWord",
+            "desiredDword": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "DEB-TIPS-SUGGESTIONS-015",
+      "version": "1.0.0",
+      "title": "Disable Windows Tips and Notification Suggestions",
+      "category": "Debloat",
+      "description": "Sets ContentDeliveryManager\\SubscribedContent-338389Enabled=0 to stop Windows from showing tip notifications while you use your PC.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager\\SubscribedContent-338389Enabled.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://github.com/Raphire/Win11Debloat"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Disables promotional Windows tips notifications; app notifications and security alerts are unaffected.",
+      "recoveryProcedure": "Restore SubscribedContent-338389Enabled snapshot from SQLite or toggle Tips in Notifications settings.",
+      "verificationMethod": "Verify HKCU ContentDeliveryManager\\SubscribedContent-338389Enabled equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "registryValueName": "SubscribedContent-338389Enabled",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "OPT-UI-DARKMODE-002",
+      "version": "1.0.0",
+      "title": "Enable Dark Mode for Windows and Apps",
+      "category": "Debloat",
+      "description": "Sets AppsUseLightTheme=0 and SystemUsesLightTheme=0 under Themes\\Personalize to enable Windows Dark Mode for the shell and supported apps.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize light theme DWORD values.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://www.elevenforum.com/"
+      ],
+      "windowsCompatibility": { "minBuild": 18362, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Switches Windows shell and theme-aware apps to Dark Mode.",
+      "recoveryProcedure": "Restore AppsUseLightTheme and SystemUsesLightTheme snapshots from SQLite or switch theme in Personalization settings.",
+      "verificationMethod": "Verify AppsUseLightTheme and SystemUsesLightTheme equal 0.",
+      "targetSpec": {
+        "registryTargets": [
+          {
+            "hive": "HKEY_CURRENT_USER",
+            "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+            "valueName": "AppsUseLightTheme",
+            "valueKind": "DWord",
+            "desiredDword": 0
+          },
+          {
+            "hive": "HKEY_CURRENT_USER",
+            "subKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+            "valueName": "SystemUsesLightTheme",
+            "valueKind": "DWord",
+            "desiredDword": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "OPT-UI-TRANSPARENCY-003",
+      "version": "1.0.0",
+      "title": "Disable Windows Transparency Effects",
+      "category": "Debloat",
+      "description": "Sets Themes\\Personalize\\EnableTransparency=0 to turn off translucent Mica/Acrylic window effects for lower GPU composition overhead.",
+      "detectionCriteria": "Read HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize\\EnableTransparency.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://support.microsoft.com/en-us/windows/tips-to-improve-pc-performance-in-windows-b3b3ef5b-5953-fb6a-2528-4bbed82fba96"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryDword",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Replaces translucent Start, taskbar, and window backgrounds with solid surfaces.",
+      "recoveryProcedure": "Restore EnableTransparency snapshot from SQLite or re-enable Transparency effects in Personalization > Colors.",
+      "verificationMethod": "Verify HKCU Themes\\Personalize\\EnableTransparency equals 0.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+        "registryValueName": "EnableTransparency",
+        "desiredDword": 0
+      }
+    },
+    {
+      "id": "OPT-INPUT-STICKYKEYS-004",
+      "version": "1.0.0",
+      "title": "Disable Sticky Keys Shift-Shortcut Prompt",
+      "category": "Debloat",
+      "description": "Sets Control Panel\\Accessibility\\StickyKeys\\Flags to 506 so pressing Shift five times does not pop up the Sticky Keys prompt during gaming or typing.",
+      "detectionCriteria": "Read HKCU\\Control Panel\\Accessibility\\StickyKeys\\Flags.",
+      "sourceReferences": [
+        "https://github.com/ChrisTitusTech/winutil",
+        "https://www.elevenforum.com/"
+      ],
+      "windowsCompatibility": { "minBuild": 14393, "supportedEditions": [ "Home", "Pro", "Enterprise", "Education" ] },
+      "riskLevel": "Low",
+      "requiresAdmin": false,
+      "executionMethod": "SetRegistryString",
+      "executionEnabled": false,
+      "validationStatus": "DocumentedCandidate",
+      "reversible": true,
+      "potentialSideEffects": "Turns off the 5x Shift shortcut prompt for Sticky Keys; Sticky Keys can still be enabled manually in Accessibility settings.",
+      "recoveryProcedure": "Restore StickyKeys\\Flags snapshot from SQLite or re-enable Keyboard shortcut for Sticky keys in Accessibility settings.",
+      "verificationMethod": "Verify HKCU Control Panel\\Accessibility\\StickyKeys\\Flags equals 506.",
+      "targetSpec": {
+        "registryHive": "HKEY_CURRENT_USER",
+        "registrySubKey": "Control Panel\\Accessibility\\StickyKeys",
+        "registryValueName": "Flags",
+        "registryValueKind": "String",
+        "desiredString": "506"
       }
     }
   ]
