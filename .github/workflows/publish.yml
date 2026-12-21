@@ -1,0 +1,70 @@
+name: Publish CoreRefine
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag matching Directory.Build.props
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency: corerefine-release
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Check version and run tests
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          if ($env:TAG -cne "v$version" -or $version -notmatch '^\d+\.\d+\.\d+(-beta(\.\d+)?)?$') { throw "Wrong release version" }
+          dotnet test CoreRefine.sln -c Release
+      - name: Build and verify Windows x64 assets
+        run: |
+          $refs = ([xml](Get-Content src/CoreRefine.App/CoreRefine.App.csproj -Raw)).Project.ItemGroup.PackageReference
+          dotnet tool install --global vpk --version ($refs | Where-Object Include -eq Velopack).Version
+          if ($LASTEXITCODE) { throw "Cannot install vpk" }
+          ./tools/Package-Release.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-release
+          path: artifacts/release/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows-release
+          path: dist
+      - name: Publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          flags=(--latest)
+          if [[ "$TAG" == *-beta* ]]; then flags=(--prerelease --latest=false); fi
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "CoreRefine $TAG" --notes-file "docs/releases/$TAG.md" "${flags[@]}"
