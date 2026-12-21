@@ -31,6 +31,11 @@ public partial class App : Application
         // Material 3 palette + light/dark mode, restored from the user's last choice.
         MaterialThemeManager.PersistChoices = renderOutput is null;
         MaterialThemeManager.LoadAndApply();
+        if (renderOutput is not null && e.Args is [_, _, "--theme", var palette, var mode])
+        {
+            MaterialThemeManager.SetPalette(palette);
+            MaterialThemeManager.SetMode(mode);
+        }
         ConfigureServices(services, renderOutput);
         _serviceProvider = services.BuildServiceProvider();
 
@@ -42,7 +47,10 @@ public partial class App : Application
             mainWindow.Left = left;
             mainWindow.Top = top;
         }
+
         mainWindow.Show();
+        if (renderOutput is null)
+            ((MainViewModel)mainWindow.DataContext).StartUpdateChecks();
 
         if (renderOutput is not null)
         {

@@ -183,7 +183,7 @@
                     </ScrollViewer>
 
                     <StackPanel Grid.Row="1" Margin="12,8,4,0">
-                        <TextBlock Text="v0.9.0-beta" Style="{StaticResource M3.Text.Caption}" Margin="4,0,0,0" />
+                        <TextBlock Text="{Binding AppVersion}" Style="{StaticResource M3.Text.Caption}" Margin="4,0,0,0" />
                         <CheckBox Content="Advanced view" Style="{StaticResource M3.Switch}" IsChecked="{Binding IsAdvancedView, Mode=TwoWay}"
                                   ToolTip="Show technical details, registry paths, and deep scan options" Margin="0,6,0,0" />
                     </StackPanel>
@@ -198,6 +198,9 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                    <ui:Button Style="{StaticResource M3.Button.Tonal}" HorizontalAlignment="Left"
+                               Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}"
+                               Content="Update available. Open Settings" Command="{Binding SelectSectionCommand}" CommandParameter="Settings" />
                     <ui:InfoBar
                             Visibility="{Binding ShowStatusBanner, Converter={StaticResource BoolToVis}}"
                             IsOpen="True"
@@ -1937,6 +1940,20 @@
                         <TextBlock Text="Settings" Style="{StaticResource M3.Text.Display}" Margin="0,0,0,16" />
                         <Border Style="{StaticResource M3.Card}" Margin="0,0,0,12">
                             <StackPanel>
+                                <TextBlock Text="{Binding UpdateHeading}" Style="{StaticResource M3.Text.TitleSmall}" />
+                                <TextBlock Text="{Binding UpdateStatus}" Style="{StaticResource M3.Text.BodySecondary}"
+                                           TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,4,0,0" />
+                                <WrapPanel Visibility="{Binding CanUseUpdater, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
+                                    <ui:Button Content="Check for updates" Style="{StaticResource M3.Button.Tonal}"
+                                               Command="{Binding CheckForUpdatesCommand}" Margin="0,0,8,0" />
+                                    <ui:Button Content="Install and restart" Style="{StaticResource M3.Button.Filled}"
+                                               Command="{Binding InstallUpdateCommand}" IsEnabled="{Binding IsNotBusy}"
+                                               Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource M3.Card}" Margin="0,0,0,12">
+                            <StackPanel>
                                 <TextBlock Text="Color theme" Style="{StaticResource M3.Text.TitleSmall}" />
                                 <TextBlock Text="Choose the colors CoreRefine uses. Every theme meets WCAG 2.0 AA contrast." Style="{StaticResource M3.Text.BodySecondary}" Margin="0,2,0,14" />
                                 <WrapPanel AutomationProperties.Name="Color theme">
@@ -1993,7 +2010,7 @@
                         <Border Style="{StaticResource M3.Card}" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="About" Style="{StaticResource M3.Text.TitleSmall}" />
-                                <TextBlock Text="CoreRefine v0.9.0-beta by DSKUN.DEV" Style="{StaticResource M3.Text.BodySecondary}" Margin="0,2,0,0" />
+                                <TextBlock Text="{Binding AppCredit}" Style="{StaticResource M3.Text.BodySecondary}" Margin="0,2,0,0" />
                                 <TextBlock Text="{Binding CatalogVersion, StringFormat=Rule catalog: {0}}" Style="{StaticResource M3.Text.BodySecondary}" />
                             </StackPanel>
                         </Border>

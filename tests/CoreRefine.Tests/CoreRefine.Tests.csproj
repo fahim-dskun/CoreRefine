@@ -12,6 +12,8 @@
     <ProjectReference Include="..\..\src\CoreRefine.Storage\CoreRefine.Storage.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="../../src/CoreRefine.App/Updates/CoreRefineSource.cs" Link="CoreRefineSource.cs" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2" />
