@@ -23,7 +23,7 @@ dotnet publish src/CoreRefine.App/CoreRefine.App.csproj -c Release -r win-x64 --
 
 Keep the executable, DLLs, and `rules/` directory together. The framework-dependent version requires the .NET 10 Desktop Runtime. Both ZIP formats can be staged by the private repository's [manual packaging workflow](../.github/workflows/release-prep.yml).
 
-For a verified x64 distribution, complete [Windows Sandbox validation](SANDBOX_VALIDATION.md), then pass the successful `sandbox-<id>` directory name to `sandbox/Package-Portable.ps1 -ValidatedRun <sandbox-folder-name>`. That script checks both ZIPs and writes `artifacts/portable/latest.json`, the executables, and SHA-256 sums. These beta ZIPs are unsigned. Installer distribution and signing are tracked in the [roadmap](ROADMAP.md).
+For a verified x64 distribution, complete [Windows Sandbox validation](SANDBOX_VALIDATION.md), then pass the successful `sandbox-<id>` directory name to `sandbox/Package-Portable.ps1 -ValidatedRun <sandbox-folder-name>`. That script checks both ZIPs and writes `artifacts/portable/latest.json`, the executables, and SHA-256 sums. These beta ZIPs are unsigned. The Windows x64 installer is also unsigned.
 
 ### Runtime mode comparison (`win-x64`)
 
@@ -52,3 +52,17 @@ $expected = (Get-Content .\CoreRefine-win-x64-framework-dependent.zip.sha256).Sp
 $actual = (Get-FileHash .\CoreRefine-win-x64-framework-dependent.zip -Algorithm SHA256).Hash
 $actual -eq $expected
 ```
+
+## Installed updates
+
+Setup installs CoreRefine for the current user in a separate CoreRefineDesktop directory. History, settings and recovery data stay outside the installation. Installed copies check at startup and every five minutes. Use **Settings → App updates → Check for updates** for an immediate check. Choose **Install and restart** after maintenance finishes. Elevated and portable copies do not check for updates.
+
+Beta versions follow published GitHub pre-releases with a Windows feed. Stable versions use GitHub Latest. The installed version determines the channel. Use the corresponding Setup to change channels. Both use the Velopack win feed and the CoreRefineDesktop package ID.
+
+For a private repository, sign in with GitHub CLI installed under Program Files (gh auth login for github.com), or supply COREREFINE_GITHUB_TOKEN to the process with a fine-grained token limited to this repository with Contents read access. That variable takes precedence. The updater uses GitHub API asset URLs. No shared token ships with the app.
+
+### Publishing
+
+Run **Publish CoreRefine** on main with the exact tag for Directory.Build.props. Include docs/releases/<tag>.md with each release. Use increasing versions such as 0.9.0-beta.1 for the next beta. Reusing a version does not trigger updates. The workflow runs tests, verifies the ZIP and full package, and publishes beta versions as pre-releases without changing Latest.
+
+For an offline packaging check with the matching vpk tool installed, run ./tools/Package-Release.ps1 in PowerShell 7. Choose a new directory with -Output for repeat builds. Release packaging is separate from Windows Sandbox validation.

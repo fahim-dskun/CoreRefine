@@ -8,6 +8,7 @@ CoreRefine (DSKUN.DEV) is licensed under the **MIT License**. This document trac
 
 | Package | Purpose | License |
 | :--- | :--- | :--- |
+| `Velopack` | Windows installer and app updates (Velopack Ltd., Caelan Sayler and Kevin Bost) | MIT |
 | `WPF-UI` | Fluent Design window chrome, navigation, and theme integration for WPF | MIT |
 | `CommunityToolkit.Mvvm` | Source-generated MVVM observables and commands | MIT |
 | `Microsoft.Data.Sqlite` | Embedded SQLite ADO.NET provider for local history and recovery metadata | MIT |

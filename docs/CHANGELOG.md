@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.9.0-beta distribution update
+
+- Added per-user Windows x64 Setup alongside the portable ZIP. Installed builds check GitHub for updates at startup and every five minutes. Choose Install and restart in Settings when ready.
+
 - Fixed drive-root protection in `ProtectedPaths` so drive roots are blocked regardless of the current working directory, with a test covering the active drive root (PR #1).
 - Fixed the startup scan counting optional caches as routine cleanup. It now splits sizes by the rule's classification, as the full Smart Scan does, so `OptionalCleanup` locations show under Optional with the optional-cleanup note, and Review summaries no longer call them routine reclaimable.
 - Completed GUI and accessibility pass across all 15 pages: added `AutomationProperties.Name` to all remaining inputs, lists, and progress bars (following PR #2), added readable `ListViewItem` automation names across all 11 `ListView`s, moved `Advanced view` to the end of sidebar tab order, made `ItemsControl` display containers non-focusable (`IsTabStop="False"` and `Focusable="False"`), added work-area clamping and responsive 125%/150%/200% viewport sizing (`MinWidth="760"`, `MinHeight="480"`), and added `AccessibilityXamlTests`.
